@@ -92,7 +92,14 @@ export function graph(now: Clock = realClock): Container {
             auditRepo: c.get(Repo.channelAudit),
           })
       )
-      .provide(Repo.videoViews, (c) => new InMemoryVideoViewRepository(c.get(Repo.videos)))
+      .provide(
+        Repo.videoViews,
+        (c) =>
+          new InMemoryVideoViewRepository(c.get(Repo.videos), {
+            shareLinks: c.get(Repo.shareLinks),
+            experiments: c.get(Repo.videoExperiments),
+          })
+      )
       .provide(
         Repo.playlists,
         (c) =>
