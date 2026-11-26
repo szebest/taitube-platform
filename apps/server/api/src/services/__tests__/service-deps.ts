@@ -4,6 +4,7 @@ import { ok } from '@kit/result';
 import { CaslAuthorizationAdapter } from '@vp/adapters/authorization';
 import {
   InMemoryCacheClient,
+  InMemoryChannelAuditRepository,
   InMemoryChannelHandleHistoryRepository,
   InMemoryChannelRepository,
   InMemoryJobQueue,
@@ -46,7 +47,8 @@ export function videoServiceDeps(
     videos,
     channels: new InMemoryChannelRepository(
       new InMemoryVideoRepository(),
-      new InMemoryChannelHandleHistoryRepository()
+      new InMemoryChannelHandleHistoryRepository(),
+      new InMemoryChannelAuditRepository()
     ),
     chapters: new InMemoryVideoChapterRepository(),
     cdn: TEST_CDN,

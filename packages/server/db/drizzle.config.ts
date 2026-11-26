@@ -29,6 +29,7 @@ export default defineConfig({
     './src/exports-schema.ts',
     './src/api-tokens-schema.ts',
     './src/video-tools-schema.ts',
+    './src/account-audit-schema.ts',
   ],
   out: './drizzle',
   dialect: 'postgresql',

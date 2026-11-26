@@ -3,6 +3,7 @@ import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
 import { ErrorCodes } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
+import { seedPrimaryChannel } from '../../__tests__/test-app';
 import { VideoCorrectionService } from '../video-correction-service';
 
 const OWNER: UserContext = { id: '00000000-0000-7000-8000-0000000000d1', role: 'CREATOR' };
@@ -31,6 +32,7 @@ describe('apps/server/api/services: corrections', () => {
         await repositories.videos.create({
           id,
           ownerId: OWNER.id,
+          channelId: await seedPrimaryChannel(repositories, OWNER.id),
           title: 'Video',
           visibility,
           status: 'READY',
