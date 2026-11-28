@@ -39,7 +39,7 @@ describe('apps/client/web: SearchVideoResult', () => {
 
     expect(result.getByRole('link', { name: /React Conf/ })).toHaveAttribute(
       'href',
-      `/channel/${CHANNEL_ID}`
+      `/channels/${CHANNEL_ID}`
     );
   });
 });

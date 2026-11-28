@@ -36,7 +36,7 @@ describe('apps/client/web: PaletteResultItem', () => {
 
   it.each([
     { heading: 'Videos', pathname: /^\/watch\// },
-    { heading: 'Channels', pathname: /^\/channel\// },
+    { heading: 'Channels', pathname: /^\/channels\// },
     { heading: 'Suggestions', pathname: '/search' },
   ])(
     'opens the page a $heading row names and closes the palette',

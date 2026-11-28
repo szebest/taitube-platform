@@ -1,6 +1,6 @@
 {
   "id": "54caf19c-59ad-437b-90c1-0f5e0a5703c0",
-  "prevId": "11a67b84-c10f-4a0a-8050-bd20d1e21341",
+  "prevId": "50c9ff39-9996-4348-8b7e-3921791c1167",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -9242,6 +9242,210 @@
       },
       "isRLSEnabled": false
     },
+    "public.channel_layout_drafts": {
+      "name": "channel_layout_drafts",
+      "schema": "",
+      "columns": {
+        "channel_id": {
+          "name": "channel_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "doc": {
+          "name": "doc",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "channel_layout_drafts_channel_id_channels_id_fk": {
+          "name": "channel_layout_drafts_channel_id_channels_id_fk",
+          "tableFrom": "channel_layout_drafts",
+          "tableTo": "channels",
+          "columnsFrom": [
+            "channel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "channel_layout_drafts_updated_by_users_id_fk": {
+          "name": "channel_layout_drafts_updated_by_users_id_fk",
+          "tableFrom": "channel_layout_drafts",
+          "tableTo": "users",
+          "columnsFrom": [
+            "updated_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "channel_layout_drafts_version_check": {
+          "name": "channel_layout_drafts_version_check",
+          "value": "\"channel_layout_drafts\".\"version\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.channel_layout_schedules": {
+      "name": "channel_layout_schedules",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "channel_id": {
+          "name": "channel_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "doc": {
+          "name": "doc",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publish_at": {
+          "name": "publish_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "channel_layout_schedules_channel_status_idx": {
+          "name": "channel_layout_schedules_channel_status_idx",
+          "columns": [
+            {
+              "expression": "channel_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "channel_layout_schedules_due_idx": {
+          "name": "channel_layout_schedules_due_idx",
+          "columns": [
+            {
+              "expression": "publish_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"channel_layout_schedules\".\"status\" = 'pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "channel_layout_schedules_channel_id_channels_id_fk": {
+          "name": "channel_layout_schedules_channel_id_channels_id_fk",
+          "tableFrom": "channel_layout_schedules",
+          "tableTo": "channels",
+          "columnsFrom": [
+            "channel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "channel_layout_schedules_created_by_users_id_fk": {
+          "name": "channel_layout_schedules_created_by_users_id_fk",
+          "tableFrom": "channel_layout_schedules",
+          "tableTo": "users",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "channel_layout_schedules_status_check": {
+          "name": "channel_layout_schedules_status_check",
+          "value": "\"channel_layout_schedules\".\"status\" IN ('pending', 'applied', 'cancelled')"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.screening_appeals": {
       "name": "screening_appeals",
       "schema": "",
@@ -10070,7 +10274,7 @@
       "checkConstraints": {
         "channel_image_uploads_kind_check": {
           "name": "channel_image_uploads_kind_check",
-          "value": "\"channel_image_uploads\".\"kind\" IN ('avatar', 'banner', 'playlist-cover', 'post-image')"
+          "value": "\"channel_image_uploads\".\"kind\" IN ('avatar', 'banner', 'playlist-cover', 'post-image', 'page-image')"
         },
         "channel_image_uploads_status_check": {
           "name": "channel_image_uploads_status_check",
@@ -10738,7 +10942,7 @@
       "checkConstraints": {
         "entity_revisions_type_check": {
           "name": "entity_revisions_type_check",
-          "value": "\"entity_revisions\".\"entity_type\" IN ('video_metadata', 'channel_post')"
+          "value": "\"entity_revisions\".\"entity_type\" IN ('video_metadata', 'channel_post', 'channel_layout')"
         },
         "entity_revisions_restored_from_check": {
           "name": "entity_revisions_restored_from_check",

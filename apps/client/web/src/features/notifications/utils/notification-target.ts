@@ -33,12 +33,12 @@ export function notificationTarget(notification: Notification) {
   switch (kind) {
     case 'upload':
       if (payload.count > 1 && actorChannelId) {
-        return linkOptions({ to: '/channel/$channelId', params: { channelId: actorChannelId } });
+        return linkOptions({ to: '/channels/$handle', params: { handle: actorChannelId } });
       }
       return watch(videoId);
     case 'post':
       return actorChannelId
-        ? linkOptions({ to: '/channel/$channelId', params: { channelId: actorChannelId } })
+        ? linkOptions({ to: '/channels/$handle', params: { handle: actorChannelId } })
         : undefined;
     case 'live':
     case 'processing':

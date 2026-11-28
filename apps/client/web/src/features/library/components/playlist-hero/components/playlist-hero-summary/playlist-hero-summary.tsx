@@ -40,7 +40,7 @@ export function PlaylistHeroSummary({ playlist, seesCollaborators }: PlaylistHer
         </p>
       )}
       {owner && (
-        <Link to="/channel/$channelId" params={{ channelId: owner.id }} className="text-label">
+        <Link to="/channels/$handle" params={{ handle: owner.id }} className="text-label">
           {tOr('library.playlistOwner', { name: owner.displayName }, '')}
         </Link>
       )}

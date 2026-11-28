@@ -6,7 +6,7 @@ function pathOf(target: ShellTarget): string | undefined {
     case 'page':
       return target.to;
     case 'channel':
-      return `/channel/${target.channelId}`;
+      return `/channels/${target.channelId}`;
     case 'studio':
       return undefined;
   }

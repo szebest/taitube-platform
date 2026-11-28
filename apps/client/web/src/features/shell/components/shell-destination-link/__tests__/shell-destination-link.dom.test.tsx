@@ -6,7 +6,7 @@ import { ShellDestinationLink } from '../shell-destination-link';
 describe('apps/client/web: shell destination link', () => {
   it.each([
     { target: { kind: 'page', to: '/shorts' } as const, href: '/shorts' },
-    { target: { kind: 'channel', channelId: 'c1' } as const, href: '/channel/c1' },
+    { target: { kind: 'channel', channelId: 'c1' } as const, href: '/channels/c1' },
     { target: { kind: 'studio' } as const, href: STUDIO_URL },
   ])('links a $target.kind destination to $href', async ({ target, href }) => {
     const html = await renderPage(

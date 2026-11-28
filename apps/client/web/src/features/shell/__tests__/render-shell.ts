@@ -6,7 +6,7 @@ import { loaderApi } from '#app/__tests__/loader-api';
 import { signInBrowser } from '#app/__tests__/providers';
 import { getRouter } from '#app/router';
 
-export const CHANNEL = `/channel/${account().channel.id}`;
+export const CHANNEL = `/channels/${account().channel.id}`;
 
 export function renderShell(url: string, signedIn: boolean) {
   const handlers = signedIn

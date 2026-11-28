@@ -7,7 +7,7 @@ import { loaderApi } from '#app/__tests__/loader-api';
 import { signInBrowser } from '#app/__tests__/providers';
 import { getRouter } from '#app/router';
 
-const URL = `/channel/${CHANNEL_ID}`;
+const URL = `/@creator`;
 
 function renderChannelAs(subscribed: boolean | 'guest') {
   const handlers =

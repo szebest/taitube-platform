@@ -25,7 +25,7 @@ describe('apps/client/web: SearchPlaylistResult', () => {
 
     expect(result.getByRole('link', { name: /Ada/ })).toHaveAttribute(
       'href',
-      `/channel/${OWNER_ID}`
+      `/channels/${OWNER_ID}`
     );
   });
 

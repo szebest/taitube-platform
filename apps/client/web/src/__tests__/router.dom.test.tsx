@@ -1,7 +1,7 @@
 import { createMemoryHistory, Link } from '@tanstack/react-router';
 import { requestHandler } from '@tanstack/react-start/server';
 import { RouteError, RouteNotFound, RoutePending } from '@vp/queries';
-import { apiServer, CHANNEL_ID, VIDEO_ID } from '@vp/web-testing';
+import { apiServer, VIDEO_ID } from '@vp/web-testing';
 import { getRouter } from '#app/router';
 import { loaderApi } from './loader-api';
 import { signInBrowser } from './providers';
@@ -28,7 +28,7 @@ describe('apps/client/web: router', () => {
     { path: '/feed/trending', routeId: '/feed/trending' },
     { path: '/subscriptions', routeId: '/_authed/subscriptions/' },
     { path: '/subscriptions/videos', routeId: '/_authed/subscriptions/videos' },
-    { path: `/channel/${CHANNEL_ID}`, routeId: '/channel/$channelId' },
+    { path: '/@creator', routeId: '/@{$handle}' },
     { path: `/watch/${VIDEO_ID}`, routeId: '/watch/$videoId' },
   ])('resolves $path to $routeId', async ({ path, routeId }) => {
     apiServer.use(...loaderApi());
@@ -48,7 +48,7 @@ describe('apps/client/web: router', () => {
     expect(getRouter().options.defaultPreload).toBe(preload);
   });
 
-  it.each([{ path: '/watch/not-a-video' }, { path: '/channel/not-a-channel' }])(
+  it.each([{ path: '/watch/not-a-video' }])(
     'answers $path with not-found and no API call',
     async ({ path }) => {
       const answered: string[] = [];
