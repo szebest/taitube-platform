@@ -18,6 +18,9 @@ import type { DatabaseUnavailable } from '@vp/errors';
 
 const COUNTED: readonly ContentLinkStatus[] = ['active', 'pending'];
 
+const matchesEpisodeOf = (ref: ContentRef, videoId: string) =>
+  ref.type === 'episode' && ref.videoId === videoId;
+
 const edgeKey = (link: ContentLink) =>
   `${contentRefKey(link.source)}>${contentRefKey(link.target)}>${link.params.relation}`;
 
@@ -150,7 +153,9 @@ export class InMemoryContentLinkRepository implements ContentLinkRepositoryPort 
     const key = contentRefKey(target);
     let marked = 0;
     for (const link of this.links.values()) {
-      if (contentRefKey(link.target) !== key || !COUNTED.includes(link.status)) continue;
+      const sameVideo = target.type === 'video' && matchesEpisodeOf(link.target, target.id);
+      if (!(contentRefKey(link.target) === key || sameVideo) || !COUNTED.includes(link.status))
+        continue;
       this.links.set(link.id, { ...link, status: 'broken' });
       marked += 1;
     }

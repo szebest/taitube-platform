@@ -9,6 +9,7 @@ import type {
   ChannelAuditRepositoryPort,
   ContentLinkRepositoryPort,
   ContentRefDirectoryPort,
+  PlaylistRepositoryPort,
   ResolvedContent,
   VideoEndScreenRepositoryPort,
   VideoRepository,
@@ -32,9 +33,10 @@ import { canSeeContent } from './content-link-views';
 export interface VideoEndScreenServiceDeps {
   endScreens: VideoEndScreenRepositoryPort;
   videos: Pick<VideoRepository, 'findById'>;
-  links: Pick<ContentLinkRepositoryPort, 'touching'>;
+  links: Pick<ContentLinkRepositoryPort, 'touching' | 'linkPolicy'>;
   refs: ContentRefDirectoryPort;
   watchHistory: Pick<WatchHistoryRepositoryPort, 'findMany'>;
+  playlists: Pick<PlaylistRepositoryPort, 'listOwned' | 'findItems'>;
   audit: Pick<ChannelAuditRepositoryPort, 'append'>;
 }
 
@@ -65,7 +67,12 @@ export class VideoEndScreenService {
           stored,
           async (screen): Promise<Result<EndScreenRead, ReadEndScreenFailure>> => {
             if (!screen) return ok({ endScreen: null, fallback: true });
-            const items = await this.viewItems(viewer, videoId, screen.items);
+            const items = await this.viewItems(
+              viewer,
+              readable.value.ownerId,
+              videoId,
+              screen.items
+            );
             return andThen(items, (shown) =>
               ok({
                 endScreen: {
@@ -117,7 +124,7 @@ export class VideoEndScreenService {
         });
         if (isErr(decided)) return decided;
 
-        const linkable = await this.allLinkable(body.items, allowed.value.channelId);
+        const linkable = await this.allLinkable(body.items, videoId, allowed.value.channelId);
         if (isErr(linkable)) return linkable;
         if (!linkable.value) return err(endScreenInvalid('items'));
 
@@ -146,25 +153,44 @@ export class VideoEndScreenService {
     );
   }
 
+  /**
+   * Content of the video's own channel, or public content whose channel's link policy lets it in:
+   * `allow` always, `approve` only where an active link from this video to it exists, `block` never.
+   */
   private async allLinkable(
     items: readonly EndScreenItem[],
+    videoId: string,
     channelId: string
   ): Promise<Result<boolean, DatabaseUnavailable>> {
     const refs = items.flatMap((item) => (item.type === 'content' ? [item.ref] : []));
     if (refs.length === 0) return ok(true);
     const resolved = await this.deps.refs.resolve(refs);
-    return andThen(resolved, (contents) =>
-      ok(
-        refs.every((ref) => {
-          const content = contents.get(contentRefKey(ref));
-          return content !== undefined && (content.public || content.channelId === channelId);
-        })
+    if (isErr(resolved)) return resolved;
+
+    const linked = await this.deps.links.touching([{ type: 'video', id: videoId }]);
+    if (isErr(linked)) return linked;
+    const linkedKeys = new Set(
+      linked.value.flatMap(({ direction, link }) =>
+        direction === 'outgoing' ? [contentRefKey(link.target)] : []
       )
     );
+
+    for (const ref of refs) {
+      const content = resolved.value.get(contentRefKey(ref));
+      if (!content) return ok(false);
+      if (content.channelId === channelId) continue;
+      if (!content.public) return ok(false);
+      const policy = await this.deps.links.linkPolicy(content.channelId);
+      if (isErr(policy)) return policy;
+      if (policy.value === 'block') return ok(false);
+      if (policy.value === 'approve' && !linkedKeys.has(contentRefKey(ref))) return ok(false);
+    }
+    return ok(true);
   }
 
   private async viewItems(
     viewer: UserContext | null,
+    ownerId: string,
     videoId: string,
     items: readonly EndScreenItem[]
   ): Promise<Result<EndScreenItemView[], DatabaseUnavailable>> {
@@ -186,7 +212,7 @@ export class VideoEndScreenService {
           shown.push(item);
           break;
         case 'next_episode': {
-          const next = await this.nextEpisode(viewer, videoId);
+          const next = await this.nextEpisode(viewer, ownerId, videoId);
           if (isErr(next)) return next;
           if (next.value) shown.push(viewOf(next.value.ref, next.value, 'next_episode'));
           break;
@@ -197,10 +223,55 @@ export class VideoEndScreenService {
   }
 
   /**
+   * The next unfinished public episode after this video in the series that holds it, else the one
+   * the `previous` links lead to.
+   */
+  private async nextEpisode(
+    viewer: UserContext | null,
+    ownerId: string,
+    videoId: string
+  ): Promise<Result<ResolvedContent | null, DatabaseUnavailable>> {
+    const inSeries = await this.nextInSeries(viewer, ownerId, videoId);
+    if (isErr(inSeries) || inSeries.value) return inSeries;
+    return this.nextByLinks(viewer, videoId);
+  }
+
+  private async nextInSeries(
+    viewer: UserContext | null,
+    ownerId: string,
+    videoId: string
+  ): Promise<Result<ResolvedContent | null, DatabaseUnavailable>> {
+    const owned = await this.deps.playlists.listOwned({ id: ownerId, role: 'CREATOR' }, videoId);
+    if (isErr(owned)) return owned;
+    for (const { id } of owned.value.filter(
+      ({ kind, containsVideo }) => kind === 'series' && containsVideo
+    )) {
+      const items = await this.deps.playlists.findItems(id);
+      if (isErr(items)) return items;
+      const order = items.value
+        .filter((item) => item.videoId !== null)
+        .sort((a, b) => a.position - b.position)
+        .map((item) => item.videoId ?? '');
+      const following = order.slice(order.indexOf(videoId) + 1, NEXT_EPISODE_WALK + 1);
+      const refs = following.map((followingId): ContentRef => ({ type: 'video', id: followingId }));
+      const resolved = await this.deps.refs.resolve(refs);
+      if (isErr(resolved)) return resolved;
+      for (const ref of refs) {
+        const content = resolved.value.get(contentRefKey(ref));
+        if (!content?.public) continue;
+        const finished = await this.finished(viewer, content);
+        if (isErr(finished)) return finished;
+        if (!finished.value) return ok(content);
+      }
+    }
+    return ok(null);
+  }
+
+  /**
    * The video whose `previous` link names this one, then on along the chain past the episodes
    * the viewer finished, up to 50 steps; the first public one is the next episode.
    */
-  private async nextEpisode(
+  private async nextByLinks(
     viewer: UserContext | null,
     videoId: string
   ): Promise<Result<ResolvedContent | null, DatabaseUnavailable>> {

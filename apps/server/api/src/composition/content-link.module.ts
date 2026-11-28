@@ -62,6 +62,7 @@ export function registerContentLinkServices(c: Container): Container {
           links: c.get(Adapters.Repositories).contentLinks,
           refs: c.get(Adapters.Repositories).contentRefs,
           watchHistory: c.get(Adapters.Repositories).watchHistory,
+          playlists: c.get(Adapters.Repositories).playlists,
           audit: c.get(Adapters.Repositories).channelAudit,
         })
     );

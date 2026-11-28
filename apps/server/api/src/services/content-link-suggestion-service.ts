@@ -57,7 +57,7 @@ export class ContentLinkSuggestionService {
         cursor: null,
         limit: LINK_SUGGESTION_WINDOW,
       }),
-      this.seriesOf(user),
+      this.seriesOf(user, acting),
       this.deps.links.listBySourceChannel(
         acting.channelId,
         ['active', 'pending', 'suggested', 'broken'],
@@ -72,8 +72,10 @@ export class ContentLinkSuggestionService {
     if (isErr(dismissed)) return dismissed;
 
     const own = videos.value.filter(({ channelId }) => channelId === acting.channelId);
+    const ownIds = new Set(own.map(({ id }) => id));
     const threads = await this.threadTexts(
       user,
+      acting,
       own.slice(0, THREAD_VIDEOS).map(({ id }) => id)
     );
     return andThenAsync(threads, (threadTexts) => {
@@ -99,7 +101,10 @@ export class ContentLinkSuggestionService {
       const drafts = suggestCreatorLinks({
         videos: suggestionVideos,
         texts,
-        series: series.value,
+        series: series.value.map((entry) => ({
+          ...entry,
+          videoIds: entry.videoIds.filter((id) => ownIds.has(id)),
+        })),
         videoShares,
         existing: new Set(
           existing.value.map(({ source, target, params }) =>
@@ -123,9 +128,10 @@ export class ContentLinkSuggestionService {
   }
 
   private async seriesOf(
-    user: UserContext
+    user: UserContext,
+    acting: ActingChannel
   ): Promise<Result<{ playlistId: string; videoIds: string[] }[], DatabaseUnavailable>> {
-    const owned = await this.deps.playlists.listOwned(user, null);
+    const owned = await this.deps.playlists.listOwned({ ...user, id: acting.ownerId }, null);
     if (isErr(owned)) return owned;
     const series = owned.value.filter(({ kind }) => kind === 'series');
     const items = await Promise.all(series.map(({ id }) => this.deps.playlists.findItems(id)));
@@ -144,6 +150,7 @@ export class ContentLinkSuggestionService {
 
   private async threadTexts(
     user: UserContext,
+    acting: ActingChannel,
     videoIds: readonly string[]
   ): Promise<Result<SuggestionText[], DatabaseUnavailable>> {
     const lists = await Promise.all(
@@ -152,10 +159,13 @@ export class ContentLinkSuggestionService {
     const resolved = all(lists);
     if (isErr(resolved)) return resolved;
     return ok(
-      resolved.value.flat().map(({ thread }) => ({
-        ref: { type: 'thread' as const, id: thread.id },
-        text: thread.body,
-      }))
+      resolved.value
+        .flat()
+        .filter(({ thread }) => thread.authorChannelId === acting.channelId)
+        .map(({ thread }) => ({
+          ref: { type: 'thread' as const, id: thread.id },
+          text: thread.body,
+        }))
     );
   }
 }

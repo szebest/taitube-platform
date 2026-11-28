@@ -304,9 +304,16 @@ export class PostgresContentLinkRepository implements ContentLinkRepositoryPort 
           .set({ status: 'broken' })
           .where(
             and(
-              eq(cl.targetType, stored.type),
-              eq(cl.targetId, stored.id),
-              auxMatches(cl.targetAuxId, stored.auxId),
+              or(
+                and(
+                  eq(cl.targetType, stored.type),
+                  eq(cl.targetId, stored.id),
+                  auxMatches(cl.targetAuxId, stored.auxId)
+                ),
+                target.type === 'video'
+                  ? and(eq(cl.targetType, 'episode'), eq(cl.targetId, stored.id))
+                  : undefined
+              ),
               inArray(cl.status, COUNTED)
             )
           )

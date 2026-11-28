@@ -14,6 +14,7 @@ import type { MakeRepositoriesSubject, RepositoriesSubject } from './subjects';
 
 const { a, b, c } = VIDEO_IDS;
 const PLAYLIST_ID = '00000000-0000-7000-8000-0000000000a1';
+const SERIES_TWO = '00000000-0000-7000-8000-0000000000a2';
 const video = (id: string): ContentRef => ({ type: 'video', id });
 const NOW = new Date('2026-11-01T10:00:00Z');
 
@@ -227,6 +228,21 @@ export function describeContentLinkRepositoryContract(makeSubject: MakeRepositor
       expect(expectOk(await links.markTargetBroken(video(c)))).toBe(2);
       expect(expectOk(await links.markTargetBroken(video(c)))).toBe(0);
       expect(expectOk(await links.findById(inbound.id))?.status).toBe('broken');
+    });
+
+    it('breaks the episode links of a video target whatever the playlist', async () => {
+      const first = await insert({
+        source: video(a),
+        target: { type: 'episode', playlistId: PLAYLIST_ID, videoId: c },
+      });
+      const second = await insert({
+        source: video(b),
+        target: { type: 'episode', playlistId: SERIES_TWO, videoId: c },
+      });
+
+      expect(expectOk(await links.markTargetBroken(video(c)))).toBe(2);
+      expect(expectOk(await links.findById(first.id))?.status).toBe('broken');
+      expect(expectOk(await links.findById(second.id))?.status).toBe('broken');
     });
 
     it('counts the viewer-origin rows a viewer created since a time, whatever became of them', async () => {

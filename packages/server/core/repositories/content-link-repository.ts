@@ -91,7 +91,10 @@ export interface ContentLinkRepositoryPort {
     statuses: readonly ContentLinkStatus[],
     limit: number
   ): Promise<Result<ContentLink[], DatabaseUnavailable>>;
-  /** Active and pending links into this content: the rows a hard delete turns `broken`. */
+  /**
+   * Active and pending links into this content: the rows a hard delete turns `broken`. A video
+   * target takes the links into its episodes with it, whatever playlist they sit in.
+   */
   markTargetBroken(target: ContentRef): Promise<Result<number, DatabaseUnavailable>>;
   /** Rows of viewer origin the viewer created since `since`, whatever became of them. */
   countSuggestedBy(viewerId: string, since: Date): Promise<Result<number, DatabaseUnavailable>>;
