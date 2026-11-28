@@ -1,12 +1,11 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createConnection, createServer, type Socket } from 'node:net';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 import { mintToken } from '../../packages/server/dev-identity/src/index';
 import { compareCues, describeAlignment, type Span } from '../../scripts/cue-alignment';
 import { sessionCookie } from '../playwright/session-cookie';
+import { answers, forward, step } from './forward';
 
 const { values } = parseArgs({
   options: {
@@ -38,58 +37,6 @@ const FIXTURE = resolve(values.fixture);
 const TITLE = `Browser playback ${Date.now()}`;
 const deadline = Date.now() + Number(values['timeout-sec']) * 1000;
 const token = mintToken({ role: 'user', ttl: '1h' });
-
-function step(text: string): void {
-  process.stdout.write(`==> ${text}\n`);
-}
-
-function answers(port: number): Promise<boolean> {
-  return new Promise((settle) => {
-    const socket = createConnection({ host: '127.0.0.1', port });
-    socket.once('connect', () => {
-      socket.destroy();
-      settle(true);
-    });
-    socket.once('error', () => settle(false));
-  });
-}
-
-function docker(...args: string[]): string {
-  return execFileSync('docker', args, { encoding: 'utf8' }).trim();
-}
-
-function forward(port: number, service: string): () => void {
-  const container = docker(
-    'ps',
-    '-q',
-    '--filter',
-    `label=com.docker.compose.project=${values.project}`,
-    '--filter',
-    `label=com.docker.compose.service=${service}`
-  );
-  const host = docker(
-    'inspect',
-    '-f',
-    '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}',
-    container
-  );
-  step(`forwarding 127.0.0.1:${port} to ${service} at ${host}:${port}`);
-  const sockets = new Set<Socket>();
-  const server = createServer((client) => {
-    const upstream = createConnection({ host, port });
-    for (const socket of [client, upstream]) {
-      sockets.add(socket);
-      socket.on('close', () => sockets.delete(socket));
-    }
-    client.on('error', () => upstream.destroy());
-    upstream.on('error', () => client.destroy());
-    client.pipe(upstream).pipe(client);
-  }).listen(port, '127.0.0.1');
-  return () => {
-    server.close();
-    for (const socket of sockets) socket.destroy();
-  };
-}
 
 interface VideoState {
   src: string;
@@ -154,7 +101,7 @@ async function waitFor<T>(what: string, poll: () => Promise<T | undefined>): Pro
 
 const forwarders: (() => void)[] = [];
 for (const { service, port } of PUBLISHED) {
-  if (!(await answers(port))) forwarders.push(forward(port, service));
+  if (!(await answers(port))) forwarders.push(forward(values.project, port, service));
 }
 
 const browser = await chromium.launch({

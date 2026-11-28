@@ -429,7 +429,7 @@ jobs:
     needs: [build]
     if: needs.build.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 9
     steps:
       - name: Move Docker to the containerd image store, where a build lands without a tarball load
         run: |
@@ -497,6 +497,10 @@ jobs:
           WATCH_PARTY_VOICE_ENABLED=true docker compose $files --profile api up -d --no-deps --force-recreate --wait api
           pnpm stack up voice --no-build --wait-timeout 90 --file infra/compose/docker-compose.yml --file infra/compose/docker-compose.offline.yml
           make smoke-voice
+
+      - name: Prove two browsers with fake microphones hear each other through LiveKit
+        timeout-minutes: 2
+        run: pnpm test:browser:voice --timeout-sec 60
 
       - name: Prove the captions worker transcribes offline with the models baked into the image
         run: bash scripts/captions-smoke.sh infra/compose/docker-compose.yml infra/compose/docker-compose.offline.yml
