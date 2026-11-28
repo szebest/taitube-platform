@@ -111,6 +111,10 @@ const LANDING = {
 } as const;
 
 export const studioPageBuilder = {
+  pageConflictTitle: dt('This page changed while you were editing it'),
+  pageConflictBody: dt(
+    'Someone else saved a newer draft. Reload to see it and drop your edits, or overwrite it with yours.'
+  ),
   pageNav: dt('Channel page'),
   pageTitle: dt('Channel page'),
   pageDescription: dt(
@@ -233,7 +237,7 @@ export const studioPageBuilder = {
   pagePreviewLabel: dt('Preview'),
   pagePreviewAs: dt('Preview as'),
   pagePreviewOption: dt('{mode:enum}', { enum: { mode: VIEWS } }),
-  pagePreviewFrame: dt('{mode:enum}', { enum: { mode: VIEWS } }),
+  pagePreviewFrame: dt('Channel page preview as {mode:enum}', { enum: { mode: VIEWS } }),
   pageStatus: dt('{status:enum}', { enum: { status: STATUSES } }),
   pageHistory: dt('History'),
   pageSchedule: dt('Schedule'),

@@ -41,6 +41,11 @@ const revision = (index: number, version: number) => ({
   createdAt: '2026-03-01T12:00:00.000Z',
 });
 
+const published = (version: number) => {
+  const { id: _id, ...view } = revision(0, version);
+  return view;
+};
+
 /** The page API over `initial`, which moves with each write; what it was asked comes back as `requests`. */
 export function servePage(initial: Partial<PageState> = {}) {
   const state: PageState = {
@@ -84,14 +89,14 @@ export function servePage(initial: Partial<PageState> = {}) {
     mockEndpoint(publishChannelPage, async ({ request }) => {
       const body = await request.json();
       requests.published.push(body);
-      return HttpResponse.json(revision(0, state.revisions.length + 1));
+      return HttpResponse.json(published(state.revisions.length + 1));
     }),
     mockEndpoint(listChannelPageRevisions, () =>
       HttpResponse.json({ items: state.revisions, nextCursor: null })
     ),
     mockEndpoint(restoreChannelPageRevision, ({ params }) => {
       requests.restored.push(String(params['id']));
-      return HttpResponse.json(revision(0, state.revisions.length + 1));
+      return HttpResponse.json(published(state.revisions.length + 1));
     }),
     mockEndpoint(listChannelPageSchedules, () =>
       HttpResponse.json({

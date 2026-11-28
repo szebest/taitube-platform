@@ -13,6 +13,9 @@ apps/client/studio/src/
     analytics/experiment-result-card/ ExperimentResultCard
     table/bulk-action-bar/         BulkActionBar
     history/revision-list/         RevisionList
+    page-builder/tab-strip/        TabStrip
+    page-builder/section-preview/  SectionPreview
+    page-builder/section-editor-card/ SectionEditorCard
     dialogs/field-dialog/          FieldDialog
     comments/moderation-queue/     ModerationQueue
     section/customization-section/ CustomizationSection
@@ -37,6 +40,9 @@ These components exist for the studio alone today, so they stay in the studio's 
 | [StatCard](stat-card.md) | One KPI with delta and sparkline, in `@kit/components` | `Card`, `Badge`, `Icon` | [60](../../../tickets/60-creator-studio-dashboard-video-management-ui.md) |
 | [BulkActionBar](bulk-action-bar.md) | The actions on selected rows and the disclosure they share | `Button`, `DisclosureControl` | [113](../../../tickets/113-channel-comment-moderation.md) |
 | [RevisionList](revision-list.md) | The saved versions of a record, what each changed, and a way back | `Badge`, `Button` | [116](../../../tickets/116-video-management-power-tools.md) |
+| [TabStrip](tab-strip.md) | The tabs of a channel page: select, reorder by drag or keyboard, add | `SortableList`, `Badge`, `Button` | [121](../../../tickets/121-channel-page-builder.md) |
+| [SectionPreview](section-preview.md) | One section as the page draws it, with placeholders for its items | `ContentSection`, `Skeleton` | [121](../../../tickets/121-channel-page-builder.md) |
+| [SectionEditorCard](section-editor-card.md) | The frame a section is edited in: header, live preview and grouped fields | `Card`, `Badge` | [121](../../../tickets/121-channel-page-builder.md) |
 | [FieldDialog](field-dialog.md) | A dialog that asks for one field's value, a choice or a line of text | `ResponsiveModal`, `Field`, `Select`, `Input` | [116](../../../tickets/116-video-management-power-tools.md) |
 | [ExperimentResultCard](experiment-result-card.md) | One title or thumbnail test: watch time per impression per variant, the rest in a table, the winner once applied | `StatCard`, `Table`, `Card`, `Progress`, `Badge` | [116](../../../tickets/116-video-management-power-tools.md) |
 | [ModerationQueue](moderation-queue.md) | The held comments as a listbox, one open | none | [113](../../../tickets/113-channel-comment-moderation.md) |

@@ -101,6 +101,7 @@ export function PublishBar({ editor, onGoTo, onTemplate }: PublishBarProps) {
         </Callout.Root>
       )}
       <VersionConflictDialog
+        subject="page"
         open={status === 'conflict'}
         onOpenChange={() => undefined}
         onReload={editor.reload}

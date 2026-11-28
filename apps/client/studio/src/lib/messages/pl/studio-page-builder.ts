@@ -110,6 +110,10 @@ const LANDING = {
 } as const;
 
 export const studioPageBuilder = {
+  pageConflictTitle: dt('Ta strona zmieniła się podczas edycji'),
+  pageConflictBody: dt(
+    'Ktoś inny zapisał nowszy szkic. Odśwież, aby go zobaczyć i porzucić swoje zmiany, albo nadpisz go swoją wersją.'
+  ),
   pageNav: dt('Strona kanału'),
   pageTitle: dt('Strona kanału'),
   pageDescription: dt(
@@ -241,7 +245,7 @@ export const studioPageBuilder = {
   pagePreviewLabel: dt('Podgląd'),
   pagePreviewAs: dt('Podgląd jako'),
   pagePreviewOption: dt('{mode:enum}', { enum: { mode: VIEWS } }),
-  pagePreviewFrame: dt('{mode:enum}', { enum: { mode: VIEWS } }),
+  pagePreviewFrame: dt('Podgląd strony kanału jako {mode:enum}', { enum: { mode: VIEWS } }),
   pageStatus: dt('{status:enum}', { enum: { status: STATUSES } }),
   pageHistory: dt('Historia'),
   pageSchedule: dt('Zaplanuj'),
