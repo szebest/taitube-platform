@@ -28,6 +28,8 @@ pnpm add @kit/primitives
 
 Tokens: none.
 
+Registries: none.
+
 ```ts
 import { MS_PER_DAY } from '@kit/primitives';
 

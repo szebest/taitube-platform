@@ -30,6 +30,8 @@ pnpm add @kit/appearance
 
 Tokens: none.
 
+Registries: none.
+
 ```ts
 import { ACCENT_PATTERN, MODE_OPTIONS } from '@kit/appearance';
 

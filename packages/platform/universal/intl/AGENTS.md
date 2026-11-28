@@ -75,6 +75,8 @@ server render read it. The locale, time zone, reference instant and cache arrive
 walks a tag down to its language, and the caller appends its own source locale. The package holds no locale list:
 the app registers its own.
 
+Registries: the app's locale list, registered with `defineLocales`; `@kit/intl` ships none.
+
 ```ts
 import { defineLocales } from '@kit/intl';
 

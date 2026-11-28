@@ -655,8 +655,8 @@ derived depth cannot contradict itself, which would make the check vacuous. `dev
 test-only edge resolves in CI and its types land in the emitted `.d.ts`, so only the build tooling, none of
 which ships code, is exempt, and only on a dev edge: `@kit/tsconfig`, `@kit/testing`, `@vp/testing-fixtures`, `@kit/vite-preset` (the
 Vite config of the client apps) and `@vp/web-testing` (the spec helpers of the browser packages and apps).
-`@kit/web-testing` is the one the 93 ticket's table did not list as tooling: `@kit/ui` (T2) runs its own specs
-on its jsdom stubs and axe helper, and the alternative to the exemption was a copy of both.
+`@vp/web-testing` is exempt so the app packages' specs can use the API harness; `@kit/ui` takes its jsdom and axe
+helpers from `@kit/web-testing`, a downward edge that needs no exemption.
 
 **Consequences:**
 - An undeclared import does not resolve. pnpm links only declared dependencies, so a server import inside a

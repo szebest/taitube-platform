@@ -50,6 +50,8 @@ pnpm add @kit/components react
 Tokens: none. Every word a component prints, every link and every image arrives as a prop or a child, and the app
 stylesheet names this package with `@source` so Tailwind sees its classes.
 
+Registries: none.
+
 ```tsx
 import { EmptyState } from '@kit/components';
 

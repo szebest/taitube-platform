@@ -58,6 +58,8 @@ pnpm add @kit/pagination
 Tokens: none. The page size bounds are the `defaultLimit` and `maxLimit` options of `Paginator`, which the app
 resolves at its composition root. A different wire format is a `CursorCodec` passed as `cursorCodec`.
 
+Registries: none.
+
 ```ts
 import { Paginator } from '@kit/pagination';
 

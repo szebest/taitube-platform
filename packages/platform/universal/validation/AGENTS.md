@@ -45,6 +45,8 @@ pnpm add @kit/validation
 
 Tokens: none. The code a field failure carries is the argument of `defineFieldFailures`.
 
+Registries: none.
+
 ```ts
 import { CommonErrorCodes } from '@kit/errors';
 import { err, ok } from '@kit/result';
