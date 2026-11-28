@@ -28,3 +28,21 @@ dependencies are in [package.json](package.json). The app's key layout stays in 
 pnpm --filter @kit/object-storage typecheck
 pnpm --filter @kit/object-storage test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/object-storage
+```
+
+Tokens and registries: none. Entry points: `getHeaderMapping`, the `HeaderMapping` shape and the per-kind header
+constants, `calculatePartSize` and `calculateTotalParts` with their `PartSizeBounds`, and the
+`S3_MAX_KEYS_PER_REQUEST` and `MULTIPART_URL_BATCH_SIZE` limits.
+
+```ts
+import { getHeaderMapping } from '@kit/object-storage';
+
+const { contentType, cacheControl } = getHeaderMapping('.m3u8');
+```

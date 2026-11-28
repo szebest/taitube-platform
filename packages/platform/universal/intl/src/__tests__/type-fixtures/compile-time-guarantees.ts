@@ -2,7 +2,7 @@ import { createIntl } from '../../create-intl';
 import type { FormatValue, TaggedValue } from '../../format-value';
 import { formatKinds } from '../../format-value';
 import { type OptionKeys, defineKind, optionKeys } from '../../kind';
-import { defineLocales } from '../../locales';
+import { type LocaleDetails, type Locales, defineLocales } from '../../locales';
 import { contextFor } from '../fixtures';
 
 expectTypeOf<TaggedValue['type']>().toEqualTypeOf<
@@ -99,3 +99,13 @@ const _input: FormatValue = { type: 'percent', value: 1, options: { input: 'rati
 
 // @ts-expect-error money has no per-value zone
 const _moneyZone: FormatValue = { type: 'money', value: 1, options: { timeZone: 'UTC' } };
+
+expectTypeOf(locales).toExtend<Locales<'en' | 'he', LocaleDetails>>();
+expectTypeOf(locales.source).toEqualTypeOf<'en' | 'he'>();
+expectTypeOf(locales.isSupported).toEqualTypeOf<(tag: string) => tag is 'en' | 'he'>();
+
+// @ts-expect-error locale details are an object with a name and a direction
+expectTypeOf<Locales<'en', string>>().toBeObject();
+
+// @ts-expect-error a tag is a string
+expectTypeOf<Locales<1, { name: string; direction: 'ltr' }>>().toBeObject();

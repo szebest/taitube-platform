@@ -1,4 +1,4 @@
-import type { DatabaseUnavailable } from '@kit/errors';
+import { type DatabaseUnavailable } from '@kit/errors';
 import { type Result, andThen, err, isErr, map, ok } from '@kit/result';
 import type { PlaylistItemResultView } from '@vp/api-contracts';
 import type {

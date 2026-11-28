@@ -47,3 +47,32 @@ pnpm --filter @kit/dev-token test
 ## Tokens and registries
 
 None. A `DevTokenConfig` the caller passes to `mintToken`, `verifyToken`, `getDevJwks`, `serveDevTokens` and `run` carries the issuer, audience, key id, seed, product name, routes and the clock (`now`).
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/dev-token
+```
+
+Tokens and registries: none. The caller passes a `DevTokenConfig`:
+`{ product, issuer, audience, keyId, seed, routes: { jwks, token }, now }`.
+
+```ts
+import { type DevTokenConfig, getDevJwks, mintToken, verifyToken } from '@kit/dev-token';
+
+const config: DevTokenConfig = {
+  product: 'acme',
+  issuer: 'acme-dev',
+  audience: 'acme-api',
+  keyId: 'acme-key-1',
+  seed: 'acme-seed',
+  routes: { jwks: ['/jwks.json'], token: '/token' },
+  now: () => Date.now(),
+};
+
+const token = mintToken(config, { sub: 'user-1', role: 'admin', ttl: '1h' });
+verifyToken(config, token);
+getDevJwks(config);
+```

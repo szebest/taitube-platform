@@ -655,7 +655,7 @@ derived depth cannot contradict itself, which would make the check vacuous. `dev
 test-only edge resolves in CI and its types land in the emitted `.d.ts`, so only the build tooling, none of
 which ships code, is exempt, and only on a dev edge: `@kit/tsconfig`, `@kit/testing`, `@vp/testing-fixtures`, `@kit/vite-preset` (the
 Vite config of the client apps) and `@vp/web-testing` (the spec helpers of the browser packages and apps).
-`@vp/web-testing` is the one the 93 ticket's table did not list as tooling: `@kit/ui` (T2) runs its own specs
+`@kit/web-testing` is the one the 93 ticket's table did not list as tooling: `@kit/ui` (T2) runs its own specs
 on its jsdom stubs and axe helper, and the alternative to the exemption was a copy of both.
 
 **Consequences:**
@@ -3943,46 +3943,74 @@ export default function () {
 ```
 video-pipeline/
 ├── packages/                               # every workspace library; the directory IS the runtime tier (ADR-23)
-│   ├── universal/                          # runs in a browser AND on a server: no node:*, no server SDK
+│   ├── platform/                           # @kit/*: reusable, app independent, depends on platform packages only
+│   │   ├── universal/                      # browser AND server
+│   │   │   ├── appearance/                 # @kit/appearance: mode, contrast and id vocabulary and patterns
+│   │   │   ├── design-tokens/              # @kit/design-tokens: token, theme, ref and scale schemas, define*, contrast gate (ADR-28)
+│   │   │   ├── di/                         # @kit/di: typed Token<T>, immutable Registry, MissingProvider
+│   │   │   ├── errors/                     # @kit/errors: Failure, RETRY_CLASS, Permanent/TransientError, defineErrorCodes
+│   │   │   ├── i18n/                       # @kit/i18n: the typed message engine (defineEngine, defineKind, createI18n)
+│   │   │   ├── intl/                       # @kit/intl: Intl formatters, IntlCache, locale chain, definePresets, defineLocales (ADR-26)
+│   │   │   ├── machine/                    # @kit/machine: defineMachine, machineFindings, toMermaid
+│   │   │   ├── pagination/                 # @kit/pagination: CursorCodec, Paginator, PaginationLimits
+│   │   │   ├── permissions/                # @kit/permissions: createAbilityFactory, normalizers, assertCan
+│   │   │   ├── primitives/                 # @kit/primitives: time constants and other generic value helpers
+│   │   │   ├── result/                     # @kit/result: Result<T,E>, combinators, tryCatch/fromPromise, assertNever
+│   │   │   ├── runtime/                    # @kit/runtime: Clock, Random, EnvSource, Fetch, CookieJar tokens, node and browser providers
+│   │   │   ├── tsconfig/                   # @kit/tsconfig: base + server/universal/client/spec presets
+│   │   │   └── validation/                 # @kit/validation: failures, plain-text, validator helpers
+│   │   ├── client/                         # browser only
+│   │   │   ├── components/                 # @kit/components: composed UI over @kit/ui
+│   │   │   ├── forms/                      # @kit/forms: useAppForm and its text/select/chips/file fields
+│   │   │   ├── intl-react/                 # @kit/intl-react: IntlProvider, useFormat, createReactI18n
+│   │   │   ├── query/                      # @kit/query: query client, retry policy, keyset paging, ensureFound, parseParam
+│   │   │   ├── security-headers/           # @kit/security-headers: CSP nonce and the security headers request middleware
+│   │   │   ├── ui/                         # @kit/ui: design system: tokens, Radix primitives, themes, appearance provider
+│   │   │   ├── web-telemetry/              # @kit/web-telemetry: browser telemetry
+│   │   │   └── web-testing/                # @kit/web-testing: spec-only: jsdom and settle setups, axe, render counter
+│   │   └── server/                         # Node/Bun only
+│   │       ├── compose-autoscaler/         # @kit/compose-autoscaler: CLI
+│   │       ├── composition/                # @kit/composition: Container (start/dispose), shutdownOnce (ADR-25)
+│   │       ├── concurrency/                # @kit/concurrency: Singleflight
+│   │       ├── config/                     # @kit/config: loadEnv(schema, env) and the env helpers
+│   │       ├── dev-token/                  # @kit/dev-token: CLI and signer over a DevTokenConfig
+│   │       ├── keyspace/                   # @kit/keyspace: createKeyspace(namespace), channel helpers
+│   │       ├── logger/                     # @kit/logger: pino, json and pretty formats, LogContext
+│   │       ├── object-storage/             # @kit/object-storage: mime, multipart (part math/constants)
+│   │       ├── observability/              # @kit/observability: prom-client registry and metrics server, OpenTelemetry bootstrap
+│   │       ├── ports/                      # @kit/ports: infrastructure ports with ./contract suites
+│   │       ├── testing/                    # @kit/testing: vitest config factory and shared helpers
+│   │       └── vite-preset/                # @kit/vite-preset: the client apps' Vite config
+│   ├── universal/                          # @vp/*: runs in a browser AND on a server: no node:*, no server SDK
 │   │   ├── api-contracts/                  # zod schema per endpoint: params, query, body, response; problem+json
-│   │   ├── design-tokens/                  # token, theme, ref and scale schemas, define*, option unions, contrast gate (ADR-28)
 │   │   ├── domain/                         # entities, value objects, ranking & eligibility policy, the status vocabulary
 │   │   ├── domain-rules/                   # policy, invariants and state transitions over an entity; returns Result (ADR-24)
-│   │   ├── errors/                         # ErrorCodes, Failure, RETRY_CLASS, Permanent/TransientError, infra failure factories
-│   │   ├── intl/                           # Intl formatters over a tagged value union, IntlCache, locale chain (ADR-26)
-│   │   ├── messages/                       # dt()/createTranslator, the en catalogue, ERROR_COPY; never imported by a server package
-│   │   ├── pagination/                     # CursorCodec, Paginator, PAGE_SIZE_DEFAULT/MAX
-│   │   ├── permissions/                    # CASL rules, normalizers, canX helpers, assertCan
-│   │   ├── result/                         # Result<T,E>, combinators, tryCatch/fromPromise, assertNever
-│   │   ├── tsconfig/                       # base + server/universal/client/spec presets
-│   │   └── validation/                     # predicates over submitted input only, ALLOWED_CONTENT_TYPES
-│   ├── client/                             # browser only
+│   │   ├── errors/                         # the app's error code registry, *-failures, status map
+│   │   ├── intl-formats/                   # the product's tagged values: views, videoDuration, publishedAt, fileSize
+│   │   ├── permissions/                    # the product's CASL rules, subjects and canX helpers
+│   │   ├── shared-messages/                # the app's engine, the words both apps render, ERROR_COPY, LOCALES
+│   │   └── validation/                     # the product's input predicates, ALLOWED_CONTENT_TYPES
+│   ├── client/                             # @vp/*: browser only
 │   │   ├── api-client/                     # typed fetchers mapped from @vp/api-contracts; base URL injected
-│   │   ├── forms/                          # useAppForm, its text/select/file fields, validateWith
-│   │   ├── intl-react/                     # IntlProvider, useT, useFormat, <Format>, locale detection
 │   │   ├── permissions-react/              # PermissionsProvider, useCan, <Can>
-│   │   ├── queries/                        # QueryClient, ApiProvider, the auth seam, the shared query factories
-│   │   ├── security-headers/               # CSP nonce and the security headers request middleware
-│   │   ├── ui/                             # design system: tokens, Radix primitives, theme, logo
-│   │   └── web-testing/                    # spec-only: MSW handlers, renderRoute, serverRender, fixtures
-│   └── server/                             # Node/Bun only
+│   │   ├── queries/                        # ApiProvider, the auth seam, the shared query factories
+│   │   ├── web-testing/                    # spec-only: MSW handlers, renderRoute, fixtures over this API
+│   │   └── workbench/                      # Storybook of the product
+│   └── server/                             # @vp/*: Node/Bun only
 │       ├── core/                           # @vp/core: ports/ (abstract classes) and repositories/ (interfaces)
 │       ├── adapters/                       # @vp/adapters: auth, authorization, bullmq, postgres, redis, s3, metered, in-memory
 │       │   ├── composition/                # adapter tokens + registerAdapters: the one in-memory/external switch
 │       │   └── __tests__/contract/         # one conformance suite per repository, run against both families (PGlite)
-│       ├── composition/                    # Token<T>, Container (start/dispose), shutdownOnce (ADR-25)
-│       ├── concurrency/                    # Singleflight
-│       ├── config/                         # loadEnv(): reads process.env against @vp/env-schema
-│       ├── env-schema/                     # AppEnv, platform-env.json, SECRET_KEYS, AppConfig + toAppConfig, tuning.ts
 │       ├── db/                             # drizzle schema, client, migrate and seed library; migrations in drizzle/
+│       ├── dev-identity/                   # DEV_TOKEN_CONFIG: binds @kit/dev-token to this product
+│       ├── env-schema/                     # AppEnv, platform-env.json, SECRET_KEYS, AppConfig + toAppConfig, tuning.ts
 │       ├── events/                         # Redis Pub/Sub channels, SSE envelope schemas, cache keys
 │       ├── ffmpeg/                         # probe, transcode/thumbnail/sprite args, runFfmpeg, error classification, master playlist
 │       ├── job-contracts/                  # job payload schemas, jobId builders, stage policies, queue names, the rendition ladder
-│       ├── logger/                         # @kit/logger: pino, json and pretty formats, LogContext
-│       ├── observability/                  # prom-client registry and metrics server, OpenTelemetry bootstrap
-│       ├── storage/                        # keys.ts, mime.ts, multipart.ts (part math/constants)
-│       ├── testing/                        # vitest config factory + shared fixtures and helpers
-│       └── compose-autoscaler/ dev-token/ gen-video/ stack/ upload-client/   # CLI packages
+│       ├── pipeline-metrics/               # PipelineMetrics and the product's metric groups
+│       ├── storage/                        # keys.ts: raw/ and videos/ layout, HLS layout
+│       ├── testing-fixtures/               # seeded rows, the production-shaped env, the infra specs
+│       └── demo/ deploy/ fingerprint/ gen-video/ lighthouse/ stack/ upload-client/ whisper/   # product tools and CLIs
 ├── apps/
 │   ├── server/                             # Node/Bun only
 │   │   ├── api/                            # Node 24 · Fastify 5
@@ -4055,7 +4083,7 @@ video-pipeline/
 └── README.md
 ```
 
-Package naming: `@vp/<name>` for every package, `@vp/api`, `@vp/worker` and `@vp/web` for the apps. Dependencies flow **apps -> packages** only, and between packages strictly down the `vp.layer` each `package.json` declares; `pnpm boundaries` fails on a violation (ADR-23).
+Package naming: `@kit/<name>` for a platform package (`packages/platform/<tier>/<name>`), `@vp/<name>` for an app package, `@vp/api`, `@vp/worker` and `@vp/web` for the apps. Dependencies flow **apps -> packages** only, and between packages strictly down the `vp.layer` each `package.json` declares; `pnpm boundaries` fails on a violation (ADR-23).
 
 ### 15.2 Toolchain
 

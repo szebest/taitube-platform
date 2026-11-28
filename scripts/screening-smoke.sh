@@ -13,7 +13,7 @@ docker compose $files exec -T -e EXPECTED_SHA256="$expected" worker-screen sh -e
   test -f "$SCREENING_MODEL_PATH"
   test "$(sha256sum "$SCREENING_MODEL_PATH" | cut -d" " -f1)" = "$EXPECTED_SHA256"
   fpcalc -version >/dev/null
-  ffmpeg -loglevel error -y -f lavfi -i sine=frequency=440:duration=2 -c:a pcm_s16le /tmp/vp/screening-smoke.wav
+  ffmpeg -loglevel error -y -f lavfi -i sine=frequency=440:duration=5 -c:a pcm_s16le /tmp/vp/screening-smoke.wav
   fpcalc -raw -json /tmp/vp/screening-smoke.wav | grep -q "\"fingerprint\""
   rm -f /tmp/vp/screening-smoke.wav
   ${WORKER_RUNTIME:-bun} -e "

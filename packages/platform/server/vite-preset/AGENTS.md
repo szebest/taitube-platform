@@ -47,3 +47,28 @@ allows across tiers (`BUILD_TOOLING`), and nothing of it reaches a bundle.
 pnpm --filter @kit/vite-preset typecheck
 pnpm --filter @kit/vite-preset test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add -D @kit/vite-preset vite vitest @tanstack/react-start @tailwindcss/vite @vitejs/plugin-react
+```
+
+Tokens and registries: none. Entry points: `clientAppConfig` (`.`), `bundleGuard` (`./bundle-guard`),
+`reactPlugins` (`./react-plugins`), `clientAppTestConfig` (`./vitest`). `packagesDir` is the directory whose
+`universal/`, `client/` and `platform/` tiers resolve from source; one without them aliases nothing. The `'babel'`
+compiler needs `@rolldown/plugin-babel`, `@babel/core` and `babel-plugin-react-compiler` installed (optional peers).
+
+```ts
+import { fileURLToPath } from 'node:url';
+import { clientAppConfig } from '@kit/vite-preset';
+
+export default clientAppConfig({
+  configUrl: import.meta.url,
+  port: 5173,
+  packagesDir: fileURLToPath(new URL('../../packages', import.meta.url)),
+  entryBudgetKb: 180,
+});
+```

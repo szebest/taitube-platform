@@ -73,3 +73,40 @@ pnpm --filter @kit/i18n typecheck
 pnpm --filter @kit/i18n test
 bun test packages/platform/universal/i18n
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/i18n
+```
+
+Tokens: `Catalogues`, `FormatPresets` and `ParamVocabulary`, provided at the composition root by `i18n.providers(catalogues)`. Registries: none.
+
+```ts
+import { builtInKinds, defineEngine, defineParams } from '@kit/i18n';
+import { definePresets } from '@kit/intl';
+
+export const engine = defineEngine({
+  kinds: builtInKinds,
+  presets: definePresets({ number: { compact: { default: { notation: 'compact' } } } }),
+  params: defineParams(['count', 'name'] as const),
+});
+const { dt, defineCatalogue, createI18n } = engine;
+
+export const en = {
+  videos: {
+    views: dt('{count:plural}', {
+      plural: { count: { one: '{?} view', other: '{?} views', formatter: 'compact' } },
+    }),
+  },
+};
+export const sv = defineCatalogue<typeof en>()({
+  videos: { views: dt('{count:plural}', { plural: { count: { one: '{?} visning', other: '{?} visningar' } } }) },
+});
+
+const i18n = createI18n<typeof en>();
+const { t } = i18n.createTranslator(intl, { locale: 'en', source: en, translations: { sv } });
+t('videos.views', { count: 3 }); // Result<string, MessageFailure>
+```

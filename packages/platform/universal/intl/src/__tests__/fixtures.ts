@@ -2,6 +2,8 @@ import type { FormatContext } from '../context';
 import { createIntl } from '../create-intl';
 import type { FormatValue } from '../format-value';
 import { type IntlEnvironment, createIntlCache } from '../intl-cache';
+import { defineLocales } from '../locales';
+import { definePresets } from '../presets';
 
 export const WITHOUT_DURATION_FORMAT: IntlEnvironment = {
   NumberFormat: Intl.NumberFormat,
@@ -37,3 +39,20 @@ export function formatText(
   const rendered = format(value, contextFor(locale, overrides));
   return rendered.ok ? rendered.value : rendered.error.code;
 }
+
+export const LOCALES = defineLocales({
+  source: 'fr',
+  details: {
+    fr: { name: 'Français', direction: 'ltr' },
+    ar: { name: 'العربية', direction: 'rtl' },
+  },
+});
+
+export const PRESETS = definePresets({
+  number: {
+    compact: {
+      default: { notation: 'compact' },
+      pl: { notation: 'compact', maximumFractionDigits: 0 },
+    },
+  },
+});

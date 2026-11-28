@@ -119,3 +119,27 @@ matches the digits and the order, not the separators.
 pnpm --filter @kit/intl typecheck
 pnpm --filter @kit/intl test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/intl
+```
+
+Tokens: `FormatPresets`, the app's `definePresets` table, required and with no default; the message engine and a
+server render read it. The locale, time zone, reference instant and cache arrive in the `FormatContext`; `localeChain`
+walks a tag down to its language, and the caller appends its own source locale. The package holds no locale list:
+the app registers its own.
+
+```ts
+import { defineLocales } from '@kit/intl';
+
+export const LOCALES = defineLocales({
+  source: 'fi',
+  details: { fi: { name: 'Suomi', direction: 'ltr' }, ar: { name: 'العربية', direction: 'rtl' } },
+});
+LOCALES.tags; // ['fi', 'ar']
+LOCALES.isSupported('ar'); // true, and narrows the tag
+```

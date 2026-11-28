@@ -6,8 +6,8 @@ Enforcement: [ARCHITECTURE.md Invariant 10](../../ARCHITECTURE.md).
 
 | Package | Tier, layer | Holds |
 |---|---|---|
-| `@kit/intl` | platform, universal | the formatter kinds and their registry, option allowlists, `IntlCache`, `parseDecimal`, `localeChain`, `defineLocales`; no locale list |
-| `@kit/i18n` | platform, universal | the message engine: `defineEngine`, `messageKind`, `definePresets`, `defineParams`, `createI18n`; no string, no locale data |
+| `@kit/intl` | platform, universal | the formatter kinds and their registry, option allowlists, `IntlCache`, `parseDecimal`, `localeChain`, `defineLocales`, `definePresets`; no locale list |
+| `@kit/i18n` | platform, universal | the message engine: `defineEngine`, `messageKind`, `defineParams`, `createI18n`; no string, no locale data |
 | `@kit/intl-react` | platform, client | `IntlProvider`, `useFormat`, `useFormatParts`, `<Format>`, `<FormatList>`, `createReactI18n` (a typed `TranslatorProvider`, `useT`, `useTParts` and `<Message>` per catalogue), `ListPartView`, `createLocaleStore()` |
 | `@vp/intl-formats` | app, universal | the product's tagged values: `views`, `videoDuration`, `publishedAt`, `fileSize` and the rest |
 | `@vp/shared-messages` | app, universal | the app's engine (`dt`, `defineCatalogue`, `createI18n`, the param vocabulary), the words both apps render (`auth`, `browse`, `videos`, `errors`, `errorPage`, `ui`) in `en/` and `pl/`, `ERROR_COPY`, `LOCALES`; a server may read it |

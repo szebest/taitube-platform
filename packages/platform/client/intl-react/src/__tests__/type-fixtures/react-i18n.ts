@@ -7,7 +7,8 @@ import {
 } from '@kit/i18n';
 import { definePresets } from '@kit/intl';
 import type { Result } from '@kit/result';
-import { createReactI18n } from '../../react-i18n';
+import type { ReactNode } from 'react';
+import { type ReactI18n, type TranslatorProviderProps, createReactI18n } from '../../react-i18n';
 
 const { dt, createI18n } = defineEngine({
   kinds: builtInKinds,
@@ -43,6 +44,16 @@ expectTypeOf(
 
 // @ts-expect-error the engine's i18n, not a bare catalogue
 createReactI18n(source);
+
+expectTypeOf(videos).toEqualTypeOf<ReactI18n<typeof source>>();
+expectTypeOf(videos).not.toEqualTypeOf<ReactI18n<typeof otherSource>>();
+expectTypeOf(videos.TranslatorProvider)
+  .parameter(0)
+  .toEqualTypeOf<TranslatorProviderProps<typeof source>>();
+expectTypeOf<TranslatorProviderProps<typeof source>['children']>().toEqualTypeOf<ReactNode>();
+
+// @ts-expect-error the catalogue shape is required
+expectTypeOf<TranslatorProviderProps>().toBeObject();
 
 const { Message } = videos;
 

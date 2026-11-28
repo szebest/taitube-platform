@@ -1,4 +1,4 @@
-import { defineMachine } from '../../define-machine';
+import { type Machine, type MachineSpec, defineMachine } from '../../index';
 
 const machine = defineMachine({
   name: 'door',
@@ -42,3 +42,26 @@ defineMachine({
   final: [],
   events: { open: { from: ['closed'], to: 'open' } },
 });
+
+expectTypeOf(machine).toEqualTypeOf<Machine<'open' | 'closed', 'open'>>();
+expectTypeOf(machine.eventNames).toEqualTypeOf<readonly 'open'[]>();
+expectTypeOf(machine.target('open')).toEqualTypeOf<'open' | 'closed'>();
+expectTypeOf(machine).toExtend<MachineSpec<'open' | 'closed', 'open'>>();
+
+const spec: MachineSpec<'a' | 'b', 'go'> = {
+  name: 'pair',
+  states: ['a', 'b'],
+  initial: ['a'],
+  final: [],
+  events: { go: { from: ['a'], to: 'b' } },
+};
+expectTypeOf(defineMachine(spec)).toEqualTypeOf<Machine<'a' | 'b', 'go'>>();
+
+const _unknownState: MachineSpec<'a' | 'b', 'go'> = {
+  name: 'bad',
+  states: ['a', 'b'],
+  // @ts-expect-error initial names a state outside the spec
+  initial: ['c'],
+  final: [],
+  events: { go: { from: ['a'], to: 'b' } },
+};

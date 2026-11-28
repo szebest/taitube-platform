@@ -40,3 +40,23 @@ List rendering lives in `@kit/intl-react` (`<Message>`, `<FormatList>`), which m
 pnpm --filter @kit/components typecheck
 pnpm --filter @kit/components test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add @kit/components react
+```
+
+Tokens: none. Every word a component prints, every link and every image arrives as a prop or a child, and the app
+stylesheet names this package with `@source` so Tailwind sees its classes.
+
+```tsx
+import { EmptyState } from '@kit/components';
+
+<EmptyState.Root>
+  <EmptyState.Title>{copy.title}</EmptyState.Title>
+  <EmptyState.Description>{copy.description}</EmptyState.Description>
+</EmptyState.Root>;
+```

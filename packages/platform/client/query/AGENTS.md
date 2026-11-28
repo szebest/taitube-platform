@@ -26,3 +26,25 @@ TanStack Router and zod are peer dependencies.
 pnpm --filter @kit/query typecheck
 pnpm --filter @kit/query test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add @kit/query @tanstack/react-query @tanstack/react-router react zod
+```
+
+Tokens: none. Registries: none. The app passes the classifier, the missing predicate and the session refresh as arguments.
+
+```ts
+import { createEnsureFound, createQueryClient, createRetryPolicy } from '@kit/query';
+
+const retryPolicy = createRetryPolicy({
+  classify: (error) => (error instanceof HttpError && error.status < 500 ? 'permanent' : 'transient'),
+  retryAfterMs: (error) => (error instanceof HttpError ? error.retryAfterMs : undefined),
+});
+
+export const queryClient = () => createQueryClient(retryPolicy);
+export const ensureFound = createEnsureFound((error) => error instanceof HttpError && error.status === 404);
+```
