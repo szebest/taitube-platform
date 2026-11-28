@@ -132,6 +132,7 @@ export const studioTeam = {
         'post.published': 'Published a post',
         'post.updated': 'Edited a post',
         'post.deleted': 'Deleted a post',
+        'end_screen.replaced': 'Changed the end screen',
         'link.created': 'Added a link',
         'link.approved': 'Approved a link',
         'link.declined': 'Declined a link',

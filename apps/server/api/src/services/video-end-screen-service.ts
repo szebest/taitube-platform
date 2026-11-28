@@ -6,6 +6,7 @@ import type {
   ReplaceEndScreenBody,
 } from '@vp/api-contracts';
 import type {
+  ChannelAuditRepositoryPort,
   ContentLinkRepositoryPort,
   ContentRefDirectoryPort,
   ResolvedContent,
@@ -25,6 +26,7 @@ import {
 } from '@vp/domain-rules';
 import { type DatabaseUnavailable, type VersionConflict, versionConflict } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
+import { auditActor } from './audit-actor';
 import { canSeeContent } from './content-link-views';
 
 export interface VideoEndScreenServiceDeps {
@@ -33,6 +35,7 @@ export interface VideoEndScreenServiceDeps {
   links: Pick<ContentLinkRepositoryPort, 'touching'>;
   refs: ContentRefDirectoryPort;
   watchHistory: Pick<WatchHistoryRepositoryPort, 'findMany'>;
+  audit: Pick<ChannelAuditRepositoryPort, 'append'>;
 }
 
 export type ReadEndScreenFailure = ReadVideoFailure | DatabaseUnavailable;
@@ -128,7 +131,17 @@ export class VideoEndScreenService {
           },
           body.version
         );
-        return andThen(saved, (screen) => (screen ? ok(screen) : err(versionConflict(videoId))));
+        if (isErr(saved)) return saved;
+        if (!saved.value) return err(versionConflict(videoId));
+        const audited = await this.deps.audit.append({
+          ...auditActor(editor),
+          channelId: allowed.value.channelId,
+          action: 'end_screen.replaced',
+          targetType: 'video',
+          targetId: videoId,
+          meta: {},
+        });
+        return isErr(audited) ? audited : ok(saved.value);
       }
     );
   }

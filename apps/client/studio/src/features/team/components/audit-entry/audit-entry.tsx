@@ -119,6 +119,7 @@ function AuditDetail({ entry }: { entry: AuditEntryView }) {
     case 'post.published':
     case 'post.updated':
     case 'post.deleted':
+    case 'end_screen.replaced':
     case 'link.created':
     case 'link.approved':
     case 'link.declined':

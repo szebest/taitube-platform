@@ -132,6 +132,7 @@ export const studioTeam = {
         'post.published': 'Opublikował(a) wpis',
         'post.updated': 'Edytował(a) wpis',
         'post.deleted': 'Usunął(-ęła) wpis',
+        'end_screen.replaced': 'Zmienił(a) ekran końcowy',
         'link.created': 'Dodał(-a) powiązanie',
         'link.approved': 'Zatwierdził(-a) powiązanie',
         'link.declined': 'Odrzucił(-a) powiązanie',

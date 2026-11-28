@@ -102,6 +102,7 @@ const AuditEntrySchema = z.discriminatedUnion('action', [
   auditEntry('post.published', 'post', PostMetaSchema),
   auditEntry('post.updated', 'post', PostMetaSchema),
   auditEntry('post.deleted', 'post', PostMetaSchema),
+  auditEntry('end_screen.replaced', 'video', NoMetaSchema),
   auditEntry('link.created', 'link', LinkMetaSchema),
   auditEntry('link.approved', 'link', LinkMetaSchema),
   auditEntry('link.declined', 'link', LinkMetaSchema),

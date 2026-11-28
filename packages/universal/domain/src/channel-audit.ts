@@ -83,6 +83,7 @@ type ChannelAuditEvent =
   | { action: 'post.published'; targetType: 'post'; targetId: string; meta: PostMeta }
   | { action: 'post.updated'; targetType: 'post'; targetId: string; meta: PostMeta }
   | { action: 'post.deleted'; targetType: 'post'; targetId: string; meta: PostMeta }
+  | { action: 'end_screen.replaced'; targetType: 'video'; targetId: string; meta: UserMeta }
   | { action: 'link.created'; targetType: 'link'; targetId: string; meta: LinkMeta }
   | { action: 'link.approved'; targetType: 'link'; targetId: string; meta: LinkMeta }
   | { action: 'link.declined'; targetType: 'link'; targetId: string; meta: LinkMeta }
@@ -213,6 +214,7 @@ const AUDIT_ACTIONS: Record<ChannelAuditAction, true> = {
   'post.published': true,
   'post.updated': true,
   'post.deleted': true,
+  'end_screen.replaced': true,
   'link.created': true,
   'link.approved': true,
   'link.declined': true,
