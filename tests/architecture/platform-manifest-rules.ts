@@ -23,6 +23,7 @@ export interface PackageFiles {
   /** Paths inside the package, relative to its root. */
   files: ReadonlySet<string>;
   changelog: string | undefined;
+  agents: string;
   tsconfigs: Readonly<Record<string, unknown>>;
 }
 
@@ -50,7 +51,7 @@ export function tsconfigPreset(
 }
 
 export function manifestProblems(
-  { pkg, manifest, files, changelog, tsconfigs }: PackageFiles,
+  { pkg, manifest, files, changelog, agents, tsconfigs }: PackageFiles,
   context: Context
 ): string[] {
   const problems: string[] = [];
@@ -87,6 +88,16 @@ export function manifestProblems(
     if (!released.includes(manifest.version)) {
       problems.push(`has a CHANGELOG.md with no entry for ${manifest.version}`);
     }
+  }
+
+  const usage = agents.split(/^## (?:\d+\. )?Install and use$/m)[1]?.split(/^## /m)[0];
+  if (usage === undefined) {
+    problems.push('has an AGENTS.md with no "Install and use" section');
+  } else {
+    if (!/^pnpm add /m.test(usage)) problems.push('has an AGENTS.md that gives no pnpm add line');
+    if (!/^Tokens/m.test(usage))
+      problems.push('has an AGENTS.md that names no tokens or registries');
+    if (!/^```(?!sh$)\w+$/m.test(usage)) problems.push('has an AGENTS.md with no usage example');
   }
 
   if (!presetsOnly && !Object.hasOwn(tsconfigs, 'tsconfig.json')) {

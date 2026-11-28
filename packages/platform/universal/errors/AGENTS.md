@@ -47,3 +47,27 @@ pnpm --filter @kit/errors typecheck
 pnpm --filter @kit/errors test
 bun test packages/platform/universal/errors
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/errors
+```
+
+Tokens: `ErrorCodeRegistry`, the app's `defineErrorCodes` value, with no default.
+
+```ts
+import { CommonErrorCodes, classifyError, defineErrorCodes, type InputFailure } from '@kit/errors';
+
+export const codes = defineErrorCodes({
+  codes: { ...CommonErrorCodes, NOT_FOUND: 'NOT_FOUND' },
+  retryClass: { VALIDATION_FAILED: 'permanent', INTERNAL: 'transient', NOT_FOUND: 'permanent' },
+  internal: CommonErrorCodes.INTERNAL,
+});
+
+type BadTitle = InputFailure<typeof CommonErrorCodes.VALIDATION_FAILED>;
+
+classifyError(codes, { code: 'NOT_FOUND', message: 'gone' }); // 'permanent'
+```

@@ -1,6 +1,7 @@
 import {
   type ActiveLocale,
   type LocaleStore,
+  type LocaleStoreOptions,
   createLocaleStore,
   fallbackActiveLocale,
 } from '../../index';
@@ -32,3 +33,13 @@ createLocaleStore<'en' | 'sv', Catalogue>({
   // @ts-expect-error the loader returns the catalogue type
   load: async () => ({ bye: 'x' }),
 });
+
+const options: LocaleStoreOptions<'en' | 'sv', Catalogue> = {
+  fallbackLocale: 'en',
+  load: async () => ({ hello: 'hi' }),
+};
+expectTypeOf(options.load).toEqualTypeOf<(locale: 'en' | 'sv') => Promise<Catalogue>>();
+expectTypeOf(createLocaleStore(options)).toEqualTypeOf<LocaleStore<'en' | 'sv', Catalogue>>();
+
+// @ts-expect-error a locale is a string
+expectTypeOf<LocaleStoreOptions<1, Catalogue>>().toBeObject();

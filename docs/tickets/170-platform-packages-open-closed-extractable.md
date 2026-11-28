@@ -61,10 +61,10 @@ on an app package, and never imports app data.**
 
 1. **The directory axis.** `packages/platform/<tier>/<name>` for platform packages; `packages/<tier>/<name>` stays for
    app packages. The directory is the scope as it is the tier. Section *Folder layout*.
-2. **`@kit/di`** (`packages/platform/universal/di`) and `@kit/di-react` (`.../client/di-react`): typed tokens, registry,
-   provider. Section *Design*.
-3. **Generalise 33 platform packages**: 18 move whole, 12 come out of splits (platform engine plus the app's data, each
-   with a path), 3 are new (`di`, `di-react`, `runtime`). The survey gives every verdict.
+2. **`@kit/di`** (`packages/platform/universal/di`): typed tokens and registry; no `@kit/di-react` (*Delivery*, decisions).
+   Section *Design*.
+3. **Generalise 34 platform packages**: 18 move whole, 13 come out of splits (platform engine plus the app's data, each
+   with a path), 3 are new (`di`, `runtime`, `appearance`). The survey gives every verdict.
 4. **The layered translation model** and the type-safe engine (`@kit/i18n`).
 5. **Extractability in CI**: a check that copies each platform package out of the repo, installs, typechecks and tests it
    there, and a second dummy app that consumes the extracted packages.
@@ -90,8 +90,8 @@ the scope, the same reason there is no `vp.tier`.
 ```
 packages/
   platform/                                   reusable, app independent (the rule: depends on platform only)
-    universal/  result  errors  intl  i18n  pagination  validation  permissions  design-tokens  primitives  di  runtime  tsconfig  machine
-    client/     ui  components  forms  intl-react  di-react  security-headers  web-telemetry  query
+    universal/  result  errors  intl  i18n  pagination  validation  permissions  design-tokens  appearance  primitives  di  runtime  tsconfig  machine
+    client/     ui  components  forms  intl-react  security-headers  web-telemetry  web-testing  query
     server/     composition  logger  concurrency  keyspace  observability  config  dev-token  testing
                 object-storage  compose-autoscaler  vite-preset  ports
   universal/    domain  api-contracts  domain-rules  error-codes  input-rules  permission-rules  intl-formats  shared-messages
@@ -120,11 +120,11 @@ fails when a split package gains, loses or renames an export the file does not l
 | `universal/machine` | `platform/universal/machine` `@kit/machine` | | W |
 | `universal/pagination` | `platform/universal/pagination` `@kit/pagination` (limits by token) | | W |
 | `universal/design-tokens` | `platform/universal/design-tokens` `@kit/design-tokens` | | W |
-| `universal/errors` | `platform/universal/errors` `@kit/errors`: `Failure`, `classify`, retry-class engine, `PermanentError` / `TransientError`, `defineErrorCodes` | `universal/error-codes` `@vp/error-codes`: `api-error-codes`, `pipeline-error-codes`, `error-codes`, `*-failures`, status map | S |
+| `universal/errors` | `platform/universal/errors` `@kit/errors`: `Failure`, `classify`, retry-class engine, `PermanentError` / `TransientError`, `defineErrorCodes` | `universal/errors` `@vp/errors`: `api-error-codes`, `pipeline-error-codes`, `error-codes`, `*-failures`, status map | S |
 | `universal/intl` | `platform/universal/intl` `@kit/intl`: formatters, `create-intl`, `locale-chain`, `failures` | `universal/intl-formats` `@vp/intl-formats`: `src/domain/*` (views, subscribers, published-at, video-duration, resolution, comment-count, upload-progress, file-size) | S |
 | `universal/messages` | `platform/universal/i18n` `@kit/i18n`: `define`, `create-translator`, `substitute`, `catalogue` (generic), kinds, presets, locale registry | `universal/shared-messages` `@vp/shared-messages` plus the catalogues inside `apps/client/web` and `apps/client/studio` | S |
-| `universal/validation` | `platform/universal/validation` `@kit/validation`: `failures.ts`, `plain-text.ts`, validator helpers | `universal/input-rules` `@vp/input-rules`: the 14 per-resource folders | S |
-| `universal/permissions` | `platform/universal/permissions` `@kit/permissions`: `ability.ts`, `errors/assert-can`, `normalizers`, rule-set registration token | `universal/permission-rules` `@vp/permission-rules`: `rules/*.rules.ts`, `helpers/<resource>.ts`, the subjects | S |
+| `universal/validation` | `platform/universal/validation` `@kit/validation`: `failures.ts`, `plain-text.ts`, validator helpers | `universal/validation` `@vp/validation`: the 14 per-resource folders | S |
+| `universal/permissions` | `platform/universal/permissions` `@kit/permissions`: `ability.ts`, `errors/assert-can`, `normalizers`, rule-set registration token | `universal/permissions` `@vp/permissions`: `rules/*.rules.ts`, `helpers/<resource>.ts`, the subjects | S |
 | `universal/domain` | `platform/universal/primitives` `@kit/primitives`: `time.ts` and any other generic found by the commit 1 scan | `universal/domain` `@vp/domain`: entities, `status-vocabulary` | S |
 | `universal/api-contracts`, `domain-rules` | | stay | = |
 | (new) | `platform/universal/di` `@kit/di`; `platform/universal/runtime` `@kit/runtime` (environment tokens, `node` and `browser` entries) | | N |
@@ -132,8 +132,9 @@ fails when a split package gains, loses or renames an export the file does not l
 | `client/ui` | `platform/client/ui` `@kit/ui` (cookies, brand, copy, themes by token) | | W |
 | `client/components`, `forms`, `intl-react`, `security-headers`, `web-telemetry` | `platform/client/<same>` `@kit/<same>` | | W |
 | `client/queries` | `platform/client/query` `@kit/query`: `create-query-client`, `retry-policy`, `single-flight-refresh`, `keyset-paging`, `ensure-found`, `parse-param`, `section-boundary`, the session machinery behind `SessionConfig` | `client/queries` `@vp/queries`: `video-queries`, `clip-queries`, `user-event-handlers`, `use-live-*`, `api-proxy` | S |
-| (new) | `platform/client/di-react` `@kit/di-react` | | N |
-| `client/api-client`, `permissions-react`, `web-testing`, `workbench` | | stay: `api-client`'s `createApiClient` (`client.ts`) iterates the imported `contracts` value and takes no contract parameter; `sendRequest` (`request.ts`) takes one, but imports `buildPath`, `endpointKey` and the product's `CHANNEL_HEADER` from `@vp/api-contracts`, and `api-error.ts` parses the product's `ProblemSchema` | = |
+| (dropped) | `@kit/di-react`: not built, nothing would consume it (*Delivery*, decisions) | | - |
+| `client/web-testing` | `platform/client/web-testing` `@kit/web-testing`: `axeViolations`, `createRenderCounter`, `showCues`, `serverRender`, `trackRouter`, the jsdom, settle and server-function setups | `client/web-testing` `@vp/web-testing`: the API-bound harness (`mock-endpoint`, `render-page`, `local-api`, live sockets, fixtures) | S |
+| `client/api-client`, `permissions-react`, `workbench` | | stay: `api-client`'s `createApiClient` (`client.ts`) iterates the imported `contracts` value and takes no contract parameter; `sendRequest` (`request.ts`) takes one, but imports `buildPath`, `endpointKey` and the product's `CHANNEL_HEADER` from `@vp/api-contracts`, and `api-error.ts` parses the product's `ProblemSchema` | = |
 | `server/composition`, `logger`, `concurrency`, `dev-token`, `compose-autoscaler`, `vite-preset`, `config` | `platform/server/<same>` `@kit/<same>` (`config`: `loadEnv(schema, env)` plus the env helpers) | | W |
 | `server/events` | `platform/server/keyspace` `@kit/keyspace`: `createKeyspace(namespace)`, channel helpers | `server/events` `@vp/events`: `CacheKeys`, the product's channels | S |
 | `server/observability` | `platform/server/observability` `@kit/observability`: registry, tracing, sampler, server | `server/pipeline-metrics` `@vp/pipeline-metrics`: `PipelineMetrics`, captions, playback, web-vitals groups | S |
@@ -143,9 +144,10 @@ fails when a split package gains, loses or renames an export the file does not l
 | `server/core` | `platform/server/ports` `@kit/ports`: the infrastructure ports `cache-client`, `job-queue`, `flow-producer`, `health-checkable`, `database-client` with contract suites (the commit 0 scan found no product type in their signatures; their failure types come from `@kit/errors`' generic `Unavailable`) | `server/core`: the product's ports and repositories | S |
 | `server/db`, `adapters`, `job-contracts`, `ffmpeg`, `whisper`, `lighthouse`, `stack`, `upload-client`, `gen-video`, `demo`, `deploy`, `fingerprint`, `dev-identity` | | stay | = |
 
-Totals: 49 old packages = 18 whole moves + 13 splits + 18 that stay; plus 3 new platform packages; the platform side
-ends at **33 packages** (13 universal, 8 client, 12 server) and the app side gains 7 new packages from the splits
-(`error-codes`, `intl-formats`, `shared-messages`, `input-rules`, `permission-rules`, `pipeline-metrics`, `testing-fixtures`).
+Totals: 50 old packages = 18 whole moves + 14 splits + 18 that stay; plus 3 new platform packages (`di`, `runtime`,
+`appearance`); the platform side ends at **34 packages** (14 universal, 8 client, 12 server; `env-schema`'s split joins
+`config`, so 13 splits yield a platform package) and the app side gains 4 new packages from the splits (`intl-formats`,
+`shared-messages`, `pipeline-metrics`, `testing-fixtures`), 32 in all. The other app halves keep their names (*Delivery*, decisions).
 
 ## Survey: extractability and verdict, every package
 
@@ -187,21 +189,24 @@ extends `@vp/tsconfig`; 4 have a README; the scope `@vp` is the project's. Verdi
 | `config`, `env-schema` | `loadEnv` fixed to `AppEnvSchema` (`load-env.ts`); keys, `platform-env.json` | `EnvSchema` token | P (W) and P (S) |
 | `dev-token` | `vp-dev`, `vp-api`, `vp-dev-key-1` (`jwt.ts`, `keys.ts`, `cli.ts`) | `DevTokenConfig` | P (W) |
 | `dev-identity` | `DEV_TOKEN_CONFIG` binds `@kit/dev-token` to this repo: product `video-pipeline`, issuer `vp-dev`, audience `vp-api`, key id `vp-dev-key-1`, seed (`src/index.ts`); the app side of the `dev-token` split | - | A |
+| `di` | none: tokens and an immutable registry, one dependency (`@kit/result`) | - | P (N), ok |
+| `runtime` | none: `Clock`, `Random`, `EnvSource`, `Fetch`, `CookieJar` tokens and Node, Bun and browser providers, one dependency (`@kit/di`) | - | P (N), ok |
+| `web-testing` | `@vp/web-testing` mixes generic spec helpers (`axe.ts`, `render-counter.tsx`, `text-tracks.ts`, the jsdom, settle and server-function setups) with a harness typed over this API (`mock-endpoint.ts`, `local-api.ts`, `render-page.tsx`, fixtures) | generic helpers leave, no contract parameter | P (S) |
 | `testing` | `AUTH_AUDIENCE: 'taitube'`, `idp.vp.local` (`env.ts`) | fixtures leave | P (S) |
 | `storage` | `rawPrefix`, `videoPrefix`, HLS layout (`keys.ts`); `mime.ts`, `multipart.ts` generic | key layout leaves | P (S) |
 | `compose-autoscaler` | defaults for this app's worker stages (`scaler.ts`) | `AutoscalerConfig` | P (W) |
 | `vite-preset` | none found | - | P (W), ok |
 | `appearance` | none: mode, contrast and id vocabulary and patterns, no dependency, no product value | - | P (N), ok |
 | `domain`, `api-contracts`, `domain-rules` | the product's entities, HTTP API (51 files, 5.1k lines), rules | - | A |
-| `api-client`, `permissions-react`, `web-testing`, `workbench` | typed over this API and its subjects; the harness and Storybook of this product | - | A |
+| `api-client`, `permissions-react`, `workbench`, and the `web-testing` harness half | typed over this API and its subjects; the harness and Storybook of this product | - | A |
 | `core` (product ports), `db`, `adapters`, `job-contracts`, `ffmpeg`, `whisper`, `lighthouse`, `stack`, `upload-client`, `gen-video` | ports, schema, drivers, queue names (`QUEUES` in `job-contracts/src/index.ts`), ladder, tools of this product | - | A |
 | `core` infrastructure ports (`cache-client`, `job-queue`, `flow-producer`, `health-checkable`, `database-client`) | no product type in a signature: strings, `Result`, local job shapes, and the four `*Unavailable` failures from `@vp/errors` (`infra-failures.ts`), which `@kit/errors` makes generic | contract suites | P (S), as `@kit/ports` |
 | `fingerprint` | imports `@vp/core/repositories` (`FingerprintRepository`, `AudioTerm`), `@vp/domain` (`ScreeningThresholds`, `frameBands`, `hammingDistance`), `@vp/ffmpeg`, and `ErrorCodes.CORRUPT_CONTAINER` (`fpcalc.ts`); the pure dHash and vote code is too thin to split | - | A |
 | `demo` | the seed world (`src/seed/`: personas, videos, channels, scenarios), `SESSION_COOKIE = 'vp.session'` (`logins.ts`), `@video-pipeline.local` users; imports `@vp/db`, `@vp/dev-token`, `@vp/upload-client`, `@vp/env-schema`; a leaf CLI of this stack | - | A |
 | `deploy` | `QUEUES` from `@vp/job-contracts` (`environment-spec.ts`), `ENV_DOCS` from `@vp/env-schema` (`required-keys.ts`), `vp.dev/*` labels (`render-overlay.ts`), `MIGRATIONS_DIR = 'packages/server/db/drizzle'`; the overlay renderer is generic in shape but bound to this repo's infra layout | - | A |
 
-Counts: **33 platform** (18 W, 12 from splits, 3 N; `env-schema`'s helpers join `config`), **18 app packages unchanged**,
-7 new app packages from the splits; 10 platform packages are already clean of app data and only need the manifest work.
+Counts: **34 platform** (18 W, 13 from splits, 3 N; `env-schema`'s helpers join `config`), **18 app packages unchanged**,
+4 new app packages from the splits; 10 platform packages are already clean of app data and only need the manifest work.
 
 ### What is coming next
 
@@ -414,8 +419,8 @@ presets to prove the engine is open.
   `src/lib/app-providers.ts`). `createRegistry().provide(...)` returns an immutable registry; a library function takes the
   registry or the value it needs as a parameter (no service locator in a function body). `registry.get(token)` returns
   `Result<T, MissingProvider>`, never throws ([84](84-result-typed-error-handling-shared-domain-rules.md)). On the
-  server the registry feeds `@kit/composition`'s `Container`; in the browser `@kit/di-react` (`RegistryProvider`,
-  `useProvided`) puts it in context. A token with no sensible default is **required**: a missing provision is a startup
+  server the registry feeds `@kit/composition`'s `Container`; in the browser the app passes the registry's values to its
+  providers as props. A token with no sensible default is **required**: a missing provision is a startup
   error, never a silent English or `'taitube'` fallback.
 - **Registries that hold data** (error codes, locales, token sets, metric groups, key namespaces, rule sets) are frozen
   values built by `define*`: open for extension because any app, or a second app, builds its own; closed for
@@ -454,9 +459,9 @@ Dependency layering of the platform side (strictly down, same rule as `vp.layer`
 
 | Layer | Universal | Client | Server |
 |---|---|---|---|
-| P1, no platform dependency | `result`, `di`, `primitives`, `tsconfig`, `machine` | | `concurrency`, `logger`, `object-storage`, `vite-preset`, `runtime` (universal) |
+| P1, no platform dependency | `result`, `di`, `primitives`, `tsconfig`, `machine`, `appearance` | `web-testing` | `concurrency`, `logger`, `object-storage`, `vite-preset`, `runtime` (universal) |
 | P2 | `errors`, `pagination`, `intl`, `validation`, `permissions`, `design-tokens` | `security-headers` | `composition`, `keyspace`, `observability`, `testing`, `dev-token`, `compose-autoscaler`, `ports` |
-| P3 | `i18n` | `ui`, `intl-react`, `di-react`, `web-telemetry` | `config` |
+| P3 | `i18n` | `ui`, `intl-react`, `web-telemetry` | `config` |
 | P4 | | `components`, `forms`, `query` | |
 
 ### A package that stays stable: the rules
@@ -668,7 +673,7 @@ Start only when no other large front-end or backend ticket is in flight.
 
 1. The survey and the mapping tables cover every package under `packages/*/*`, each verdict has a reason, and the extractability
    blockers carry evidence; commit 0 re-measures them and any change is shown in the PR.
-2. `packages/platform/<tier>/<name>` holds the 33 platform packages and `pnpm boundaries` fails when a platform package
+2. `packages/platform/<tier>/<name>` holds the 34 platform packages and `pnpm boundaries` fails when a platform package
    depends, peer-depends or dev-depends on an app package (a fixture proves it); tier and layer rules still pass.
 3. `docs/package-map.md` is generated from the manifests (`pnpm gen:package-map`) and `--check` fails CI when it drifts.
 4. Each platform package has a self-contained manifest (`name`, `version`, `exports`, `types`, `sideEffects: false`,
@@ -711,14 +716,14 @@ Start only when no other large front-end or backend ticket is in flight.
     `sideEffects: false` and ESM only.
 17. Each generic package that defines a port or registry exports a `./contract` suite, and the repository's own
     implementations (`@vp/adapters`, the in-memory doubles, the app registries) run it.
-18. Every one of the 33 platform packages has a token or registry (where it holds data) with a spec that swaps it for a fake;
+18. Every one of the 34 platform packages has a token or registry (where it holds data) with a spec that swaps it for a fake;
     `platform-no-import-time-registration.test.ts` and `platform-no-deep-imports.test.ts` pass with fixtures that fire.
 19. The four deployables each build their registry in one composition module; no platform package reads `process.env`,
     a cookie name, a locale list or the clock on its own.
 20. `pnpm boundaries`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:bun`, `pnpm test:architecture`,
     `pnpm check:extractable` and `make smoke-offline` pass; the architecture suite and every CI job stay inside their budgets;
     the web bundle does not grow (the lazy locale chunk is kept); `@kit/di` and the generic packages pass under `vitest`
-    and `bun test` (`@kit/di-react` and client packages under `vitest` alone).
+    and `bun test` (client packages under `vitest` alone).
 21. No new runtime dependency (local-first); no `.js` extension on a relative import; no ticket-numbered comments; the
     file ceiling (400 lines, 10 KB) holds for every new file.
 22. **Docs hardening**, so later work does it right by default: a new `docs/standards/platform-packages.md` holds the
@@ -780,8 +785,8 @@ For the owner, each with a recommendation:
 3. **Publish or copy?** Recommended: copy-based reuse, proven by `pnpm pack` tarballs and the extractability job, versions
    real and `private: true` kept; no registry publish in this ticket (local-first, no release tooling to own yet), and
    changesets plus a private registry when a second repository actually consumes them. Alternative: publish to a private
-   registry now (a release pipeline, tokens and a support promise for 33 packages before one consumer exists).
-4. **Tokens.** Recommended: new `@kit/di` and `@kit/di-react`, `@kit/composition` on top of it. Rejected: tokens inside
+   registry now (a release pipeline, tokens and a support promise for 34 packages before one consumer exists).
+4. **Tokens.** Recommended: new `@kit/di` (no `@kit/di-react`), `@kit/composition` on top of it. Rejected: tokens inside
    `@vp/composition` (server only).
 5. **Per-environment init.** Recommended: `@kit/runtime` with `node` and `browser` subpath entries (Bun uses `node`), no
    `bootstrap-*` packages. Alternative: one init package per environment, wiring the default libraries; revisit when a second

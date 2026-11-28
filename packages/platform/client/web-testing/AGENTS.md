@@ -6,8 +6,6 @@
 manifest names it under `devDependencies` only (an app's own spec-helper package may list it as a dependency). It
 knows no API client, contract, error registry or product: whatever needs one stays with the app.
 
-Install: `pnpm add -D @kit/web-testing`. Tokens: none. Registries: none. Usage: see [README.md](README.md).
-
 ## What it holds
 
 Three entry points, so a spec loads only what its environment can hold:
@@ -38,4 +36,29 @@ Three vitest setup files, which an app's config lists itself:
 ```bash
 pnpm --filter @kit/web-testing typecheck
 pnpm --filter @kit/web-testing test
+```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add -D @kit/web-testing
+```
+
+Tokens: none. Registries: none. It reads no token and holds no registry; an app's own render helper calls `trackRouter`.
+
+```ts
+// vitest.jsdom.config.ts
+export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    setupFiles: [
+      '@testing-library/jest-dom/vitest',
+      '@kit/web-testing/jsdom.setup',
+      '@kit/web-testing/settle.setup',
+    ],
+    env: { RTL_SKIP_AUTO_CLEANUP: 'true' },
+  },
+});
 ```

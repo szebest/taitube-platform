@@ -17,9 +17,6 @@ runtime-agnostic package asks for instead of reading the environment itself (`sr
 On a server the cookies belong to a request, so the node entry provides no `CookieJar`; the app provides one per
 request.
 
-Install: `pnpm add @kit/runtime`. Tokens: it declares the five above and consumes none. Registries: none; an entry
-returns providers for the app's registry. Usage: see [README.md](README.md).
-
 ## 2. Invariants
 
 1. **The entries take what they read.** No file here reads `process.env`, `document` or `cookieStore`; the caller
@@ -35,4 +32,23 @@ returns providers for the app's registry. Usage: see [README.md](README.md).
 pnpm --filter @kit/runtime typecheck
 pnpm --filter @kit/runtime test
 bun test packages/platform/universal/runtime
+```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/runtime
+```
+
+Tokens: declares `Clock`, `Random`, `EnvSource`, `Fetch` and `CookieJar` and consumes none. Registries: none; the entries return providers for the app's `@kit/di` registry.
+
+```ts
+import { createRegistry } from '@kit/di';
+import { Clock } from '@kit/runtime';
+import { nodeRuntime } from '@kit/runtime/node';
+
+const registry = createRegistry().provide(...nodeRuntime({ env: process.env }));
+const clock = registry.get(Clock);
 ```

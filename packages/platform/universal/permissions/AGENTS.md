@@ -15,9 +15,6 @@ depends only on platform packages (`pnpm boundaries`). It is the machinery of au
 - **`assertCan(allowed, options)`** (`src/assert-can.ts`): the throwing guard for a caller that needs an
   exception, `UNAUTHORIZED` when there is no `Actor` and `FORBIDDEN` when there is one.
 
-Install: `pnpm add @kit/permissions @casl/ability`. Tokens: none. Registries: none; the rule sets are arguments of
-`createAbilityFactory`. Usage: see [README.md](README.md).
-
 ## 2. Invariants
 
 1. **No app rule, subject, action or role here.** They arrive as the app's rule sets and type parameters. An
@@ -36,4 +33,33 @@ Install: `pnpm add @kit/permissions @casl/ability`. Tokens: none. Registries: no
 pnpm --filter @kit/permissions typecheck
 pnpm --filter @kit/permissions test
 bun test packages/platform/universal/permissions
+```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/permissions @casl/ability
+```
+
+Tokens: none. Registries: none. The app passes its rule sets to `createAbilityFactory`.
+
+```ts
+import type { ForcedSubject } from '@casl/ability';
+import { type RuleSet, assertCan, createAbilityFactory } from '@kit/permissions';
+
+type Action = 'read' | 'write';
+type Subjects = 'Note' | ({ authorId: string } & ForcedSubject<'Note'>);
+type Caller = { id: string; role: string } | null;
+
+const readNotes: RuleSet<Action, Subjects, Caller> = (_caller, { can }) => can('read', 'Note');
+const writeOwnNotes: RuleSet<Action, Subjects, Caller> = (caller, { can }) => {
+  if (caller) can('write', 'Note', { authorId: caller.id });
+};
+
+const abilityFor = createAbilityFactory([readNotes, writeOwnNotes]);
+
+const caller = { id: 'u-1', role: 'member' };
+assertCan(abilityFor(caller).can('write', 'Note'), { action: 'write', subject: 'Note', user: caller });
 ```

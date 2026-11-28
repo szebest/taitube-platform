@@ -11,9 +11,6 @@ immutable `Registry` (`src/registry.ts`): `createRegistry().provide(provide(Toke
 registry, and `registry.get(Token)` returns `Result<T, MissingProvider>`. It is universal, so a browser package can
 declare a token; `@kit/composition` builds its lifecycle `Container` on the same `Token`.
 
-Install: `pnpm add @kit/di`. Tokens: none of its own, it declares them. Registries: `createRegistry()`, immutable. Usage: see
-[README.md](README.md).
-
 ## 2. Invariants
 
 1. **Resolution is by identity.** A token's `name` is for messages; two tokens with one name never collide.
@@ -31,4 +28,29 @@ Install: `pnpm add @kit/di`. Tokens: none of its own, it declares them. Registri
 pnpm --filter @kit/di typecheck
 pnpm --filter @kit/di test
 bun test packages/platform/universal/di
+```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/di
+```
+
+Tokens: none of its own, it is the machinery that declares them. Registries: `createRegistry()` builds an immutable one.
+
+```ts
+import { createRegistry, provide, token } from '@kit/di';
+
+interface Greeter {
+  greet(name: string): string;
+}
+export const Greeter = token<Greeter>('Greeter');
+
+const registry = createRegistry().provide(provide(Greeter, { greet: (name) => `Hello, ${name}` }));
+
+const greeter = registry.get(Greeter);
+if (greeter.ok) greeter.value.greet('Ada');
+else throw new Error(`No provider for ${greeter.error.token}`);
 ```

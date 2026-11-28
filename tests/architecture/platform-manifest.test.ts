@@ -24,6 +24,21 @@ const CONTEXT: Context = {
   preset: '@kit/tsconfig',
 };
 
+const USAGE = [
+  '# AGENTS.md - @kit/ok',
+  '## 1. Scope',
+  '## 2. Install and use',
+  'Install:',
+  '```sh',
+  'pnpm add @kit/ok',
+  '```',
+  'Tokens: none. Registries: none.',
+  '```ts',
+  "import { ok } from '@kit/ok';",
+  '```',
+  '',
+].join('\n');
+
 const GOOD: PackageFiles = {
   pkg: KIT,
   manifest: {
@@ -39,6 +54,7 @@ const GOOD: PackageFiles = {
   },
   files: new Set(['README.md', 'AGENTS.md', 'api/ok.api.txt']),
   changelog: '# Changelog\n\n## 0.1.0\n\n- First release.\n',
+  agents: USAGE,
   tsconfigs: {
     'tsconfig.json': { extends: '@kit/tsconfig/universal.json' },
     'tsconfig.build.json': { extends: ['./tsconfig.json', '@kit/tsconfig/build.json'] },
@@ -109,6 +125,29 @@ describe('architecture: platform manifests', () => {
       shape: 'a changelog without the version',
       input: { ...GOOD, changelog: '## 0.0.9\n' },
       problem: 'has a CHANGELOG.md with no entry for 0.1.0',
+    },
+    {
+      shape: 'an AGENTS.md with no install and use section',
+      input: { ...GOOD, agents: '# AGENTS.md - @kit/ok\n## 1. Scope\n' },
+      problem: 'has an AGENTS.md with no "Install and use" section',
+    },
+    {
+      shape: 'an install and use section with no pnpm add line',
+      input: { ...GOOD, agents: USAGE.replace('pnpm add @kit/ok', 'npm i @kit/ok') },
+      problem: 'has an AGENTS.md that gives no pnpm add line',
+    },
+    {
+      shape: 'an install and use section naming no tokens',
+      input: { ...GOOD, agents: USAGE.replace('Tokens: none. Registries: none.', 'Nothing.') },
+      problem: 'has an AGENTS.md that names no tokens or registries',
+    },
+    {
+      shape: 'an install and use section with no example',
+      input: {
+        ...GOOD,
+        agents: USAGE.replace('```ts', '').replace("import { ok } from '@kit/ok';", ''),
+      },
+      problem: 'has an AGENTS.md with no usage example',
     },
     {
       shape: 'no tsconfig',
@@ -215,6 +254,7 @@ describe('architecture: platform manifests', () => {
             manifest: JSON.parse(read(`${pkg.dir}/package.json`)),
             files: new Set(own),
             changelog: own.includes('CHANGELOG.md') ? read(`${pkg.dir}/CHANGELOG.md`) : undefined,
+            agents: read(`${pkg.dir}/AGENTS.md`),
             tsconfigs,
           },
           context

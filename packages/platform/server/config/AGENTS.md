@@ -41,3 +41,22 @@ that names an environment key belongs there; anything that validates a record be
 pnpm --filter @kit/config typecheck
 pnpm --filter @kit/config test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/config
+```
+
+Tokens and registries: none. The schema is a parameter; `zod` is a peer dependency.
+
+```ts
+import { loadEnv } from '@kit/config';
+import { z } from 'zod';
+
+const Schema = z.object({ PORT: z.coerce.number().default(3000) });
+
+const env = loadEnv(Schema, process.env);
+```

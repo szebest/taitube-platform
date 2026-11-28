@@ -1,5 +1,11 @@
 import type { ComponentProps, Context } from 'react';
-import { createCompoundContext, lazyComponent, variantNames } from '../../index';
+import {
+  type LazyComponent,
+  type LazyComponentOptions,
+  createCompoundContext,
+  lazyComponent,
+  variantNames,
+} from '../../index';
 
 const [context, useCard] = createCompoundContext<{ open: boolean }>('Card');
 
@@ -38,3 +44,21 @@ expectTypeOf(variantNames({ sm: 1, md: 2 })).toEqualTypeOf<('sm' | 'md')[]>();
 
 // @ts-expect-error a variant is an object of looks
 variantNames('sm');
+
+expectTypeOf(Lazy).toExtend<LazyComponent<{ name: string }>>();
+expectTypeOf<LazyComponent<{ name: string }>['preload']>().toEqualTypeOf<() => Promise<void>>();
+
+const options: LazyComponentOptions<{ Greeting: typeof Greeting }, { name: string }> = {
+  name: 'Greeting',
+  pick: (module) => module.Greeting,
+};
+expectTypeOf(lazyComponent(() => Promise.resolve({ Greeting }), options)).toEqualTypeOf<
+  LazyComponent<{ name: string }>
+>();
+expectTypeOf(options.retry).toEqualTypeOf<{ attempts: number; baseDelayMs: number } | undefined>();
+
+// @ts-expect-error a lazy component's props are an object
+expectTypeOf<LazyComponent<string>>().toBeObject();
+
+// @ts-expect-error pick must return a component of the declared props
+const _wrongProps: LazyComponentOptions<{ Greeting: typeof Greeting }, { id: number }> = options;

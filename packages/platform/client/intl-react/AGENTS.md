@@ -41,3 +41,23 @@ is browser-only, so `pnpm test:bun` leaves it out.
 pnpm --filter @kit/intl-react typecheck
 pnpm --filter @kit/intl-react test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/intl-react react
+```
+
+Tokens: none of its own. Registries: none. The app mounts `IntlProvider` at its root and binds its translator once with `createReactI18n`, over the `I18n` it built with `@kit/i18n`.
+
+```tsx
+import { createReactI18n, IntlProvider } from '@kit/intl-react';
+
+export const { TranslatorProvider, useT } = createReactI18n(createI18n<AppCatalogue>());
+
+<IntlProvider locale={locale} clock={clock}>
+  <TranslatorProvider catalogues={{ locale: 'en', source, translations }}>{children}</TranslatorProvider>
+</IntlProvider>;
+```
