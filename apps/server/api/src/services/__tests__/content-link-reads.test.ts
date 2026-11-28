@@ -107,34 +107,40 @@ describe('apps/server/api/services: ContentLinkReads', () => {
   });
 
   describe('batching', () => {
-    it('reads the links of many items with one link read and one hydration', async () => {
-      const h = await linkHarness();
-      const refs: ContentRef[] = [];
-      for (let n = 1; n <= 20; n++) {
-        refs.push(video('a', n));
-        await h.seed(video('a', n), CREATOR_A, CHANNEL_A);
-      }
-      for (let n = 1; n < 20; n++) {
-        expectOk(
-          await h.service.create(CREATOR_A, {
-            source: video('a', n),
-            target: video('a', n + 1),
-            params: { relation: 'related' },
-          })
-        );
-      }
-      await h.seed(video('b', 1), CREATOR_B, CHANNEL_B);
-      const touching = vi.spyOn(h.repositories.contentLinks, 'touching');
-      const resolve = vi.spyOn(h.repositories.contentRefs, 'resolve');
-      const history = vi.spyOn(h.repositories.watchHistory, 'findMany');
-      const clips = vi.spyOn(h.repositories.clips, 'listOwnByVideos');
+    it.each([
+      { page: 'a watch page', items: 1, format: 'standard' as const },
+      { page: 'a page of Shorts', items: 12, format: 'short' as const },
+      { page: 'a channel section', items: 20, format: 'standard' as const },
+    ])(
+      'reads the links of $page with one link read and one hydration',
+      async ({ items, format }) => {
+        const h = await linkHarness();
+        const refs: ContentRef[] = [];
+        for (let n = 1; n <= items + 1; n++) {
+          if (n <= items) refs.push(video('a', n));
+          await h.seed(video('a', n), CREATOR_A, CHANNEL_A, { format });
+        }
+        for (let n = 1; n <= items; n++) {
+          expectOk(
+            await h.service.create(CREATOR_A, {
+              source: video('a', n),
+              target: video('a', n + 1),
+              params: { relation: 'related' },
+            })
+          );
+        }
+        const touching = vi.spyOn(h.repositories.contentLinks, 'touching');
+        const resolve = vi.spyOn(h.repositories.contentRefs, 'resolve');
+        const history = vi.spyOn(h.repositories.watchHistory, 'findMany');
+        const clips = vi.spyOn(h.repositories.clips, 'listOwnByVideos');
 
-      const items = expectOk(await h.reads.forItems(refs, VIEWER));
+        const read = expectOk(await h.reads.forItems(refs, VIEWER));
 
-      expect(items).toHaveLength(20);
-      expect(touching).toHaveBeenCalledTimes(1);
-      expect(resolve).toHaveBeenCalledTimes(1);
-      expect(history.mock.calls.length + clips.mock.calls.length).toBeLessThanOrEqual(2);
-    });
+        expect(read).toHaveLength(items);
+        expect(touching).toHaveBeenCalledTimes(1);
+        expect(resolve).toHaveBeenCalledTimes(1);
+        expect(history.mock.calls.length + clips.mock.calls.length).toBeLessThanOrEqual(2);
+      }
+    );
   });
 });
