@@ -74,6 +74,7 @@ export function describeRisingVideosRepositoryContract(makeSubject: MakeReposito
           shareLinks: [],
           experiments: [],
           playlists: [],
+          contentLinks: [],
         })
       );
     };

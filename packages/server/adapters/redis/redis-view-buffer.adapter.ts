@@ -3,6 +3,7 @@ import type {
   ExperimentEvent,
   PlaybackWatch,
   PlaybackWatchOutcome,
+  ContentLinkBufferEvent,
   PlaylistBufferEvent,
   PlaylistOpen,
   RetentionMilestone,
@@ -15,6 +16,7 @@ import { RETENTION_STEP_PERCENT, type ViewBatch } from '@vp/domain';
 import { type CacheUnavailable, cacheUnavailable } from '@vp/errors';
 import { CacheKeys } from '@vp/events';
 import type { Redis } from 'ioredis';
+import { contentLinkField, contentLinksFromBuffer } from './content-link-buffer-fields';
 import { playlistEventField, playlistField, playlistsFromBuffer } from './playlist-buffer-fields';
 import {
   countsFromBuffer,
@@ -170,6 +172,7 @@ export class RedisViewBufferAdapter implements ViewBufferPort {
           shareLinks: shareLinksFromBuffer(views),
           experiments: experimentsFromBuffer(views),
           playlists: playlistsFromBuffer(views),
+          contentLinks: contentLinksFromBuffer(views),
           retention: retentionFromBuffer(retention),
           hourly: hourlyFromBuffer(hourly),
         }));
@@ -307,6 +310,30 @@ export class RedisViewBufferAdapter implements ViewBufferPort {
     return andThen(replies, (settled): Result<void, CacheUnavailable> => {
       const failed = (settled ?? []).find(([error]) => error !== null);
       if (!settled || failed) return err(cacheUnavailable('recordPlaylistEvents', failed?.[0]));
+      return ok();
+    });
+  }
+
+  async recordContentLinkEvents(
+    events: readonly ContentLinkBufferEvent[]
+  ): Promise<Result<void, CacheUnavailable>> {
+    if (events.length === 0) return ok();
+
+    const replies = await fromPromise(
+      () =>
+        events
+          .reduce(
+            (pipeline, event) =>
+              pipeline.hincrby(CacheKeys.viewBuffer, contentLinkField(event), event.amount),
+            this.redis.pipeline()
+          )
+          .exec(),
+      cacheUnavailable.during('recordContentLinkEvents')
+    );
+
+    return andThen(replies, (settled): Result<void, CacheUnavailable> => {
+      const failed = (settled ?? []).find(([error]) => error !== null);
+      if (!settled || failed) return err(cacheUnavailable('recordContentLinkEvents', failed?.[0]));
       return ok();
     });
   }

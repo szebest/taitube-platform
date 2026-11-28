@@ -166,6 +166,11 @@ describe('FallbackViewBuffer', () => {
     expectOk(
       await buffer.recordPlaylistEvents([{ measure: 'forks', playlistId: 'list-1', viewDate: DAY }])
     );
+    expectOk(
+      await buffer.recordContentLinkEvents([
+        { linkId: 'link-2', viewDate: DAY, measure: 'clicks', amount: 1 },
+      ])
+    );
 
     expect(expectOk(await primary.snapshot('batch'))).toMatchObject({
       counts: [{ views: 1, watchSeconds: 9 }],
@@ -174,6 +179,7 @@ describe('FallbackViewBuffer', () => {
       experiments: [{ experimentId: 'exp-1', variantId: 'b', impressions: 1 }],
       retention: [{ percent: 0 }, { percent: 5 }],
       playlists: [{ playlistId: 'list-1', viewDate: DAY, opens: 1, forks: 1 }],
+      contentLinks: [{ linkId: 'link-2', viewDate: DAY, clicks: 1 }],
     });
   });
 

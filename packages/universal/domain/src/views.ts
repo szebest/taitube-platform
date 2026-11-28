@@ -1,4 +1,5 @@
 import { MS_PER_DAY, MS_PER_SECOND } from '@kit/primitives';
+import type { ContentLinkCount } from './content-link-stats';
 import type { ExperimentCount } from './experiments';
 import { type HourlyViewCount, type ViewHour, viewHourOf } from './hourly-views';
 import type { PlaylistCount } from './playlist-stats';
@@ -26,6 +27,7 @@ export interface ViewBatch {
   readonly shareLinks: readonly ShareLinkCount[];
   readonly experiments: readonly ExperimentCount[];
   readonly playlists: readonly PlaylistCount[];
+  readonly contentLinks: readonly ContentLinkCount[];
 }
 
 export type ViewBatchOutcome =

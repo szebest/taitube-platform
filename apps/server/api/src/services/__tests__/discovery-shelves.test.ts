@@ -66,6 +66,7 @@ describe('apps/server/api/services: DiscoveryShelves', () => {
       shareLinks: [],
       experiments: [],
       playlists: [],
+      contentLinks: [],
     });
 
   beforeEach(async () => {

@@ -16,6 +16,7 @@ export * from './bulk-edit';
 export * from './clip';
 export * from './clip-suggestions';
 export * from './content-link';
+export * from './content-link-stats';
 export * from './corrections';
 export * from './end-screen';
 export * from './entity-revision';

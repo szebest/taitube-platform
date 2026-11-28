@@ -51,6 +51,7 @@ export function describeVideoViewDeviceContract(makeSubject: MakeRepositoriesSub
           shareLinks: [],
           experiments: [],
           playlists: [],
+          contentLinks: [],
         })
       );
 
@@ -87,6 +88,7 @@ export function describeVideoViewDeviceContract(makeSubject: MakeRepositoriesSub
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       };
 
       expectOk(await views.applyBatch(batch));

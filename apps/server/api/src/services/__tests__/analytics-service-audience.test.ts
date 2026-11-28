@@ -43,6 +43,7 @@ describe('AnalyticsService: audience and benchmark', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       })
     );
 

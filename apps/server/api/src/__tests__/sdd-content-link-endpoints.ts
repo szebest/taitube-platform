@@ -24,6 +24,13 @@ const {
 
 export const SDD_CONTENT_LINK_ENDPOINTS: SddEndpointContract[] = [
   {
+    path: '/v1/telemetry/link-events',
+    method: 'post',
+    expectedStatuses: [204, 400, 413, 429],
+    expectedErrorCodes: [ErrorCodes.VALIDATION_FAILED, ErrorCodes.RATE_LIMITED],
+    hasBody: true,
+  },
+  {
     path: '/v1/content-links/lookup',
     method: 'post',
     expectedStatuses: [200, 400],

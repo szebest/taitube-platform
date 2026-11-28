@@ -23,6 +23,7 @@ describe('applyViewBatch transaction', () => {
       shareLinks: [],
       experiments: [],
       playlists: [],
+      contentLinks: [],
     };
 
     expectErr(await repositories.videoViews.applyBatch(batch));

@@ -7,24 +7,10 @@ import type {
 import * as schema from '@vp/db';
 import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
 import { inArray, sql } from 'drizzle-orm';
+import { applyContentLinkStats } from './content-link-stats-writes';
 import type { PostgresDatabase } from './types';
 
-const { contentLinkStatsDaily: stats, contentLinks: links } = schema;
-
-function mergeDays(counts: readonly ContentLinkDayCounts[]): ContentLinkDayCounts[] {
-  const merged = new Map<string, ContentLinkDayCounts>();
-  for (const count of counts) {
-    const key = `${count.linkId}:${count.day}`;
-    const held = merged.get(key);
-    merged.set(key, {
-      ...count,
-      impressions: (held?.impressions ?? 0) + count.impressions,
-      clicks: (held?.clicks ?? 0) + count.clicks,
-      watchSeconds: (held?.watchSeconds ?? 0) + count.watchSeconds,
-    });
-  }
-  return [...merged.values()];
-}
+const { contentLinkStatsDaily: stats } = schema;
 
 export class PostgresContentLinkStatsRepository implements ContentLinkStatsRepositoryPort {
   constructor(private readonly db: PostgresDatabase) {}
@@ -32,28 +18,13 @@ export class PostgresContentLinkStatsRepository implements ContentLinkStatsRepos
   async addDaily(
     counts: readonly ContentLinkDayCounts[]
   ): Promise<Result<void, DatabaseUnavailable>> {
-    if (counts.length === 0) return ok();
-    const written = await fromPromise(async () => {
-      const existing = await this.db
-        .select({ id: links.id })
-        .from(links)
-        .where(inArray(links.id, [...new Set(counts.map(({ linkId }) => linkId))]));
-      const live = new Set(existing.map(({ id }) => id));
-      const rows = mergeDays(counts.filter(({ linkId }) => live.has(linkId)));
-      if (rows.length === 0) return;
-      await this.db
-        .insert(stats)
-        .values(rows)
-        .onConflictDoUpdate({
-          target: [stats.linkId, stats.day],
-          set: {
-            impressions: sql`${stats.impressions} + excluded.impressions`,
-            clicks: sql`${stats.clicks} + excluded.clicks`,
-            watchSeconds: sql`${stats.watchSeconds} + excluded.watch_seconds`,
-          },
-        });
-    }, databaseUnavailable.during('addContentLinkStats'));
-    return map(written, () => undefined);
+    return map(
+      await fromPromise(
+        () => applyContentLinkStats(this.db, counts),
+        databaseUnavailable.during('addContentLinkStats')
+      ),
+      () => undefined
+    );
   }
 
   async totalsFor(

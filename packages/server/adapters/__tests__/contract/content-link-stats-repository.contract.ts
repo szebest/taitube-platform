@@ -80,5 +80,37 @@ export function describeContentLinkStatsRepositoryContract(
         [GONE_ID, none],
       ]);
     });
+
+    it('adds what a views flush carries for a link', async () => {
+      const { contentLinkStats: stats, videoViews } = subject.repositories;
+
+      expectOk(
+        await videoViews.applyBatch({
+          batchId: 'link-batch',
+          counts: [],
+          retention: [],
+          hourly: [],
+          devices: [],
+          shareLinks: [],
+          experiments: [],
+          playlists: [],
+          contentLinks: [
+            {
+              linkId: LINK_ID,
+              viewDate: '2026-11-01',
+              impressions: 4,
+              clicks: 1,
+              watchSeconds: 20,
+            },
+          ],
+        })
+      );
+
+      expect(expectOk(await stats.totalsFor([LINK_ID])).get(LINK_ID)).toEqual({
+        impressions: 4,
+        clicks: 1,
+        watchSeconds: 20,
+      });
+    });
   });
 }

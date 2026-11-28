@@ -105,6 +105,7 @@ export function graph(now: Clock = realClock): Container {
             shareLinks: c.get(Repo.shareLinks),
             experiments: c.get(Repo.videoExperiments),
             playlists: c.get(Repo.playlistStats),
+            contentLinks: c.get(Repo.contentLinkStats),
           })
       )
       .provide(

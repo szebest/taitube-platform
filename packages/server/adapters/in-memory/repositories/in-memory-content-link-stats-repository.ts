@@ -5,6 +5,7 @@ import type {
   ContentLinkRepositoryPort,
   ContentLinkStatsRepositoryPort,
 } from '@vp/core/repositories';
+import type { ContentLinkCount } from '@vp/domain';
 import type { DatabaseUnavailable } from '@vp/errors';
 
 export class InMemoryContentLinkStatsRepository implements ContentLinkStatsRepositoryPort {
@@ -17,17 +18,25 @@ export class InMemoryContentLinkStatsRepository implements ContentLinkStatsRepos
   ): Promise<Result<void, DatabaseUnavailable>> {
     for (const count of counts) {
       const link = await this.links.findById(count.linkId);
-      if (!isOk(link) || !link.value) continue;
-      const key = `${count.linkId}:${count.day}`;
-      const held = this.days.get(key);
-      this.days.set(key, {
-        ...count,
-        impressions: (held?.impressions ?? 0) + count.impressions,
-        clicks: (held?.clicks ?? 0) + count.clicks,
-        watchSeconds: (held?.watchSeconds ?? 0) + count.watchSeconds,
-      });
+      if (isOk(link) && link.value) this.add(count);
     }
     return ok();
+  }
+
+  /** What a views flush adds: every link's day, as the buffer counted it. */
+  addStats(counts: readonly ContentLinkCount[]): void {
+    for (const { viewDate, ...count } of counts) this.add({ ...count, day: viewDate });
+  }
+
+  private add(count: ContentLinkDayCounts): void {
+    const key = `${count.linkId}:${count.day}`;
+    const held = this.days.get(key);
+    this.days.set(key, {
+      ...count,
+      impressions: (held?.impressions ?? 0) + count.impressions,
+      clicks: (held?.clicks ?? 0) + count.clicks,
+      watchSeconds: (held?.watchSeconds ?? 0) + count.watchSeconds,
+    });
   }
 
   async totalsFor(
