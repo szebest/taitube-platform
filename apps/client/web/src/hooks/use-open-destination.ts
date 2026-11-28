@@ -15,7 +15,7 @@ export function useOpenDestination(): (target: ShellTarget) => void {
         navigate({ to: target.to });
         return;
       case 'channel':
-        navigate({ to: '/channel/$channelId', params: { channelId: target.channelId } });
+        navigate({ to: '/channels/$handle', params: { handle: target.channelId } });
         return;
       case 'studio':
         window.location.assign(appLink(STUDIO_URL));

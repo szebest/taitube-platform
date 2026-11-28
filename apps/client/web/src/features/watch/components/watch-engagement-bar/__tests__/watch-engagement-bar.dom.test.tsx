@@ -116,7 +116,7 @@ describe('apps/client/web: watch engagement bar', () => {
 
     expect(screen.getByText('The Creator', { selector: 'span' }).closest('a')).toHaveAttribute(
       'href',
-      `/channel/${CHANNEL_ID}`
+      `/channels/${CHANNEL_ID}`
     );
     expect(screen.getByText('5 subscribers')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Like 24' })).toHaveAttribute(

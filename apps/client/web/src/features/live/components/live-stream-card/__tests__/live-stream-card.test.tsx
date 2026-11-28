@@ -20,6 +20,6 @@ describe('apps/client/web: LiveStreamCard', () => {
     expect(markup).toContain(shown);
     expect(markup).toContain('41 watching');
     expect(markup).toContain('data-slot="video-thumbnail-live"');
-    expect(markup).toContain(`href="/channel/${CHANNEL_ID}"`);
+    expect(markup).toContain(`href="/channels/${CHANNEL_ID}"`);
   });
 });

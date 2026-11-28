@@ -27,7 +27,7 @@ describe('apps/client/web: notificationTarget', () => {
       case: 'a group of uploads opens the channel',
       overrides: { kind: 'upload' as const },
       count: 3,
-      target: { to: '/channel/$channelId', params: { channelId: CHANNEL_ID } },
+      target: { to: '/channels/$handle', params: { handle: CHANNEL_ID } },
     },
     {
       case: 'a live start opens the broadcast',
@@ -67,7 +67,7 @@ describe('apps/client/web: notificationTarget', () => {
       case: 'a post opens its channel',
       overrides: { kind: 'post' as const, videoId: null },
       count: 1,
-      target: { to: '/channel/$channelId', params: { channelId: CHANNEL_ID } },
+      target: { to: '/channels/$handle', params: { handle: CHANNEL_ID } },
     },
     {
       case: 'a post with no channel opens nothing',

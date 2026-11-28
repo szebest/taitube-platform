@@ -1,9 +1,8 @@
 import { screen } from '@testing-library/react';
-import { CHANNEL_ID } from '@vp/web-testing';
 import { POST_ID, post } from '#app/__tests__/post-fixtures';
 import { renderPosts } from '#app/__tests__/render-posts';
 
-const POSTS_URL = `/channel/${CHANNEL_ID}?tab=posts`;
+const POSTS_URL = `/@creator?tab=posts`;
 
 describe('apps/client/web: PostItem', () => {
   it('likes a post for a signed-in viewer and takes the count the API answered', async () => {

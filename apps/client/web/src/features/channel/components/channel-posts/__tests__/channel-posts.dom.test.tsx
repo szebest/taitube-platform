@@ -1,9 +1,8 @@
 import { screen } from '@testing-library/react';
-import { CHANNEL_ID } from '@vp/web-testing';
 import { NEXT_POST_ID, post } from '#app/__tests__/post-fixtures';
 import { renderPosts } from '#app/__tests__/render-posts';
 
-const POSTS_URL = `/channel/${CHANNEL_ID}?tab=posts`;
+const POSTS_URL = `/@creator?tab=posts`;
 
 describe('apps/client/web: channel posts tab', () => {
   it('lists the channel posts under the Posts tab', async () => {

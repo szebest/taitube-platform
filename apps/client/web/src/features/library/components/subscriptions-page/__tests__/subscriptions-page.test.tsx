@@ -24,7 +24,7 @@ describe('apps/client/web: subscriptions page', () => {
 
     expect(markup).toContain('>First channel</h2>');
     expect(markup).toContain('>Second channel</h2>');
-    expect(markup).toContain(`href="/channel/${CHANNEL_ID}"`);
+    expect(markup).toContain(`href="/channels/${CHANNEL_ID}"`);
   });
 
   it('titles the page, and says so when there is no subscription yet', async () => {

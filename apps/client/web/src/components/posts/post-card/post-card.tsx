@@ -66,8 +66,8 @@ export function PostCardHeader({
       <div className="flex min-w-0 flex-wrap items-center gap-x-inline gap-y-1">
         <Link
           id={authorId}
-          to="/channel/$channelId"
-          params={{ channelId }}
+          to="/channels/$handle"
+          params={{ handle: channelId }}
           className="focus-ring rounded-xs text-label text-fg no-underline hover:underline"
         >
           {name}
