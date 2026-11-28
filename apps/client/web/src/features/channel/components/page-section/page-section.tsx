@@ -50,7 +50,7 @@ function SectionHeading({ section, handle }: { section: ResolvedSectionView; han
           <Link
             to="/channels/$handle/$slug"
             params={{ handle, slug: seeAll }}
-            search={{ preview: undefined, as: undefined }}
+            search={(previous) => previous}
           >
             {tOr('channelPage.seeAll', {}, '')}
           </Link>

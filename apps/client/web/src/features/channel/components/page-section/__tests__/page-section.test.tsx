@@ -28,6 +28,16 @@ describe('apps/client/web: PageSection', () => {
     expect(markup).toContain('href="/channels/creator/videos"');
   });
 
+  it('keeps the draft preview on its See all, so a draft-only tab opens', async () => {
+    const markup = await renderPage(
+      <PageSection section={contentSection({ seeAll: 'drafty' })} handle="creator" images={{}} />,
+      withToasts(AppProviders),
+      { url: '/?preview=draft&as=subscriber' }
+    );
+
+    expect(markup).toContain('href="/channels/creator/drafty?preview=draft&amp;as=subscriber"');
+  });
+
   it('scopes the accent to the section and draws the backdrop only for an image that is ready', async () => {
     const accented = contentSection({
       presentation: { ...PRESENTATION, accent: '#cc3366', background: BACKGROUND_IMAGE },

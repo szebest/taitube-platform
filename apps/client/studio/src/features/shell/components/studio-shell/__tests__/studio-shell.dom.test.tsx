@@ -38,8 +38,8 @@ describe('apps/client/studio: studio shell', () => {
       within(studioNav())
         .getAllByRole('link')
         .map((link) => link.textContent)
-        .slice(0, 5)
-    ).toEqual(['Videos', 'Posts', 'Analytics', 'Comments', 'Review queue']);
+        .slice(0, 6)
+    ).toEqual(['Videos', 'Posts', 'Channel page', 'Analytics', 'Comments', 'Review queue']);
     expect(within(studioNav()).getByRole('link', { name: 'Videos' })).toHaveAttribute(
       'aria-current',
       'page'

@@ -40,7 +40,7 @@ export function LinksFields({ section, onChange }: SectionBodyFieldsProps<'links
 
   return (
     <div className="flex flex-col gap-stack">
-      {links.map((link, index) => (
+      {[...links.entries()].map(([index, link]) => (
         <div key={index} className="flex items-end gap-inline">
           <Field.Root className="flex-1">
             <Field.Label>{tOr('studio.pageLinkLabel', { position: index + 1 }, '')}</Field.Label>

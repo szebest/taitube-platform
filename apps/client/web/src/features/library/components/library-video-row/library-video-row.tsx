@@ -50,7 +50,7 @@ export function LibraryVideoRow({
           avatarSrc={channel.avatarUrl ?? undefined}
           asChild
         >
-          <Link to="/channel/$channelId" params={{ channelId: channel.id }} />
+          <Link to="/channels/$handle" params={{ handle: channel.id }} />
         </VideoCard.Byline>
       )}
       <VideoCard.Title asChild>

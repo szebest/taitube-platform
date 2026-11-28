@@ -55,7 +55,7 @@ export function PreviewPane({ version }: PreviewPaneProps) {
         <iframe
           title={tOr('studio.pagePreviewFrame', { mode: view }, '')}
           src={src}
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-same-origin"
           referrerPolicy="no-referrer"
           className="mx-auto h-[40rem] w-full rounded-card border border-border"
           style={view === 'mobile' ? { maxWidth: MOBILE_WIDTH_PX } : undefined}

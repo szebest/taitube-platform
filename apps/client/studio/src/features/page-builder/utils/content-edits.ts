@@ -1,6 +1,6 @@
 import type { ContentSection, SectionFilters } from '@vp/domain';
 
-export const MANUAL_SOURCES = ['picked', 'playlist', 'start_here'] as const;
+const MANUAL_SOURCES = ['picked', 'playlist', 'start_here'] as const;
 
 export const SOURCE_CHOICES = [
   'videos',
@@ -10,7 +10,7 @@ export const SOURCE_CHOICES = [
   'playlists',
   'start_here',
 ] as const;
-export type SourceChoice = (typeof SOURCE_CHOICES)[number];
+type SourceChoice = (typeof SOURCE_CHOICES)[number];
 
 export const LAYOUT_CHOICES = ['shelf', 'grid', 'list', 'hero', 'masonry'] as const;
 export type LayoutChoice = (typeof LAYOUT_CHOICES)[number];

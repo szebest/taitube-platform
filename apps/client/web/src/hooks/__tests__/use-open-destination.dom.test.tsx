@@ -15,7 +15,7 @@ describe('apps/client/web: use open destination', () => {
     { target: { kind: 'page', to: '/shorts' } as const, expected: { to: '/shorts' } },
     {
       target: { kind: 'channel', channelId: 'c1' } as const,
-      expected: { to: '/channel/$channelId', params: { channelId: 'c1' } },
+      expected: { to: '/channels/$handle', params: { handle: 'c1' } },
     },
   ])('navigates to a $target.kind destination', ({ target, expected }) => {
     const { result } = renderHook(useOpenDestination, { wrapper: AppProviders });

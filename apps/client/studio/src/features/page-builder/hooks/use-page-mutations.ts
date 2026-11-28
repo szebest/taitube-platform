@@ -6,7 +6,7 @@ import { useApi } from '@vp/queries';
 import { useActiveChannel } from '#app/hooks/use-active-channel';
 import { pageKeys } from '../api/page-queries';
 
-export interface DraftSave {
+interface DraftSave {
   document: ChannelLayout;
   version: number;
 }
@@ -24,7 +24,7 @@ export interface PageSchedule {
 const refetch = (client: QueryClient, key: readonly unknown[]) =>
   client.invalidateQueries({ queryKey: key });
 
-export function saveDraftMutationOptions(api: ApiClient, channelId: string) {
+function saveDraftMutationOptions(api: ApiClient, channelId: string) {
   return mutationOptions({
     mutationFn: (body: DraftSave) => api.channelPageStudio.saveChannelPageDraft({ body }),
     onSuccess: (draft: ChannelPageDraftView, _body, _snapshot, { client }) =>

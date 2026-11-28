@@ -162,7 +162,7 @@ describe('apps/client/web: FeedVideoCard', () => {
     );
     expect(card.getByRole('link', { name: 'The Creator' })).toHaveAttribute(
       'href',
-      `/channel/${CHANNEL_ID}`
+      `/channels/${CHANNEL_ID}`
     );
     expect(card.getByText('12:45')).toHaveAttribute('aria-hidden', 'true');
     expect(card.getByText('12 minutes, 45 seconds')).toBeInTheDocument();

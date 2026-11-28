@@ -1,10 +1,9 @@
 import { screen } from '@testing-library/react';
 import { ErrorCodes } from '@vp/errors';
-import { CHANNEL_ID } from '@vp/web-testing';
 import { answeredQuiz, openPoll, openQuiz, votedPoll } from '#app/__tests__/post-fixtures';
 import { renderPosts } from '#app/__tests__/render-posts';
 
-const POSTS_URL = `/channel/${CHANNEL_ID}?tab=posts`;
+const POSTS_URL = `/@creator?tab=posts`;
 
 describe('apps/client/web: PostPoll', () => {
   it('sends the vote and turns the options into results', async () => {

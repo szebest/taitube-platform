@@ -1,6 +1,6 @@
 import { Field, Select } from '@kit/ui';
 
-export interface LabelledSelectOption {
+interface LabelledSelectOption {
   value: string;
   label: string;
   disabled?: boolean;

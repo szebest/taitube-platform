@@ -20,7 +20,7 @@ export function SearchPlaylistResult({ playlist, terms }: SearchPlaylistResultPr
       <VideoCard.Thumb src={playlist.thumbnailUrl ?? undefined} duration={count} />
       {owner && (
         <VideoCard.Byline name={owner.displayName} avatarSrc={owner.avatarUrl ?? undefined} asChild>
-          <Link to="/channel/$channelId" params={{ channelId: owner.id }} />
+          <Link to="/channels/$handle" params={{ handle: owner.id }} />
         </VideoCard.Byline>
       )}
       <VideoCard.Title asChild>

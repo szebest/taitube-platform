@@ -22,7 +22,7 @@ describe('apps/client/web: PostCard', () => {
       />
     );
 
-    expect(markup).toContain(`href="/channel/${CHANNEL_ID}"`);
+    expect(markup).toContain(`href="/channels/${CHANNEL_ID}"`);
     expect(markup).toContain('<time dateTime="2026-10-14T09:12:00.000Z"');
     expect(markup).toContain('2 days ago');
   });

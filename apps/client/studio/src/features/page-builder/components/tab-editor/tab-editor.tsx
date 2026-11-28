@@ -11,7 +11,7 @@ import {
 import { useT } from '#app/lib/messages';
 import { LabelledSelect } from '../labelled-select/labelled-select';
 
-export const TAB_ICONS = [
+const TAB_ICONS = [
   'video',
   'playlist',
   'chat',

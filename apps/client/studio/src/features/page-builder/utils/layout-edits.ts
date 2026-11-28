@@ -214,7 +214,7 @@ export function reorderSections(
   return mapSections(layout, tabId, (sections) => orderedBy(sections, order));
 }
 
-export function newSection(block: SectionBlock, id: string, title: string): LayoutSection {
+function newSection(block: SectionBlock, id: string, title: string): LayoutSection {
   switch (block) {
     case 'videos':
       return contentSection(id, { type: 'videos' }, title);

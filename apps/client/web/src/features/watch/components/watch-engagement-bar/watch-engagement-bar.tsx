@@ -29,7 +29,7 @@ function ChannelSection({ channelId, videoId }: { channelId: string; videoId: st
         subscribers={tOr('channels.subscribers', { count: channel.subscriberCount }, '')}
         asChild
       >
-        <Link to="/channel/$channelId" params={{ channelId: channel.id }} />
+        <Link to="/channels/$handle" params={{ handle: channel.id }} />
       </EngagementBar.Channel>
       <SubscribeAction channelId={channel.id} fromVideoId={videoId} />
     </BrandScope>

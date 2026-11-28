@@ -8,7 +8,6 @@ import { pageSchedulesQueryOptions } from '#app/features/page-builder/api/page-q
 import {
   type PageSchedule,
   useCancelSchedule,
-  useSchedulePage,
 } from '#app/features/page-builder/hooks/use-page-mutations';
 import { useActiveChannel } from '#app/hooks/use-active-channel';
 import { useT } from '#app/lib/messages';

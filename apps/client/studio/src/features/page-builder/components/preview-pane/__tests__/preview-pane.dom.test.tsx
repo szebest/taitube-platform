@@ -8,7 +8,7 @@ describe('apps/client/studio: preview pane', () => {
     const { user } = await renderPageBuilder();
 
     const visitor = await screen.findByTitle('Channel page preview as New visitor');
-    expect(visitor).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
+    expect(visitor).toHaveAttribute('sandbox', 'allow-same-origin');
     expect(visitor.getAttribute('src')).toMatch(/\/channels\/creator\?preview=draft&as=visitor/);
 
     await user.click(screen.getByRole('radio', { name: 'Subscriber' }));

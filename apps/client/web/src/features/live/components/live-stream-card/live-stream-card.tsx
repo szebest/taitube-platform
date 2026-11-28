@@ -21,7 +21,7 @@ export function LiveStreamCard({ stream, variant }: LiveStreamCardProps) {
         avatarSrc={channel.avatarUrl ?? undefined}
         asChild
       >
-        <Link to="/channel/$channelId" params={{ channelId: channel.id }} />
+        <Link to="/channels/$handle" params={{ handle: channel.id }} />
       </VideoCard.Byline>
       <VideoCard.Title asChild>
         <Link to="/live/$streamId" params={{ streamId: stream.id }}>

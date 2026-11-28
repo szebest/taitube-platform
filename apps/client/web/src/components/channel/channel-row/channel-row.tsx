@@ -38,7 +38,7 @@ export function ChannelRow({ channel, bio }: ChannelRowProps) {
             tone="neutral"
             className="static after:absolute after:inset-0 after:content-['']"
           >
-            <Link to="/channel/$channelId" params={{ channelId: channel.id }}>
+            <Link to="/channels/$handle" params={{ handle: channel.id }}>
               {tOr('channels.viewChannel', {}, '')}
             </Link>
           </Button>

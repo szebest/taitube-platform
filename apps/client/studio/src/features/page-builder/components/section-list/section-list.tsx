@@ -3,7 +3,7 @@ import type { LayoutSection } from '@vp/domain';
 import { isSectionHidden } from '#app/features/page-builder/utils/layout-edits';
 import { useT } from '#app/lib/messages';
 
-export interface SectionListActions {
+interface SectionListActions {
   onReorder: (order: readonly string[]) => void;
   onOpen: (sectionId: string) => void;
   onToggleHidden: (section: LayoutSection) => void;

@@ -7,9 +7,9 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { type LayoutProblem, layoutProblem } from '../utils/layout-problem';
 import { useSaveDraft } from './use-page-mutations';
 
-export const AUTOSAVE_DELAY_MS = 1500;
+const AUTOSAVE_DELAY_MS = 1500;
 
-export type DraftStatus = 'saved' | 'unsaved' | 'saving' | 'invalid' | 'failed' | 'conflict';
+type DraftStatus = 'saved' | 'unsaved' | 'saving' | 'invalid' | 'failed' | 'conflict';
 
 export interface DraftEditor {
   document: ChannelLayout;
@@ -50,13 +50,17 @@ export function useDraftEditor(initial: ChannelPageDraftView): DraftEditor {
       }
     );
 
-  const autosave = useEffectEvent(() => saveAt(version));
+  const autosave = useEffectEvent((edited: ChannelLayout) => {
+    if (edited === document) {
+      saveAt(version);
+    }
+  });
 
   useEffect(() => {
     if (!dirty || blocked || save.isPending) {
       return;
     }
-    const timer = setTimeout(() => autosave(), AUTOSAVE_DELAY_MS);
+    const timer = setTimeout(() => autosave(document), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [dirty, blocked, save.isPending, document]);
 

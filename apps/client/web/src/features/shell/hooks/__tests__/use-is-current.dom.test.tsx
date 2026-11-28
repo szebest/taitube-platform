@@ -11,9 +11,9 @@ function CurrentProbe({ target }: { target: ShellTarget }) {
 
 describe('apps/client/web: use is current', () => {
   it.each([
-    { url: '/channel/c1', target: { kind: 'channel', channelId: 'c1' }, shown: 'current' },
-    { url: '/channel/c1/videos', target: { kind: 'channel', channelId: 'c1' }, shown: 'current' },
-    { url: '/channel/c10', target: { kind: 'channel', channelId: 'c1' }, shown: 'elsewhere' },
+    { url: '/channels/c1', target: { kind: 'channel', channelId: 'c1' }, shown: 'current' },
+    { url: '/channels/c1/videos', target: { kind: 'channel', channelId: 'c1' }, shown: 'current' },
+    { url: '/channels/c10', target: { kind: 'channel', channelId: 'c1' }, shown: 'elsewhere' },
     { url: '/feed/trending', target: { kind: 'page', to: '/' }, shown: 'elsewhere' },
     { url: '/', target: { kind: 'page', to: '/' }, shown: 'current' },
     { url: '/', target: { kind: 'studio' }, shown: 'elsewhere' },
