@@ -4,9 +4,11 @@ import {
   approveContentLink,
   createContentLink,
   declineContentLink,
+  dismissLinkSuggestion,
   getContentLinkStats,
   getLinkPolicy,
   listCreatorContentLinks,
+  listLinkSuggestions,
   lookupContentLinks,
   removeContentLink,
   setLinkPolicy,
@@ -19,7 +21,7 @@ import { contractSchema } from './contract-schema';
 import { sendResult } from './send-result';
 
 export async function contentLinksRoutes(app: FastifyInstance): Promise<void> {
-  const { contentLinkService, contentLinkReads } = app.services;
+  const { contentLinkService, contentLinkReads, contentLinkSuggestionService } = app.services;
   const server = app.withTypeProvider<ZodTypeProvider>();
 
   server.post(
@@ -158,6 +160,33 @@ export async function contentLinksRoutes(app: FastifyInstance): Promise<void> {
         map(await contentLinkService.setPolicy(user, acting, request.body.policy), (policy) => ({
           policy,
         }))
+      );
+    }
+  );
+
+  server.get(
+    listLinkSuggestions.path,
+    { schema: contractSchema(listLinkSuggestions) },
+    async (request, reply) => {
+      const { user, acting } = requireActingChannel(request);
+      return sendResult(
+        reply,
+        request,
+        map(await contentLinkSuggestionService.suggestions(user, acting), (items) => ({ items }))
+      );
+    }
+  );
+
+  server.post(
+    dismissLinkSuggestion.path,
+    { schema: { ...contractSchema(dismissLinkSuggestion), body: dismissLinkSuggestion.body } },
+    async (request, reply) => {
+      const { user, acting } = requireActingChannel(request);
+      return sendResult(
+        reply,
+        request,
+        await contentLinkSuggestionService.dismiss(user, acting, request.body.key),
+        { status: dismissLinkSuggestion.status }
       );
     }
   );

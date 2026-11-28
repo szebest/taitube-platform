@@ -4,6 +4,7 @@ import { ContentLinkCache } from '../services/content-link-cache';
 import { ContentLinkNotifier } from '../services/content-link-notifier';
 import { ContentLinkReads } from '../services/content-link-reads';
 import { ContentLinkService } from '../services/content-link-service';
+import { ContentLinkSuggestionService } from '../services/content-link-suggestion-service';
 import { VideoEndScreenService } from '../services/video-end-screen-service';
 import { Services } from './service-tokens';
 
@@ -38,6 +39,18 @@ export function registerContentLinkServices(c: Container): Container {
           clips: c.get(Adapters.Repositories).clips,
           watchHistory: c.get(Adapters.Repositories).watchHistory,
           cache: c.get(Services.ContentLinkCache),
+        })
+    )
+    .provide(
+      Services.ContentLinkSuggestionService,
+      (c) =>
+        new ContentLinkSuggestionService({
+          videos: c.get(Adapters.Repositories).videos,
+          posts: c.get(Adapters.Repositories).channelPosts,
+          threads: c.get(Adapters.Repositories).videoThreads,
+          playlists: c.get(Adapters.Repositories).playlists,
+          links: c.get(Adapters.Repositories).contentLinks,
+          dismissals: c.get(Adapters.Repositories).contentLinkDismissals,
         })
     )
     .provide(

@@ -7,3 +7,4 @@ export * from './link-policy.rule';
 export * from './link-suggestion.rule';
 export * from './end-screen.rule';
 export * from './create-link.rule';
+export * from './link-suggestions.rule';

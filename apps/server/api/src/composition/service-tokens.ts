@@ -24,6 +24,7 @@ import type {
   ContentLinkCache,
   ContentLinkReads,
   ContentLinkService,
+  ContentLinkSuggestionService,
   VideoEndScreenService,
   CreatorCommentService,
   CreatorLiveService,
@@ -105,6 +106,7 @@ export interface ServiceSet
   clipService: ClipService;
   contentLinkService: ContentLinkService;
   contentLinkReads: ContentLinkReads;
+  contentLinkSuggestionService: ContentLinkSuggestionService;
   videoEndScreenService: VideoEndScreenService;
   liveIngestService: LiveIngestService;
   creatorLiveService: CreatorLiveService;
@@ -169,6 +171,7 @@ export const Services = {
   ContentLinkCache: token<ContentLinkCache>('ContentLinkCache'),
   ContentLinkService: token<ContentLinkService>('ContentLinkService'),
   ContentLinkReads: token<ContentLinkReads>('ContentLinkReads'),
+  ContentLinkSuggestionService: token<ContentLinkSuggestionService>('ContentLinkSuggestionService'),
   VideoEndScreenService: token<VideoEndScreenService>('VideoEndScreenService'),
   LiveIngestService: token<LiveIngestService>('LiveIngestService'),
   CreatorLiveService: token<CreatorLiveService>('CreatorLiveService'),
