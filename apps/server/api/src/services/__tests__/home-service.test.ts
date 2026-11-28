@@ -170,6 +170,7 @@ describe('apps/server/api/services: HomeService', () => {
       shareLinks: [],
       experiments: [],
       playlists: [],
+      contentLinks: [],
     });
 
     const kinds = expectOk(await app.service.get(VIEWER)).shelves.map(({ kind }) => kind);

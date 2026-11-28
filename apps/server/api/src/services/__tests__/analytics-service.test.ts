@@ -64,6 +64,7 @@ describe('AnalyticsService', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       })
     );
   });
@@ -154,6 +155,7 @@ describe('AnalyticsService', () => {
           shareLinks: [],
           experiments: [],
           playlists: [],
+          contentLinks: [],
         })
       );
 

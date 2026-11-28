@@ -1,9 +1,14 @@
 import { MS_PER_SECOND } from '@kit/primitives';
 import { type Result, ignore, isErr, ok, unwrapOr } from '@kit/result';
-import type { ImpressionBatch, PlaybackEvent } from '@vp/api-contracts';
+import type { ImpressionBatch, LinkEventBatch, PlaybackEvent } from '@vp/api-contracts';
 import type { ExperimentShown, ViewBufferPort } from '@vp/core/ports';
-import type { ShareLinkRepository, VideoExperimentRepository } from '@vp/core/repositories';
+import type {
+  ContentLinkRepositoryPort,
+  ShareLinkRepository,
+  VideoExperimentRepository,
+} from '@vp/core/repositories';
 import {
+  type ContentLink,
   type Experiment,
   type ExperimentMeasure,
   retentionPercentOf,
@@ -18,6 +23,7 @@ export interface PlaybackTelemetryServiceDeps {
   viewBuffer: ViewBufferPort;
   experiments: VideoExperimentRepository;
   shareLinks: ShareLinkRepository;
+  contentLinks: Pick<ContentLinkRepositoryPort, 'findById'>;
   metrics: PipelineMetrics;
   limits: ViewLimits;
   now: () => number;
@@ -69,6 +75,7 @@ export class PlaybackTelemetryService {
       shareLinkId: await this.ownShareLink(event.videoId, event.shareLinkId),
       experiment: experiment ?? null,
     });
+    await this.recordLinkWatch(event);
     if (isErr(watch)) metrics.viewsRecorded.inc({ outcome: 'dropped' });
     else if (watch.value !== 'pending') metrics.viewsRecorded.inc({ outcome: watch.value });
     return ok(undefined);
@@ -77,6 +84,53 @@ export class PlaybackTelemetryService {
   async recordImpressions(batch: ImpressionBatch): Promise<Result<undefined, never>> {
     await this.recordExperiments(await this.ownExperiments(batch.items), 'impressions');
     return ok(undefined);
+  }
+
+  async recordLinkEvents(batch: LinkEventBatch): Promise<Result<undefined, never>> {
+    const links = await this.activeLinks(batch.items.map(({ linkId }) => linkId));
+    const { viewDate } = viewBucketsOf(new Date(this.deps.now()));
+    const events = batch.items.flatMap(({ linkId, videoId, kind }) => {
+      const link = links.get(linkId);
+      return link && endsAtVideo(link, 'either', videoId)
+        ? [
+            {
+              linkId,
+              viewDate,
+              measure: kind === 'click' ? ('clicks' as const) : ('impressions' as const),
+              amount: 1,
+            },
+          ]
+        : [];
+    });
+    ignore(
+      await this.deps.viewBuffer.recordContentLinkEvents(events),
+      'a link event the buffer could not take is a gap in a statistic, and the beacon is not retried'
+    );
+    return ok(undefined);
+  }
+
+  /** Watch seconds reached through a link that points at the video count toward that link. */
+  private async recordLinkWatch(event: PlaybackEvent): Promise<void> {
+    const seconds = Math.round(event.watchedSeconds);
+    if (!event.via || seconds <= 0) return;
+    const link = (await this.activeLinks([event.via])).get(event.via);
+    if (!link || !endsAtVideo(link, 'target', event.videoId)) return;
+    const { viewDate } = viewBucketsOf(new Date(this.deps.now()));
+    ignore(
+      await this.deps.viewBuffer.recordContentLinkEvents([
+        { linkId: link.id, viewDate, measure: 'watch', amount: seconds },
+      ]),
+      'watch time the buffer could not take is a gap in a statistic, and the beacon is not retried'
+    );
+  }
+
+  private async activeLinks(ids: readonly string[]): Promise<Map<string, ContentLink>> {
+    const found = await Promise.all(
+      [...new Set(ids)].map(async (id) => unwrapOr(await this.deps.contentLinks.findById(id), null))
+    );
+    return new Map(
+      found.flatMap((link) => (link?.status === 'active' ? [[link.id, link] as const] : []))
+    );
   }
 
   private async ownExperiments(shown: readonly ShownVariant[]): Promise<ShownVariant[]> {
@@ -132,3 +186,21 @@ export class PlaybackTelemetryService {
     );
   }
 }
+
+const videoOf = (ref: ContentLink['source']): string | null => {
+  switch (ref.type) {
+    case 'video':
+      return ref.id;
+    case 'episode':
+      return ref.videoId;
+    case 'clip':
+    case 'post':
+    case 'thread':
+    case 'playlist':
+    case 'live':
+      return null;
+  }
+};
+
+const endsAtVideo = (link: ContentLink, end: 'target' | 'either', videoId: string): boolean =>
+  videoOf(link.target) === videoId || (end === 'either' && videoOf(link.source) === videoId);

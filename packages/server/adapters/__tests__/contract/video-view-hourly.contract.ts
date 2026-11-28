@@ -46,6 +46,7 @@ export function describeVideoViewHourlyContract(makeSubject: MakeRepositoriesSub
           shareLinks: [],
           experiments: [],
           playlists: [],
+          contentLinks: [],
         })
       );
 
@@ -69,6 +70,7 @@ export function describeVideoViewHourlyContract(makeSubject: MakeRepositoriesSub
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       };
       expectOk(await views.applyBatch(batch));
       expectOk(await views.applyBatch(batch));

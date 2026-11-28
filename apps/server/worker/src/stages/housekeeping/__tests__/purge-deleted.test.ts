@@ -1,7 +1,7 @@
-import { err } from '@kit/result';
+import { err, ok } from '@kit/result';
 import { expectOk } from '@kit/testing/result';
 import { InMemoryRepositories, InMemoryStorageClient } from '@vp/adapters/in-memory';
-import { videoStatusChanged } from '@vp/domain';
+import { NO_ANCHORS, videoStatusChanged } from '@vp/domain';
 import { storageUnavailable } from '@vp/errors';
 import { masterPlaylistKey, renditionPlaylistKey } from '@vp/storage';
 import { uuidv7 } from 'uuidv7';
@@ -201,6 +201,32 @@ describe('housekeeping: purge-deleted', () => {
 
     expect(first.purgedVideosCount + second.purgedVideosCount).toBe(1);
     expect(expectOk(await repositories.videos.findById(videoId))).toBeNull();
+  });
+
+  it('turns every link into a hard-deleted video broken', async () => {
+    const { videoId } = await seedSoftDeleted();
+    const source = await seedVideo(repositories, { status: 'READY' });
+    const link = {
+      id: uuidv7(),
+      source: { type: 'video' as const, id: source.id },
+      target: { type: 'video' as const, id: videoId },
+      params: { relation: 'related' as const },
+      anchors: NO_ANCHORS,
+      status: 'active' as const,
+      sourceChannelId: uuidv7(),
+      targetChannelId: uuidv7(),
+      origin: 'creator' as const,
+      createdBy: null,
+      decidedBy: null,
+      createdAt: new Date(),
+    };
+    expectOk(await repositories.contentLinks.insertGuarded(link, () => ok(undefined)));
+
+    await purge();
+
+    expect(expectOk(await repositories.contentLinks.findById(link.id))).toMatchObject({
+      status: 'broken',
+    });
   });
 
   it.each([

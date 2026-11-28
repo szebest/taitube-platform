@@ -1,5 +1,6 @@
 import { type Result, ok } from '@kit/result';
 import type {
+  ContentLinkBufferEvent,
   ExperimentEvent,
   PlaybackWatch,
   PlaylistBufferEvent,
@@ -12,6 +13,9 @@ import type {
   ViewRecordOutcome,
 } from '@vp/core/ports';
 import {
+  type ContentLinkCount,
+  NO_CONTENT_LINK_COUNTS,
+  mergeContentLinkCounts,
   type DeviceViewCount,
   type ExperimentCount,
   type HourlyViewCount,
@@ -66,6 +70,7 @@ export class InMemoryViewBuffer implements ViewBufferPort {
   private shareLinks: ShareLinkCount[] = [];
   private experiments: ExperimentCount[] = [];
   private playlists: PlaylistCount[] = [];
+  private contentLinks: ContentLinkCount[] = [];
 
   async record(view: ViewEvent): Promise<Result<ViewRecordOutcome, CacheUnavailable>> {
     return ok(this.recordOne(view));
@@ -193,6 +198,20 @@ export class InMemoryViewBuffer implements ViewBufferPort {
     return ok();
   }
 
+  async recordContentLinkEvents(
+    events: readonly ContentLinkBufferEvent[]
+  ): Promise<Result<void, CacheUnavailable>> {
+    for (const { linkId, viewDate, measure, amount } of events) {
+      this.contentLinks.push({
+        ...NO_CONTENT_LINK_COUNTS,
+        linkId,
+        viewDate,
+        [measure === 'watch' ? 'watchSeconds' : measure]: amount,
+      });
+    }
+    return ok();
+  }
+
   async snapshot(batchId: string): Promise<Result<ViewBatch | null, CacheUnavailable>> {
     if (this.pendingBatchId === undefined) {
       if (
@@ -201,7 +220,8 @@ export class InMemoryViewBuffer implements ViewBufferPort {
         this.hourly.length === 0 &&
         this.shareLinks.length === 0 &&
         this.experiments.length === 0 &&
-        this.playlists.length === 0
+        this.playlists.length === 0 &&
+        this.contentLinks.length === 0
       ) {
         return ok(null);
       }
@@ -214,6 +234,7 @@ export class InMemoryViewBuffer implements ViewBufferPort {
         shareLinks: mergeShareLinkCounts(this.shareLinks),
         experiments: mergeExperimentCounts(this.experiments),
         playlists: mergePlaylistCounts(this.playlists),
+        contentLinks: mergeContentLinkCounts(this.contentLinks),
       });
       this.buffer = new Map();
       this.retention = new Map();
@@ -222,6 +243,7 @@ export class InMemoryViewBuffer implements ViewBufferPort {
       this.shareLinks = [];
       this.experiments = [];
       this.playlists = [];
+      this.contentLinks = [];
       this.pendingBatchId = batchId;
     }
     const pending = this.batches.get(this.pendingBatchId);
@@ -265,6 +287,7 @@ export class InMemoryViewBuffer implements ViewBufferPort {
     this.shareLinks = [];
     this.experiments = [];
     this.playlists = [];
+    this.contentLinks = [];
     this.batches.clear();
     this.pendingBatchId = undefined;
   }

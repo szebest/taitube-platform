@@ -98,6 +98,12 @@ export async function runPurgeDeleted(
     const fingerprints = await repositories.fingerprints.deleteForVideo(video.id);
     if (isErr(fingerprints)) return fingerprints;
 
+    const broken = await repositories.contentLinks.markTargetBroken({
+      type: 'video',
+      id: video.id,
+    });
+    if (isErr(broken)) return broken;
+
     const deleted = await repositories.videos.hardDelete(video.id);
     if (isErr(deleted)) return deleted;
     if (deleted.value) {

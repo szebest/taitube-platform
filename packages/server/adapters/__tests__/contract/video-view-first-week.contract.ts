@@ -51,6 +51,7 @@ export function describeVideoViewFirstWeekContract(makeSubject: MakeRepositories
           shareLinks: [],
           experiments: [],
           playlists: [],
+          contentLinks: [],
         })
       );
 

@@ -68,6 +68,12 @@ const PlaybackEventSchema = z.object({
     .describe(
       "The playlist the watch page plays from, its list parameter; a start counts toward the playlist's plays"
     ),
+  via: z
+    .uuid()
+    .optional()
+    .describe(
+      'The content link the watch page was reached through, its via parameter; the watched seconds count toward that link when it points at this video'
+    ),
 });
 
 export const recordPlayback = defineEndpoint({
@@ -111,6 +117,40 @@ export const recordImpressions = defineEndpoint({
   },
 });
 
+export const MAX_LINK_EVENTS_PER_BATCH = 50;
+
+const LINK_EVENT_KINDS = ['impression', 'click'] as const;
+
+export const recordLinkEvents = defineEndpoint({
+  method: 'POST',
+  path: '/v1/telemetry/link-events',
+  tag: 'Telemetry',
+  summary: 'Record content link impressions and clicks',
+  description:
+    "A link chip, card or end screen item came into view, or was followed, on a page of the named video. No cookie or identifier. Counts toward the link's daily stats when the link is active and the video is one of its two ends; anything else is dropped. Also accepted as text/plain for navigator.sendBeacon. Always answers 204.",
+  anonymous: true,
+  body: z.object({
+    items: z
+      .array(
+        z.object({
+          linkId: z.uuid(),
+          videoId: z.uuid().describe('The video whose page showed the link'),
+          kind: z.enum(LINK_EVENT_KINDS),
+        })
+      )
+      .min(1)
+      .max(MAX_LINK_EVENTS_PER_BATCH),
+  }),
+  status: 204,
+  result: z.null().describe('Events accepted'),
+  errors: {
+    400: [ErrorCodes.VALIDATION_FAILED],
+    413: [ErrorCodes.VALIDATION_FAILED],
+    429: [ErrorCodes.RATE_LIMITED],
+  },
+});
+
+export type LinkEventBatch = z.infer<typeof recordLinkEvents.body>;
 export type PlaybackEventType = (typeof PLAYBACK_EVENT_TYPES)[number];
 export type PlaybackEvent = z.infer<typeof PlaybackEventSchema>;
 export type ImpressionBatch = z.infer<typeof recordImpressions.body>;

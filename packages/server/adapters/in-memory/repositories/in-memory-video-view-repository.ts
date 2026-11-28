@@ -8,6 +8,7 @@ import {
   type ExperimentCount,
   type FirstWeekRow,
   type PeerVideo,
+  type ContentLinkCount,
   type PlaylistCount,
   type HourlyViewCount,
   type HourlyViews,
@@ -42,6 +43,7 @@ export interface ViewStatsSinks {
   shareLinks: { addStats(counts: readonly ShareLinkCount[]): void };
   experiments: { addStats(counts: readonly ExperimentCount[]): void };
   playlists: { addStats(counts: readonly PlaylistCount[]): void };
+  contentLinks: { addStats(counts: readonly ContentLinkCount[]): void };
 }
 
 export class InMemoryVideoViewRepository implements VideoViewRepositoryPort {
@@ -95,6 +97,7 @@ export class InMemoryVideoViewRepository implements VideoViewRepositoryPort {
     this.sinks.shareLinks.addStats(batch.shareLinks);
     this.sinks.experiments.addStats(batch.experiments);
     this.sinks.playlists.addStats(batch.playlists);
+    this.sinks.contentLinks.addStats(batch.contentLinks);
 
     const deltas = viewsByVideo(kept);
     for (const { videoId, views } of deltas) this.videos.addViews(videoId, views);

@@ -79,6 +79,7 @@ export function describeViewBufferAccessContract(makeSubject: MakeViewBufferSubj
         shareLinks: [{ linkId, viewDate: ACCESS_DAY, opens: 0, views: 1, watchSeconds: 10 }],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       });
     });
 

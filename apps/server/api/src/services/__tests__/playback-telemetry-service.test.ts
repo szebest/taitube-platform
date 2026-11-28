@@ -1,7 +1,8 @@
-import { err } from '@kit/result';
+import { err, ok } from '@kit/result';
 import { expectOk } from '@kit/testing/result';
 import { InMemoryRepositories, InMemoryViewBuffer } from '@vp/adapters/in-memory';
 import type { PlaybackEvent } from '@vp/api-contracts';
+import { NO_ANCHORS } from '@vp/domain';
 import { cacheUnavailable } from '@vp/errors';
 import { type PipelineMetrics, createPipelineMetrics } from '@vp/pipeline-metrics';
 import { PlaybackTelemetryService } from '../playback-telemetry-service';
@@ -17,15 +18,18 @@ const LINK = '00000000-0000-7000-8000-0000000000c9';
 const OTHER_LINK = '00000000-0000-7000-8000-0000000000ca';
 const OWNER = '00000000-0000-7000-8000-0000000000b1';
 const SHOWN = { experimentId: TEST, variantId: 'b' } as const;
+const CONTENT_LINK = '00000000-0000-7000-8000-0000000000d1';
+const PENDING_LINK = '00000000-0000-7000-8000-0000000000d2';
 const LIST = '00000000-0000-7000-8000-0000000000f1';
 
 describe('PlaybackTelemetryService', () => {
   let viewBuffer: InMemoryViewBuffer;
   let metrics: PipelineMetrics;
   let service: PlaybackTelemetryService;
+  let repositories: InMemoryRepositories;
 
   beforeEach(async () => {
-    const repositories = new InMemoryRepositories();
+    repositories = new InMemoryRepositories();
     const test = { ownerId: OWNER, control: 'A', challenger: 'B' };
     await startTitleTest(repositories, { ...test, videoId: VIDEO, id: TEST });
     await startTitleTest(repositories, { ...test, videoId: OTHER_VIDEO, id: OTHER_TEST });
@@ -56,6 +60,7 @@ describe('PlaybackTelemetryService', () => {
       viewBuffer,
       experiments: repositories.videoExperiments,
       shareLinks: repositories.shareLinks,
+      contentLinks: repositories.contentLinks,
       metrics,
       limits: { minWatchSeconds: 5 },
       now: () => NOW,
@@ -247,6 +252,78 @@ describe('PlaybackTelemetryService', () => {
     await record({ watchedSeconds: 9, shareLinkId });
 
     expect(recordPlayback).toHaveBeenCalledWith(expect.objectContaining({ shareLinkId: kept }));
+  });
+
+  describe('content links', () => {
+    const linkTo = async (id: string, status: 'active' | 'pending') =>
+      expectOk(
+        await repositories.contentLinks.insertGuarded(
+          {
+            id,
+            source: { type: 'video', id: OTHER_VIDEO },
+            target: { type: 'video', id: VIDEO },
+            params: { relation: 'related' },
+            anchors: NO_ANCHORS,
+            status,
+            sourceChannelId: OWNER,
+            targetChannelId: OWNER,
+            origin: 'creator',
+            createdBy: OWNER,
+            decidedBy: null,
+            createdAt: new Date(NOW),
+          },
+          () => ok(undefined)
+        )
+      );
+    const counts = async () => (await batch())?.contentLinks ?? [];
+
+    beforeEach(async () => {
+      await linkTo(CONTENT_LINK, 'active');
+      await linkTo(PENDING_LINK, 'pending');
+    });
+
+    it.each([
+      { scenario: 'a page of the target', videoId: VIDEO },
+      { scenario: 'a page of the source', videoId: OTHER_VIDEO },
+    ])('counts an impression and a click on $scenario', async ({ videoId }) => {
+      await service.recordLinkEvents({
+        items: [
+          { linkId: CONTENT_LINK, videoId, kind: 'impression' },
+          { linkId: CONTENT_LINK, videoId, kind: 'impression' },
+          { linkId: CONTENT_LINK, videoId, kind: 'click' },
+        ],
+      });
+
+      expect(await counts()).toEqual([
+        {
+          linkId: CONTENT_LINK,
+          viewDate: '2026-03-10',
+          impressions: 2,
+          clicks: 1,
+          watchSeconds: 0,
+        },
+      ]);
+    });
+
+    it.each([
+      { scenario: 'a pending link', linkId: PENDING_LINK, videoId: VIDEO },
+      { scenario: 'a video that is neither end', linkId: CONTENT_LINK, videoId: LIST },
+      { scenario: 'a link nobody holds', linkId: LINK, videoId: VIDEO },
+    ])('drops an event for $scenario', async ({ linkId, videoId }) => {
+      await service.recordLinkEvents({ items: [{ linkId, videoId, kind: 'click' }] });
+
+      expect(await counts()).toEqual([]);
+    });
+
+    it.each([
+      { scenario: 'the target video', videoId: VIDEO, via: CONTENT_LINK, seconds: 9 },
+      { scenario: 'the source video', videoId: OTHER_VIDEO, via: CONTENT_LINK, seconds: 0 },
+      { scenario: 'a pending link', videoId: VIDEO, via: PENDING_LINK, seconds: 0 },
+    ])('adds $seconds watch seconds for $scenario', async ({ videoId, via, seconds }) => {
+      await record({ videoId, watchedSeconds: 9, via });
+
+      expect((await counts()).reduce((sum, count) => sum + count.watchSeconds, 0)).toBe(seconds);
+    });
   });
 
   it('accepts impressions the buffer cannot take', async () => {

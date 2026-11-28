@@ -1,4 +1,9 @@
-import { recordImpressions, recordPlayback, recordWebVitals } from '@vp/api-contracts';
+import {
+  recordImpressions,
+  recordLinkEvents,
+  recordPlayback,
+  recordWebVitals,
+} from '@vp/api-contracts';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { acceptBeaconBodies } from '../plugins/beacon-body';
@@ -60,6 +65,24 @@ export async function telemetryRoutes(app: FastifyInstance): Promise<void> {
     async (request, reply) =>
       sendResult(reply, request, await playbackTelemetryService.recordImpressions(request.body), {
         status: recordImpressions.status,
+      })
+  );
+
+  server.post(
+    recordLinkEvents.path,
+    {
+      bodyLimit: app.config.playbackTelemetry.impressionsBodyLimitBytes,
+      config: {
+        rateLimit: { max: app.config.playbackTelemetry.ratePerMinute, timeWindow: '1 minute' },
+      },
+      schema: {
+        ...contractSchema(recordLinkEvents),
+        body: recordLinkEvents.body,
+      },
+    },
+    async (request, reply) =>
+      sendResult(reply, request, await playbackTelemetryService.recordLinkEvents(request.body), {
+        status: recordLinkEvents.status,
       })
   );
 }

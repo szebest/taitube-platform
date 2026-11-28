@@ -36,6 +36,7 @@ async function view(repositories: Repositories, videoId: string, viewDate: strin
       shareLinks: [],
       experiments: [],
       playlists: [],
+      contentLinks: [],
     })
   );
 }

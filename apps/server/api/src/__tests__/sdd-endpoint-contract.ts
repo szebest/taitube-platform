@@ -7,6 +7,7 @@ import { SDD_CHANNEL_ENDPOINTS } from './sdd-channel-endpoints';
 import { SDD_CHANNEL_PAGE_ENDPOINTS } from './sdd-channel-page-endpoints';
 import { SDD_CLIP_ENDPOINTS } from './sdd-clip-endpoints';
 import { SDD_COMMENT_ENDPOINTS } from './sdd-comment-endpoints';
+import { SDD_CONTENT_LINK_ENDPOINTS } from './sdd-content-link-endpoints';
 import { SDD_EXPORT_ENDPOINTS } from './sdd-export-endpoints';
 import { SDD_INTEGRATION_ENDPOINTS } from './sdd-integration-endpoints';
 import { SDD_LIBRARY_ENDPOINTS } from './sdd-library-endpoints';
@@ -264,6 +265,7 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
   ...SDD_TEAM_ENDPOINTS,
   ...SDD_EXPORT_ENDPOINTS,
   ...SDD_POST_ENDPOINTS,
+  ...SDD_CONTENT_LINK_ENDPOINTS,
   ...SDD_THREAD_ENDPOINTS,
   ...SDD_TOKEN_ENDPOINTS,
   ...SDD_LIVE_ENDPOINTS,
