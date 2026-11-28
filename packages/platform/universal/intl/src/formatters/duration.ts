@@ -66,7 +66,9 @@ function durationFormatOptions(
   parts: DurationParts
 ): DurationFormatOptions {
   const { hoursDisplay = 'auto' } = options;
-  if (options.style !== 'words') return { style: 'digital', hoursDisplay };
+  if (options.style !== 'words') {
+    return { style: 'digital', hoursDisplay: (parts.days ?? 0) > 0 ? 'always' : hoursDisplay };
+  }
   const nothingElse =
     parts.days === 0 && parts.hours === 0 && parts.minutes === 0 && parts.seconds === 0;
   return {

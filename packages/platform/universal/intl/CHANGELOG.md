@@ -2,6 +2,7 @@
 
 ## 0.6.0
 
+- `duration` as a clock forces `hoursDisplay: 'always'` when `days` shows, so a clock with days reads `1 day, 0:05:00` on Node and Bun alike.
 - Breaking: every formatter is a kind, `defineKind({ name, arg, options, render })`, and `createIntl(context, kinds?)`
   takes the registry (`formatKinds`, plus an app's own). `IntlBinding` is `{ context, format, call }`:
   `pluralCategory`, `collator` and `truncate` are kinds reached through `call`. `TaggedValue` is derived from the

@@ -20,12 +20,22 @@ export interface ListPartViewProps {
   readonly moreTooltip?: false | MoreTooltip;
 }
 
+function withKeys<T>(entries: readonly T[], keyOf: (entry: T) => string) {
+  const seen = new Map<string, number>();
+  return entries.map((entry) => {
+    const identity = keyOf(entry);
+    const occurrence = (seen.get(identity) ?? 0) + 1;
+    seen.set(identity, occurrence);
+    return { key: `${identity}:${occurrence}`, entry };
+  });
+}
+
 function AllItems({ detail }: { detail: ListDetail }) {
   return (
     <ul className="m-0 flex list-none flex-col gap-1 p-0">
-      {[...detail.visible, ...detail.hidden].map((item) => (
-        <li key={item}>
-          <bdi>{item}</bdi>
+      {withKeys([...detail.visible, ...detail.hidden], (item) => item).map(({ key, entry }) => (
+        <li key={key}>
+          <bdi>{entry}</bdi>
         </li>
       ))}
     </ul>
@@ -40,19 +50,21 @@ export function ListPartView({ detail, moreTooltip }: ListPartViewProps) {
 
   return (
     <>
-      {detail.segments.map(({ type, value }) => {
-        if (type === 'literal') return value;
-        if (type === 'item') return <bdi key={`item:`}>{value}</bdi>;
-        return (
-          <MoreDisclosure
-            key={type}
-            content={content?.(detail) ?? <AllItems detail={detail} />}
-            {...placement}
-          >
-            {trigger?.(value) ?? value}
-          </MoreDisclosure>
-        );
-      })}
+      {withKeys(detail.segments, ({ type, value }) => `${type}:${value}`).map(
+        ({ key, entry: { type, value } }) => {
+          if (type === 'literal') return value;
+          if (type === 'item') return <bdi key={key}>{value}</bdi>;
+          return (
+            <MoreDisclosure
+              key={key}
+              content={content?.(detail) ?? <AllItems detail={detail} />}
+              {...placement}
+            >
+              {trigger?.(value) ?? value}
+            </MoreDisclosure>
+          );
+        }
+      )}
     </>
   );
 }

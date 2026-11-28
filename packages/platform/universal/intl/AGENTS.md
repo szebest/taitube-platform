@@ -79,8 +79,11 @@ abbreviation. The suites run under node and again under jsdom (`vitest.jsdom.con
 
 `duration-fallback.test.ts` runs the fallback against the engine's own `Intl.DurationFormat` over 17 locales, 6 option
 sets and 6 durations (days included) and asserts equal strings, so a drift in the fallback fails on the engine that
-has the constructor. It skips where the constructor is absent; a second test builds a cache from an
-`IntlEnvironment` without `DurationFormat`, which exercises the fallback on every runtime.
+has the constructor. Where the constructor is absent its table is empty and registers no case; a second test builds a
+cache from an `IntlEnvironment` without `DurationFormat`, which exercises the fallback on every runtime. Native and
+fallback agree per runtime, including `{ days: 1, hours: 0, minutes: 5 }` as a clock (`hoursDisplay` is forced to
+`'always'` when days show, because Node writes `1 day:05:00` and Bun `1 day, 05:00` for `'auto'`), so the conformance
+table names no runtime and needs no guard.
 
 ### Runtime matrix
 

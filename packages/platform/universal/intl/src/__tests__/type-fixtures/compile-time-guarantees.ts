@@ -100,6 +100,102 @@ const _input: FormatValue = { type: 'percent', value: 1, options: { input: 'rati
 // @ts-expect-error money has no per-value zone
 const _moneyZone: FormatValue = { type: 'money', value: 1, options: { timeZone: 'UTC' } };
 
+const _moreOptions: readonly FormatValue[] = [
+  {
+    type: 'number',
+    value: 1,
+    options: { minimumSignificantDigits: 2, maximumSignificantDigits: 4 },
+  },
+  { type: 'percent', value: 1, options: { roundingMode: 'halfEven' } },
+  { type: 'money', value: 1, options: { trailingZeroDisplay: 'stripIfInteger', units: 'minor' } },
+  { type: 'bytes', value: 1, options: { minimumFractionDigits: 1 } },
+  { type: 'bitrate', value: 1, options: { minimumFractionDigits: 1 } },
+  { type: 'relative', value: '', options: { thresholds: { minute: 90, day: 3600 } } },
+  { type: 'duration', value: 1, options: { days: true, hoursDisplay: 'always' } },
+  {
+    type: 'truncate',
+    value: '',
+    options: { maxGraphemes: 3, ellipsis: '.', position: 'middle', boundary: 'word' },
+  },
+];
+
+createIntl(contextFor('en')).call('collator', undefined, { usage: 'search' });
+
+const _significant: FormatValue = {
+  type: 'number',
+  value: 1,
+  // @ts-expect-error significant digits are numbers
+  options: { maximumSignificantDigits: '2' },
+};
+
+const _percentRounding: FormatValue = {
+  type: 'percent',
+  value: 1,
+  // @ts-expect-error a rounding mode is one Intl names
+  options: { roundingMode: 'nearest' },
+};
+
+// @ts-expect-error money reads minor or major units
+const _moneyUnits: FormatValue = { type: 'money', value: 1, options: { units: 'cents' } };
+
+const _moneyZeros: FormatValue = {
+  type: 'money',
+  value: 1,
+  // @ts-expect-error trailing zeros are auto or stripped
+  options: { trailingZeroDisplay: 'never' },
+};
+
+const _bytesDigits: FormatValue = {
+  type: 'bytes',
+  value: 1,
+  // @ts-expect-error fraction digits are a number
+  options: { minimumFractionDigits: '1' },
+};
+
+const _bitrateDigits: FormatValue = {
+  type: 'bitrate',
+  value: 1,
+  // @ts-expect-error fraction digits are a number
+  options: { minimumFractionDigits: '1' },
+};
+
+const _thresholdUnit: FormatValue = {
+  type: 'relative',
+  value: '',
+  // @ts-expect-error a threshold names a unit relative time uses
+  options: { thresholds: { fortnight: 1 } },
+};
+
+const _thresholdSeconds: FormatValue = {
+  type: 'relative',
+  value: '',
+  // @ts-expect-error a threshold is a number of seconds
+  options: { thresholds: { minute: '90' } },
+};
+
+const _hoursDisplay: FormatValue = {
+  type: 'duration',
+  value: 1,
+  // @ts-expect-error hours show always or when there are some
+  options: { hoursDisplay: 'sometimes' },
+};
+
+// @ts-expect-error days is a switch
+const _days: FormatValue = { type: 'duration', value: 1, options: { days: 'yes' } };
+
+// @ts-expect-error a collator sorts or searches
+createIntl(contextFor('en')).call('collator', undefined, { usage: 'find' });
+
+const _truncatePosition: FormatValue = {
+  type: 'truncate',
+  value: '',
+  // @ts-expect-error a cut is kept at the end or the middle
+  options: { maxGraphemes: 3, position: 'start' },
+};
+
+// @ts-expect-error a cut needs its length
+const _truncateLength: FormatValue = { type: 'truncate', value: '', options: { ellipsis: '.' } };
+
 expectTypeOf(locales).toExtend<Locales<'en' | 'he', LocaleDetails>>();
 expectTypeOf(locales.source).toEqualTypeOf<'en' | 'he'>();
 expectTypeOf(locales.isSupported).toEqualTypeOf<(tag: string) => tag is 'en' | 'he'>();

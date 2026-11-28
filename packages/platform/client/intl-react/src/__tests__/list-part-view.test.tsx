@@ -36,6 +36,29 @@ describe('@kit/intl-react: ListPartView', () => {
       [...screen.getByRole('dialog').querySelectorAll('li > bdi')].map((node) => node.textContent)
     ).toEqual(['Taitube', 'Lisbon', LONG]);
     expect(screen.getByRole('dialog').className).toContain('wrap-break-word');
+    expect(screen.getByRole('dialog').className).toContain('max-h-');
+  });
+
+  it('renders every item of a list of equal names without a key warning', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const names = ['Taitube', 'Taitube', 'Taitube', 'Taitube', 'Taitube'];
+    renderWithIntl({
+      detail: {
+        ...DETAIL,
+        segments: [
+          { type: 'item', value: 'Taitube' },
+          { type: 'item', value: 'Taitube' },
+          { type: 'more', value: '3 more' },
+        ],
+        visible: names.slice(0, 2),
+        hidden: names.slice(2),
+      },
+    });
+
+    await userEvent.click(screen.getByRole('button'));
+
+    expect(screen.getByRole('dialog').querySelectorAll('li')).toHaveLength(names.length);
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it('renders a custom trigger around the more text', () => {

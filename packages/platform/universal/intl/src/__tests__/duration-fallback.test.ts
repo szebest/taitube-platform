@@ -49,9 +49,18 @@ const OPTIONS: DurationFormatOptions[] = [
   { style: 'short', secondsDisplay: 'always' },
 ];
 
-const cases = LOCALES.flatMap((locale) =>
-  OPTIONS.flatMap((options) => DURATIONS.map((duration) => ({ locale, options, duration })))
-);
+const cases = DurationFormat
+  ? LOCALES.flatMap((locale) =>
+      OPTIONS.flatMap((options) =>
+        DURATIONS.map((duration) => ({
+          locale,
+          options,
+          duration,
+          native: new DurationFormat(locale, options).format(duration),
+        }))
+      )
+    )
+  : [];
 
 function fallbackText(locale: string, options: DurationFormatOptions, duration: DurationParts) {
   const fallback = createDurationFallback(locale, options, createIntlCache());
@@ -61,9 +70,7 @@ function fallbackText(locale: string, options: DurationFormatOptions, duration: 
 describe('@kit/intl: the fallback against the native constructor', () => {
   it.each(cases)(
     'renders $duration as $options in $locale exactly as the native path does',
-    ({ locale, options, duration }) => {
-      const native = DurationFormat && new DurationFormat(locale, options).format(duration);
-
+    ({ locale, options, duration, native }) => {
       expect(fallbackText(locale, options, duration)).toBe(native);
     }
   );

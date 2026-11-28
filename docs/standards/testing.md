@@ -87,9 +87,9 @@ the app's registries run them (the table in [platform-packages.md](platform-pack
 ports stay in `@vp/adapters`.
 
 **A fallback for a native API is held to it.** Where code rebuilds something an engine may or may not ship
-(`Intl.DurationFormat`), one spec runs both over a table of locales, styles and values and asserts equal strings,
-skipping with `describe.skipIf` where the native constructor is absent; a second test builds the subject from an
-environment without it, so the fallback runs on every runtime. A difference is fixed in the fallback when the native
+(`Intl.DurationFormat`), one spec runs both over a table of locales, styles and values and asserts equal strings.
+The table is built as `[]` where the native constructor is absent (`const cases = Native ? build(Native) : []`), never
+with `skipIf`; a second test builds the subject from an environment without it, so the fallback runs on every runtime. A difference is fixed in the fallback when the native
 result is the specified one, and listed with both strings in the package's AGENTS.md when engines themselves
 disagree (`packages/platform/universal/intl/AGENTS.md`, "Known engine differences").
 

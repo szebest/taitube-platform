@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- The bundle guard joins the chunks a vendor module landed in with a comma, not an English `and`.
+
 ## 0.4.0
 
 - `clientAppConfig` takes a required `packagesDir` and `workspaceSourceAliases(packagesDir)` takes it as an argument; nothing reads the repository layout at import time.

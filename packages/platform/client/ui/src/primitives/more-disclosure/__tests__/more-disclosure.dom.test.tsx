@@ -1,16 +1,17 @@
 import { axeViolations } from '@kit/web-testing/dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { Direction } from 'radix-ui';
 import { MoreDisclosure, type MoreDisclosureProps } from '..';
 
 type User = ReturnType<typeof userEvent.setup>;
 
-const renderMore = (props: Partial<MoreDisclosureProps> = {}) => {
+const renderMore = (props: Partial<MoreDisclosureProps> = {}, dir: 'ltr' | 'rtl' = 'ltr') => {
   const user = userEvent.setup();
   return {
     user,
     ...render(
-      <div>
+      <Direction.Provider dir={dir}>
         <button type="button">Before</button>
         <MoreDisclosure
           content={
@@ -24,7 +25,7 @@ const renderMore = (props: Partial<MoreDisclosureProps> = {}) => {
           2 more
         </MoreDisclosure>
         <p>Outside</p>
-      </div>
+      </Direction.Provider>
     ),
   };
 };
@@ -39,6 +40,20 @@ describe('@kit/ui: MoreDisclosure', () => {
     expect(trigger()).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it.each([
+    { dir: 'ltr', physical: 'right' },
+    { dir: 'rtl', physical: 'left' },
+  ] as const)(
+    'opens inline-end on the $physical edge when reading $dir',
+    async ({ dir, physical }) => {
+      const { user } = renderMore({ side: 'inline-end' }, dir);
+
+      await user.click(trigger());
+
+      expect(screen.getByRole('dialog')).toHaveAttribute('data-side', physical);
+    }
+  );
 
   it.each([
     { how: 'keyboard focus', open: (user: User) => user.tab().then(() => user.tab()) },
