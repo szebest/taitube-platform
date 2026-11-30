@@ -157,16 +157,14 @@ export function partyMembership(memberKey = PARTY_VIEWER_KEY) {
   };
 }
 
-let cards = 0;
-
 /** A listed room as discovery returns it: a distinct id each call, open and playing. */
 export function partyCard(overrides: Partial<WatchPartyCardView> = {}): WatchPartyCardView {
-  cards += 1;
+  const id = crypto.randomUUID();
   const at = Date.parse('2026-11-05T10:00:00.000Z');
 
   return {
-    id: partyId(0x9300 + cards),
-    name: `Movie night ${cards}`,
+    id,
+    name: `Movie night ${id.slice(0, 8)}`,
     owner: { memberKey: PARTY_OWNER_KEY, name: 'Ana', avatarUrl: null },
     channel: null,
     hasPassword: false,

@@ -3,16 +3,17 @@ import { ONE_YEAR_S, readCookie, writeCookie } from '@kit/ui';
 import { PARTY_ROOM_LAYOUTS } from '@vp/domain';
 import { PARTY_SETTINGS, type PartyPreferences, sectionDefaults } from '@vp/domain/settings';
 import { z } from 'zod';
+import { withFallback } from './device-preferences';
 
 const PARTY_COOKIE = 'vp.party';
 
 export const DEFAULT_PARTY_PREFERENCES: PartyPreferences = sectionDefaults(PARTY_SETTINGS);
 
 const PartyCookieSchema = z.object({
-  layout: z.literal(PARTY_ROOM_LAYOUTS).catch(DEFAULT_PARTY_PREFERENCES.layout),
-  chatOverlay: z.boolean().catch(DEFAULT_PARTY_PREFERENCES.chatOverlay),
-  reactionOverlay: z.boolean().catch(DEFAULT_PARTY_PREFERENCES.reactionOverlay),
-  systemLines: z.boolean().catch(DEFAULT_PARTY_PREFERENCES.systemLines),
+  layout: withFallback(z.literal(PARTY_ROOM_LAYOUTS), DEFAULT_PARTY_PREFERENCES.layout),
+  chatOverlay: withFallback(z.boolean(), DEFAULT_PARTY_PREFERENCES.chatOverlay),
+  reactionOverlay: withFallback(z.boolean(), DEFAULT_PARTY_PREFERENCES.reactionOverlay),
+  systemLines: withFallback(z.boolean(), DEFAULT_PARTY_PREFERENCES.systemLines),
 });
 
 /**

@@ -1,7 +1,7 @@
 import { Avatar, Badge, Icon, Progress, Slot } from '@kit/ui';
 import type { ComponentPropsWithRef } from 'react';
 import { PartyCardContext, usePartyCard } from './party-card.context';
-import type { PartyCardState } from './types';
+import type { PartyCardPillTone, PartyCardState } from './types';
 
 export interface PartyCardRootProps extends ComponentPropsWithRef<'article'> {
   state?: PartyCardState;
@@ -61,7 +61,7 @@ export function PartyCardThumb({
 }
 
 export interface PartyCardPillProps extends ComponentPropsWithRef<'span'> {
-  tone?: 'accent' | 'neutral';
+  tone?: PartyCardPillTone;
 }
 
 /** The phase, over the thumbnail's corner. */

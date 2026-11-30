@@ -6,6 +6,12 @@ import type { WatchPartyView } from '@vp/api-contracts';
 import { videoDuration } from '@vp/intl-formats';
 import { useAccount } from '@vp/queries';
 import { useState } from 'react';
+import { useInviteCandidates } from '#app/components/party/watch-together/hooks/use-invite-candidates';
+import { useInvitePerson } from '#app/components/party/watch-together/hooks/use-invite-people';
+import { useQuickWatchParty } from '#app/components/party/watch-together/hooks/use-quick-watch-party';
+import { useRoomInviteLink } from '#app/components/party/watch-together/hooks/use-room-invite-link';
+import type { WatchTogetherSource } from '#app/components/party/watch-together/types';
+import { useWatchTogether } from '#app/components/party/watch-together/watch-together.context';
 import {
   canShareNatively,
   ShareLinkField,
@@ -13,12 +19,6 @@ import {
 } from '#app/components/watch/share-dialog';
 import { useDebouncedValue } from '#app/hooks/use-debounced-value';
 import { useT } from '#app/lib/messages';
-import { useInviteCandidates } from '../../hooks/use-invite-candidates';
-import { useInvitePerson } from '../../hooks/use-invite-people';
-import { useQuickWatchParty } from '../../hooks/use-quick-watch-party';
-import { useRoomInviteLink } from '../../hooks/use-room-invite-link';
-import type { WatchTogetherSource } from '../../types';
-import { useWatchTogether } from '../../watch-together.context';
 import { InvitePicker } from '../invite-picker/invite-picker';
 import { PartyQr } from '../party-qr/party-qr';
 import { WatchTogetherSettings } from '../watch-together-settings/watch-together-settings';

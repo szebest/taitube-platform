@@ -1,5 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
-import { renderPartyDiscovery } from '../../__tests__/render-party-discovery';
+import { renderPartyDiscovery } from '#app/features/party-discovery/__tests__/render-party-discovery';
 
 describe('apps/client/web: the discovery filters', () => {
   it('puts a typed search in the URL on Enter, normalised, and asks for it', async () => {

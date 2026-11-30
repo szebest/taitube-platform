@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { PARTY_ID, partyCard } from '@vp/web-testing';
-import { renderPartyDiscovery } from '../../__tests__/render-party-discovery';
+import { renderPartyDiscovery } from '#app/features/party-discovery/__tests__/render-party-discovery';
 
 const cardNamed = (name: string) => screen.getByRole('link', { name }).closest('article');
 

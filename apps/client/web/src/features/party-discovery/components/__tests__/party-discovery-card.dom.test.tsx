@@ -1,7 +1,7 @@
 import { axeViolations } from '@kit/web-testing/dom';
 import { screen, within } from '@testing-library/react';
 import { partyCard } from '@vp/web-testing';
-import { renderPartyDiscovery } from '../../__tests__/render-party-discovery';
+import { renderPartyDiscovery } from '#app/features/party-discovery/__tests__/render-party-discovery';
 
 async function renderCard(overrides: Parameters<typeof partyCard>[0] = {}) {
   const card = partyCard({ name: 'Friday film', ...overrides });

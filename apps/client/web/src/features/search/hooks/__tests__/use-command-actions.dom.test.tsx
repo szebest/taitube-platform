@@ -36,11 +36,12 @@ describe('apps/client/web: useCommandActions', () => {
     );
   });
 
-  it('offers History now that /feed/history is in the route tree', () => {
+  it('offers History and the parties now that their pages are in the route tree', () => {
     const actions = renderActions(asViewer(null));
 
     expect(actions.filter(({ kind }) => kind === 'page')).toEqual([
       { kind: 'page', id: 'history', path: '/feed/history', label: 'Open History' },
+      { kind: 'page', id: 'parties', path: '/parties', label: 'Browse watch parties' },
     ]);
   });
 

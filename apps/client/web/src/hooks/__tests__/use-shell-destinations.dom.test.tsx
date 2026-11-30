@@ -7,7 +7,7 @@ describe('apps/client/web: use shell destinations', () => {
     {
       viewer: 'a guest',
       Providers: AppProviders,
-      ids: ['home', 'shorts', 'trending', 'live', 'settings'],
+      ids: ['home', 'shorts', 'trending', 'live', 'parties', 'settings'],
       hub: undefined,
     },
     {
@@ -19,6 +19,7 @@ describe('apps/client/web: use shell destinations', () => {
         'subscriptions',
         'trending',
         'live',
+        'parties',
         'settings',
         'history',
         'your-channel',

@@ -29,7 +29,7 @@ const StoredControlsSchema = z.array(
 
 const NO_CONTROLS: PersonalControl[] = [];
 
-export const partyControlsStorageKey = (roomId: string) => `taitube:party-controls:${roomId}`;
+const partyControlsStorageKey = (roomId: string) => `vp.party-controls.${roomId}`;
 
 /**
  * The viewer's own controls over the room's members. An account keeps them on the server (both

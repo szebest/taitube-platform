@@ -5,7 +5,7 @@ import type { WatchPartyPreset } from '@vp/domain';
 import { useApi, useFailureToast } from '@vp/queries';
 import { useT } from '#app/lib/messages';
 
-export interface RoomSettingsChange {
+interface RoomSettingsChange {
   settings: Omit<PatchWatchPartyBody, 'version'>;
   preset: WatchPartyPreset | undefined;
 }

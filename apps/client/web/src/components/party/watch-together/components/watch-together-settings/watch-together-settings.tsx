@@ -4,10 +4,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { WatchPartyView } from '@vp/api-contracts';
 import { WATCH_PARTY_PRESETS, WATCH_PARTY_VISIBILITIES, type WatchPartyPreset } from '@vp/domain';
+import {
+  quickWatchPartyKey,
+  type PartyHost,
+} from '#app/components/party/watch-together/hooks/use-quick-watch-party';
+import { useUpdateWatchParty } from '#app/components/party/watch-together/hooks/use-update-watch-party';
+import type { WatchTogetherSource } from '#app/components/party/watch-together/types';
 import { useT } from '#app/lib/messages';
-import { quickWatchPartyKey, type PartyHost } from '../../hooks/use-quick-watch-party';
-import { useUpdateWatchParty } from '../../hooks/use-update-watch-party';
-import type { WatchTogetherSource } from '../../types';
 
 const NO_PRESET = 'keep';
 const ACCENT = /^#[0-9a-fA-F]{6}$/;

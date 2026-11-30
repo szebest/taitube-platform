@@ -17,10 +17,7 @@ import type { socketRoom } from './watch-party-socket-fixture';
 import { MEMBER, OTHER, OWNER, userCaller, VIDEO_B } from './watch-party-test-deps';
 
 export type Party = Awaited<ReturnType<typeof socketRoom>>;
-export type Attempt = (
-  party: Party,
-  caller: PartyCaller
-) => Promise<{ ok: boolean; error?: unknown }>;
+type Attempt = (party: Party, caller: PartyCaller) => Promise<{ ok: boolean; error?: unknown }>;
 
 interface Refusal {
   readonly code: string;
@@ -39,7 +36,7 @@ interface Enforcement {
 export const POSITION = 450;
 export const MISSING = ErrorCodes.WATCH_PARTY_PERMISSION_MISSING;
 
-export const outcomeOf = (result: { ok: boolean }) => result as { ok: boolean; error?: unknown };
+const outcomeOf = (result: { ok: boolean }) => result as { ok: boolean; error?: unknown };
 
 async function versions(party: Party) {
   const { playbackVersion, rolesVersion } = await party.room();
@@ -92,7 +89,7 @@ async function otherLine(party: Party) {
   return expectOk(line).id;
 }
 
-export async function abilityOf(party: Party, caller: PartyCaller) {
+async function abilityOf(party: Party, caller: PartyCaller) {
   return expectOk(await party.deps.context.load(ROOM_ID, caller)).ability;
 }
 

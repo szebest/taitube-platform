@@ -2,7 +2,7 @@ import { Avatar, Badge, Icon, IconButton, VisuallyHidden } from '@kit/ui';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { useT } from '#app/lib/messages';
 import { SYNC_COPY } from './constants';
-import type { RosterSource, RosterSync } from './types';
+import type { RosterControlKind, RosterSource, RosterSync } from './types';
 
 /** The People tab: who is here, grouped, with the viewer's own marks and a menu for each person. */
 export function RosterRoot({ className, ...props }: ComponentPropsWithRef<'section'>) {
@@ -150,7 +150,7 @@ export function RosterGuests({ count }: { count: number }) {
 export interface RosterControlMarkProps {
   /** Whose mark this is, for the undo's name. */
   name: string;
-  kind: 'hidden' | 'muted';
+  kind: RosterControlKind;
   onUndo: () => void;
 }
 

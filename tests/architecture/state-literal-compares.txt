@@ -21,6 +21,8 @@
 1 apps/client/web/src/features/live/components/live-stream-chat/live-stream-chat.tsx
 3 apps/client/web/src/features/live/components/live-watch-page/live-watch-page.tsx
 1 apps/client/web/src/features/offline/utils/lowest-rendition.ts
+1 apps/client/web/src/features/party-discovery/utils/discovery-search.ts
+2 apps/client/web/src/features/party-discovery/utils/party-card-model.ts
 2 apps/client/web/src/features/watch-party/components/party-controls/party-controls.tsx
 1 apps/client/web/src/features/watch-party/components/party-stage/party-stage.tsx
 1 apps/client/web/src/features/watch-party/utils/plan-party-sync.ts

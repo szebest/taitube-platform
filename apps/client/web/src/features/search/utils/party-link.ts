@@ -1,7 +1,7 @@
 import { isOk, tryCatch } from '@kit/result';
 import { WatchPartyIdParamSchema } from '@vp/api-contracts';
 
-const BASE = 'http://party-link.invalid';
+const BASE = 'http://localhost';
 const PARTY_PATH = /^\/parties\/([^/]+)\/?$/;
 
 /** The room and invite that a pasted party link, or a bare `/parties/<id>` path, names; `undefined` for any other text. */

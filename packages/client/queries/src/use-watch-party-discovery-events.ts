@@ -23,11 +23,6 @@ function subscribeToVisibility(notify: () => void): () => void {
 
 const isVisible = () => document.visibilityState === 'visible';
 
-export interface PartyDiscoveryEvents {
-  /** Whether the stream is open, which is while the page is visible and the browser online. */
-  live: boolean;
-}
-
 /**
  * Listens to discovery's anonymous stream through the app's `/api` proxy, only while the page is
  * visible and the browser online. `live` is false while it is not open or the connection broke, so a

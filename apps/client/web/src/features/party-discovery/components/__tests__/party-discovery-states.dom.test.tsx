@@ -2,7 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { createWatchParty } from '@vp/api-contracts';
 import { ErrorCodes } from '@vp/errors';
 import { mockEndpoint, partyCard, problemReply } from '@vp/web-testing';
-import { renderPartyDiscovery } from '../../__tests__/render-party-discovery';
+import { renderPartyDiscovery } from '#app/features/party-discovery/__tests__/render-party-discovery';
 
 describe('apps/client/web: the discovery states', () => {
   it.each([

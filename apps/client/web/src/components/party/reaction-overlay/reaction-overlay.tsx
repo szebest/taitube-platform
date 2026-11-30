@@ -2,7 +2,7 @@ import { Button } from '@kit/ui';
 import { PartyCan } from '@vp/permissions-react';
 import { type ComponentPropsWithRef, useEffect, useRef } from 'react';
 import { useT } from '#app/lib/messages';
-import { RISE_FRAMES, RISE_MS } from './constants';
+import { RISE_EASING, RISE_FRAMES, RISE_MS } from './constants';
 
 /** Drawn over the stage: emoji that rise and fade, or, for a viewer on reduced motion, count chips. */
 export function ReactionOverlayRoot({ className, ...props }: ComponentPropsWithRef<'div'>) {
@@ -33,7 +33,7 @@ export function ReactionOverlayBurst({
   useEffect(() => {
     element.current?.animate?.(RISE_FRAMES, {
       duration: RISE_MS,
-      easing: 'ease-out',
+      easing: RISE_EASING,
       fill: 'forwards',
     });
   }, []);

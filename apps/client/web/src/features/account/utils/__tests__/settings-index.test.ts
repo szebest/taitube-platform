@@ -26,6 +26,7 @@ describe('the settings index', () => {
       'notifications',
       'language',
       'accounts',
+      'partyControls',
     ]);
   });
 });

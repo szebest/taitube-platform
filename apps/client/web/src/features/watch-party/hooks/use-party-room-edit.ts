@@ -2,7 +2,7 @@ import { mutationOptions, useMutation } from '@tanstack/react-query';
 import type { ApiClient } from '@vp/api-client';
 import { useApi } from '@vp/queries';
 
-export interface PartyRoomEdit {
+interface PartyRoomEdit {
   /** The room version the edit is based on. */
   version: number;
   accent?: string | null;

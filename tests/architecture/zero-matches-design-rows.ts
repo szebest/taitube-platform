@@ -61,7 +61,7 @@ const PALETTE = [
 /** The rows that keep components on the design system's tokens and inside its packages. */
 export const DESIGN_ROWS: readonly Row[] = [
   {
-    name: 'a raw colour in client source, where a colour role belongs (media is not chrome: the stand-in posters stories paint, the ambient colour sampled from a video, and the workbench accents standing in for one a viewer types, and the example colour a catalogue sentence names)',
+    name: 'a raw colour in client source, where a colour role belongs (media is not chrome: the stand-in posters stories paint, the ambient colour sampled from a video, and the workbench accents standing in for one a viewer types, the swatches and colour inputs a party host picks a room accent or a role colour with, and the example colour a catalogue sentence names)',
     pattern: /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(/g,
     scope: [
       ...CLIENT_SOURCE,
@@ -71,6 +71,9 @@ export const DESIGN_ROWS: readonly Row[] = [
       ':(exclude,glob)**/*.stories.tsx',
       ':(exclude)apps/client/web/src/hooks/use-ambient-sample.ts',
       ':(exclude)packages/client/workbench/src/toolbars.ts',
+      ':(exclude)apps/client/web/src/components/party/room-accent-picker/constants.ts',
+      ':(exclude)apps/client/web/src/components/party/room-accent-picker/room-accent-picker.tsx',
+      ':(exclude)apps/client/web/src/components/party/role-editor/role-editor.tsx',
       ':(exclude,glob)apps/client/*/src/lib/messages/*/studio.ts',
     ],
     expected: 0,

@@ -39,6 +39,7 @@ describe('apps/client/web: generated route tree', () => {
       '/settings/appearance/advanced',
       '/settings/language',
       '/settings/notifications',
+      '/settings/party-controls',
       '/settings/playback',
       '/settings/privacy',
       '/shorts',

@@ -145,7 +145,6 @@ export function member(data) {
   const socket = new WebSocket(
     `${base.replace(/^http/, 'ws')}/v1/watch-parties/${roomId}/socket?ticket=${ticket.json('ticket')}`
   );
-  const caused = { superseded: 0, kicked: 0 };
   let versions = { version: 0, rolesVersion: 0 };
   let offset = 0;
   let memberRole = null;

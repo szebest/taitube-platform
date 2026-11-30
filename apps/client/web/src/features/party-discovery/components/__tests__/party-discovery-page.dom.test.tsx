@@ -1,7 +1,7 @@
 import { axeViolations } from '@kit/web-testing/dom';
 import { screen } from '@testing-library/react';
 import { partyCard } from '@vp/web-testing';
-import { renderPartyDiscovery } from '../../__tests__/render-party-discovery';
+import { renderPartyDiscovery } from '#app/features/party-discovery/__tests__/render-party-discovery';
 
 describe('apps/client/web: PartyDiscoveryPage', () => {
   it('has the heading, the filters and the grid, and passes axe', async () => {
