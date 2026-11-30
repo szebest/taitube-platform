@@ -1,6 +1,7 @@
 import { VoiceBar } from '#app/components/party/voice-bar';
 import { usePlayerFullscreen } from '#app/components/player/taitube-player';
 import { useVoice } from './voice-context';
+import { isLive } from './voice-port';
 
 /** The small push-to-talk button drawn over the player, so it stays within reach in landscape fullscreen. */
 export function VoiceHoldOverlay() {
@@ -11,7 +12,8 @@ export function VoiceHoldOverlay() {
   if (
     !voice ||
     !fullscreen ||
-    snapshot?.phase !== 'live' ||
+    !snapshot ||
+    !isLive(snapshot) ||
     !snapshot.canSpeak ||
     !snapshot.pushToTalk
   ) {

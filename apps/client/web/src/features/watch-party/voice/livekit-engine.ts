@@ -67,7 +67,7 @@ export function createLivekitEngine(): VoiceEngine {
     listDevices: async () => ({
       inputs: toDevices(await Room.getLocalDevices('audioinput')),
       outputs: toDevices(await Room.getLocalDevices('audiooutput')),
-      canSelectOutput: 'setSinkId' in HTMLMediaElement.prototype,
+      canSelectOutput: typeof HTMLMediaElement.prototype.setSinkId === 'function',
     }),
     selectInput: async (deviceId) => {
       await room?.switchActiveDevice('audioinput', deviceId);

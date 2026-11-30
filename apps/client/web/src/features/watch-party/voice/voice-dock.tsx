@@ -7,6 +7,7 @@ import { useT } from '#app/lib/messages';
 import { useTalkingLine } from './use-talking-line';
 import { useVoice } from './voice-context';
 import { VoiceMenu } from './voice-menu';
+import { isDropped, isLive } from './voice-port';
 
 interface VoiceDockProps {
   roomId: string;
@@ -33,7 +34,7 @@ export function VoiceDock({ roomId, roster }: VoiceDockProps) {
   }
 
   const { snapshot, speakersFull, failure } = voice;
-  const live = snapshot.phase === 'live';
+  const live = isLive(snapshot);
   const inVoice = roster.filter((person) => person.voice !== 'off');
 
   return (
@@ -75,7 +76,7 @@ export function VoiceDock({ roomId, roster }: VoiceDockProps) {
           {tOr('party.voiceMicPaused', {}, '')}
         </VoiceBar.Notice>
       )}
-      {snapshot.phase === 'dropped' && (
+      {isDropped(snapshot) && (
         <VoiceBar.Notice
           action={{ label: tOr('party.voiceReconnect', {}, ''), onAction: () => void voice.join() }}
         >

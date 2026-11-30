@@ -20,6 +20,8 @@ import { type Ducker, createDucker } from './voice-ducking';
 import {
   type CaptureOptions,
   VOICE_IDLE,
+  isDropped,
+  isLive,
   type VoiceSession,
   type VoiceSnapshot,
   createVoiceSession,
@@ -134,8 +136,9 @@ export function VoiceProvider({ roomId, selfKey, roomMode, send, children }: Voi
   useEffect(() => ducker.current?.setAudible(audible), [audible]);
 
   const hold = useEffectEvent((held: boolean) => session?.hold(held));
+  const live = isLive(snapshot);
   useEffect(() => {
-    if (!snapshot.pushToTalk || snapshot.phase !== 'live') {
+    if (!snapshot.pushToTalk || !live) {
       return;
     }
     const down = (event: KeyboardEvent) => {
@@ -156,7 +159,7 @@ export function VoiceProvider({ roomId, selfKey, roomMode, send, children }: Voi
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', release);
     };
-  }, [snapshot.pushToTalk, snapshot.phase]);
+  }, [snapshot.pushToTalk, live]);
 
   const rejoin = useEffectEvent(() => void join());
   useEffect(() => {
@@ -165,7 +168,7 @@ export function VoiceProvider({ roomId, selfKey, roomMode, send, children }: Voi
     }
     const onVisibility = () => {
       session.setPageHidden(document.hidden);
-      if (!document.hidden && session.getSnapshot().phase === 'dropped') rejoin();
+      if (!document.hidden && isDropped(session.getSnapshot())) rejoin();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);

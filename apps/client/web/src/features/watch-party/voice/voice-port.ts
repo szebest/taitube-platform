@@ -45,6 +45,13 @@ const VOLUME_PERCENT = { min: 0, max: 200 } as const;
 
 type VoicePhase = 'idle' | 'connecting' | 'live' | 'dropped';
 
+const PHASE_FLAGS = {
+  idle: { inVoice: false, live: false, dropped: false },
+  connecting: { inVoice: true, live: false, dropped: false },
+  live: { inVoice: true, live: true, dropped: false },
+  dropped: { inVoice: true, live: false, dropped: true },
+} satisfies Record<VoicePhase, { inVoice: boolean; live: boolean; dropped: boolean }>;
+
 export interface VoiceSnapshot {
   phase: VoicePhase;
   canSpeak: boolean;
@@ -68,6 +75,12 @@ export const VOICE_IDLE: VoiceSnapshot = {
   speaking: [],
   audible: [],
 };
+
+export const isInVoice = (snapshot: Pick<VoiceSnapshot, 'phase'>) =>
+  PHASE_FLAGS[snapshot.phase].inVoice;
+export const isLive = (snapshot: Pick<VoiceSnapshot, 'phase'>) => PHASE_FLAGS[snapshot.phase].live;
+export const isDropped = (snapshot: Pick<VoiceSnapshot, 'phase'>) =>
+  PHASE_FLAGS[snapshot.phase].dropped;
 
 export interface VoiceSession {
   getSnapshot(): VoiceSnapshot;
@@ -112,7 +125,7 @@ export function createVoiceSession({
   let stopEvents: (() => void) | undefined;
 
   const wantsMic = (state: VoiceSnapshot) =>
-    state.phase === 'live' &&
+    isLive(state) &&
     state.canSpeak &&
     !state.selfMuted &&
     !state.micPaused &&
