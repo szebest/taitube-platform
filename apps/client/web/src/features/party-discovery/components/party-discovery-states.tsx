@@ -1,5 +1,5 @@
 import { EmptyLibraryIllustration, EmptyState } from '@kit/components';
-import { Button, Callout } from '@kit/ui';
+import { Button, Callout, Skeleton } from '@kit/ui';
 import { useT } from '#app/lib/messages';
 
 export interface PartyDiscoveryEmptyProps {
@@ -89,5 +89,22 @@ export function PartyDiscoveryNewPill({ count, onShow }: { count: number; onShow
         {tOr('party.discoveryNewParties', { count }, '')}
       </Button>
     </div>
+  );
+}
+
+export function PartyDiscoveryPageSkeleton() {
+  return (
+    <ul
+      aria-hidden="true"
+      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(var(--layout-card-min),1fr))] gap-x-grid-x gap-y-grid-y p-0"
+    >
+      {Array.from({ length: 6 }, (_, index) => (
+        <li key={index}>
+          <Skeleton className="aspect-video w-full" />
+          <Skeleton className="mt-stack h-5 w-3/4" />
+          <Skeleton className="mt-inline h-4 w-1/2" />
+        </li>
+      ))}
+    </ul>
   );
 }

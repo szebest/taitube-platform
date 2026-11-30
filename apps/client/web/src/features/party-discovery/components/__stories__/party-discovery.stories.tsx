@@ -1,12 +1,12 @@
 import { SectionError } from '@kit/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { withPartyIntl } from '#app/__tests__/with-party-intl';
-import { PartyDiscoveryPageSkeleton } from '../party-discovery-page';
 import {
   PartyDiscoveryEmpty,
   PartyDiscoveryEmptyFiltered,
   PartyDiscoveryNewPill,
   PartyDiscoveryNotice,
+  PartyDiscoveryPageSkeleton,
 } from '../party-discovery-states';
 
 const meta = {
