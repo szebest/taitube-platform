@@ -63,7 +63,7 @@ participant() {
       .then((response) => response.json())
       .then(({ participants = [] }) => {
         const found = participants.find((item) => item.identity === process.env.MEMBER_KEY);
-        process.stdout.write(found ? `${found.permission?.canPublish === true}:${(found.tracks ?? []).length}` : "absent");
+        process.stdout.write(found ? `${(found.permission?.canPublish ?? found.permission?.can_publish) === true}:${(found.tracks ?? []).length}` : "absent");
       });
   '
 }
