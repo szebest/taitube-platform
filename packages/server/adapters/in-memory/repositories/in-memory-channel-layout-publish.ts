@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, isErr, ok } from '@kit/result';
 import type {
   EntityRevisionRepository,
@@ -5,7 +6,6 @@ import type {
   PublishedChannelLayout,
 } from '@vp/core/repositories';
 import type { ChannelAuditEntry, NewChannelAuditEntry } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 
 export interface ChannelLayoutPublishDeps {
   revisions: Pick<EntityRevisionRepository, 'append' | 'list'>;

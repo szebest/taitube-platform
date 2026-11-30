@@ -1,7 +1,8 @@
 import { type Singleflight } from '@kit/concurrency';
+import type { DatabaseUnavailable } from '@kit/errors';
+import type { CacheClient } from '@kit/ports';
 import { type Result, andThen, ignore, isErr, isOk, ok, parseJson, unwrapOr } from '@kit/result';
 import type { ChannelPageView } from '@vp/api-contracts';
-import type { CacheClient } from '@vp/core/ports';
 import type {
   ChannelImageRepositoryPort,
   ChannelPageSourceRepositoryPort,
@@ -16,7 +17,6 @@ import {
 } from '@vp/domain';
 import type { ChannelNotFound } from '@vp/domain-rules';
 import type { CdnBase } from '@vp/env-schema';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { CacheKeys } from '@vp/events';
 import { uuidv7 } from 'uuidv7';
 import { pageImagesOf } from './channel-page-images';

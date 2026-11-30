@@ -37,3 +37,28 @@ Three vitest setup files, which an app's config lists itself:
 pnpm --filter @kit/web-testing typecheck
 pnpm --filter @kit/web-testing test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add -D @kit/web-testing
+```
+
+Tokens: none. Registries: none. It reads no token and holds no registry; an app's own render helper calls `trackRouter`.
+
+```ts
+// vitest.jsdom.config.ts
+export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    setupFiles: [
+      '@testing-library/jest-dom/vitest',
+      '@kit/web-testing/jsdom.setup',
+      '@kit/web-testing/settle.setup',
+    ],
+    env: { RTL_SKIP_AUTO_CLEANUP: 'true' },
+  },
+});
+```

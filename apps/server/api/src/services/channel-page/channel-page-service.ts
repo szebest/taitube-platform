@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, andThenAsync, err, isErr, map, ok } from '@kit/result';
 import type { ChannelPageView } from '@vp/api-contracts';
 import type {
@@ -17,7 +18,6 @@ import {
   channelNotFound,
   decideChannelTask,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
 import { followsChannel } from '../account-subscription';
 import { readStoredLayout } from '../channel-layout-document';

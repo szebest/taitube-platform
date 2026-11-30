@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, isErr } from '@kit/result';
 import type {
   ChannelImageRepositoryPort,
@@ -12,7 +13,6 @@ import {
   decideLayoutReferences,
   layoutReferences,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { readStoredLayout } from './channel-layout-document';
 
 export interface LayoutCheckDeps {

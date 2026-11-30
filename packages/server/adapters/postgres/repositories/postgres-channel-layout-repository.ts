@@ -1,3 +1,4 @@
+import { type DatabaseUnavailable, databaseUnavailable } from '@kit/errors';
 import { type Result, fromPromise, map } from '@kit/result';
 import type {
   ChannelLayoutDraft,
@@ -8,7 +9,6 @@ import type {
   SaveChannelLayoutDraft,
 } from '@vp/core/repositories';
 import * as schema from '@vp/db';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
 import { and, desc, eq } from 'drizzle-orm';
 import { appendChannelAudit } from './channel-audit-writes';
 import { publishLayoutRevision, toPublishedLayout } from './channel-layout-writes';

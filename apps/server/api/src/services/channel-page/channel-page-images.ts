@@ -1,7 +1,7 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, map, ok } from '@kit/result';
 import type { ChannelPageView } from '@vp/api-contracts';
 import type { ChannelImageRepositoryPort } from '@vp/core/repositories';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { richTextImageIds, richTextTree } from '@vp/validation';
 
 type PageTab = ChannelPageView['tab'];

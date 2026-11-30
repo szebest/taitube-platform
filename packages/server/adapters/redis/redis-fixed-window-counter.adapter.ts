@@ -1,6 +1,6 @@
+import { type CacheUnavailable, cacheUnavailable } from '@kit/errors';
 import { andThenAsync, fromPromise, map, type Result } from '@kit/result';
 import type { FixedWindowCounterPort, FixedWindowHit } from '@vp/core/ports';
-import { type CacheUnavailable, cacheUnavailable } from '@vp/errors';
 import { CacheKeys } from '@vp/events';
 import type { Redis } from 'ioredis';
 

@@ -65,3 +65,21 @@ A preset change hits every package at once, so:
    runtimes by `packages/platform/server/testing/src/__tests__/es2025-runtime.test.ts`, and dual-runtime parity is Rule 2.
 3. Record the reason in the PR body. A compiler flag flipped without a stated reason is the kind of thing the
    next reader flips back.
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add -D @kit/tsconfig
+```
+
+Tokens: none. Registries: none.
+
+```json
+{
+  "extends": "@kit/tsconfig/universal.json",
+  "compilerOptions": { "rootDir": "src", "outDir": "dist" },
+  "include": ["src/**/*"]
+}
+```

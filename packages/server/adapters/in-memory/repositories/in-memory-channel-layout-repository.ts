@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, isErr, ok } from '@kit/result';
 import type {
   ChannelLayoutDraft,
@@ -7,7 +8,6 @@ import type {
   PublishedChannelLayout,
   SaveChannelLayoutDraft,
 } from '@vp/core/repositories';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { type Clock, realClock } from './clock';
 import {
   type ChannelLayoutPublishDeps,

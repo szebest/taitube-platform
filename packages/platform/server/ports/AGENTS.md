@@ -33,3 +33,24 @@ implementation to the same behaviour. Tier `server`, `vp.layer` 4; its dependenc
 pnpm --filter @kit/ports typecheck
 pnpm --filter @kit/ports test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/ports
+```
+
+Tokens and registries: none. Entry points: `CacheClient`, `DatabaseClient`, `JobQueue`, `FlowProducerPort`,
+`HealthCheckable`, the job and flow shapes (`QueueJob`, `QueueJobOptions`, `QueueJobCounts`, `FlowJobNode`) and
+`QUEUE_JOB_STATES`.
+
+```ts
+import { describeCacheClientContract } from '@kit/ports/contract';
+
+describeCacheClientContract(async () => {
+  const cache = new MyCacheClient();
+  return { cache, close: async () => void (await cache.close()) };
+});
+```

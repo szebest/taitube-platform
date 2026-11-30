@@ -84,3 +84,23 @@ pnpm --filter @kit/design-tokens typecheck
 pnpm --filter @kit/design-tokens test
 bun test packages/platform/universal/design-tokens
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/design-tokens zod
+```
+
+Tokens: none. Registries: none. The app lists its themes and token sets and hands them to `tokenFiles`.
+
+```ts
+import { defineRef, defineTheme, resolveTheme, themeCss } from '@kit/design-tokens';
+
+const { ramps, ref } = defineRef({ sand: { 950: '#14120F', 50: '#FAF6EC' } });
+const theme = defineTheme({ /* id, name, color, dataviz, defaults */ });
+
+const resolved = resolveTheme(theme, ramps); // Result<ResolvedTheme, InvalidDefinition>
+if (resolved.ok) themeCss(resolved.value);
+```

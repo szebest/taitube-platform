@@ -1,3 +1,4 @@
+import { type DatabaseUnavailable } from '@kit/errors';
 import type { InvalidCursor, Paginator } from '@kit/pagination';
 import { type Result, andThen, err, isErr, ok } from '@kit/result';
 import type {
@@ -26,7 +27,7 @@ import {
   decideLayoutDocument,
   layoutRevisionNotFound,
 } from '@vp/domain-rules';
-import { type DatabaseUnavailable, type VersionConflict, versionConflict } from '@vp/errors';
+import { type VersionConflict, versionConflict } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
 import { pageAudit } from './channel-layout-audit';
 import { type LayoutCheckFailure, checkLayout } from './channel-layout-checks';

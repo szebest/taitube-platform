@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, isErr, ok } from '@kit/result';
 import type {
   ChannelLayoutSchedule,
@@ -5,7 +6,6 @@ import type {
   NewChannelLayoutSchedule,
 } from '@vp/core/repositories';
 import { type NewChannelAuditEntry, isSchedulePending, scheduleAppliedAudit } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { type Clock, realClock } from './clock';
 import {
   type ChannelLayoutPublishDeps,

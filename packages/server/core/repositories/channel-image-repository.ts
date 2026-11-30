@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import type { Result } from '@kit/result';
 import type {
   ChannelImageKind,
@@ -7,7 +8,6 @@ import type {
   PostImageVariants,
   VariantImageKind,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 
 export interface NewChannelImageUpload {
   id: string;

@@ -1,4 +1,4 @@
-import { type Page, Paginator } from '../../index';
+import { type Page, type PaginateOptions, Paginator } from '../../index';
 
 interface Row {
   readonly id: number;
@@ -23,3 +23,14 @@ paginator.paginate(rows, 10, {
 
 // @ts-expect-error toItem is required
 paginator.paginate(rows, 10, { cursorOf: (row) => ({ id: row.id }) });
+
+const options: PaginateOptions<Row, string> = {
+  cursorOf: (row) => ({ id: row.id }),
+  toItem: (row) => row.title,
+};
+
+expectTypeOf(options.toItem).toEqualTypeOf<(row: Row) => string>();
+expectTypeOf(paginator.paginate(rows, 10, options)).toEqualTypeOf<Page<string>>();
+
+// @ts-expect-error the item type is what toItem returns
+const _wrongItem: PaginateOptions<Row, number> = options;

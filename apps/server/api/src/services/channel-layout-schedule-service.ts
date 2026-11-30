@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, andThen, err, isErr, map, ok } from '@kit/result';
 import type { ChannelPageScheduleView } from '@vp/api-contracts';
 import type {
@@ -16,7 +17,6 @@ import {
   layoutRevisionNotFound,
   layoutScheduleNotFound,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
 import { uuidv7 } from 'uuidv7';
 import { pageAudit } from './channel-layout-audit';

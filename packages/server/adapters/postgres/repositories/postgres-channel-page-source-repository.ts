@@ -1,3 +1,4 @@
+import { type DatabaseUnavailable, databaseUnavailable } from '@kit/errors';
 import { type Result, assertNever, fromPromise, map, ok } from '@kit/result';
 import type {
   ChannelPageSourceRepositoryPort,
@@ -11,7 +12,6 @@ import type {
 } from '@vp/core/repositories';
 import { channelFeaturedVideos as fv, videos as v } from '@vp/db';
 import { PUBLIC_FEED_STATUS, PUBLIC_FEED_VISIBILITY } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
 import { and, asc, desc, eq, notExists, sql } from 'drizzle-orm';
 import { type PgSelect, unionAll } from 'drizzle-orm/pg-core';
 import { hydrateRefs } from './channel-page-hydration';

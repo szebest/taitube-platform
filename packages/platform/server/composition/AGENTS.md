@@ -39,3 +39,25 @@ Decision record: [SDD ADR-25](../../../../docs/SDD.md#adr-25--composition-one-co
 pnpm --filter @kit/composition typecheck
 pnpm --filter @kit/composition test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/composition
+```
+
+Tokens: none of its own. It resolves the `Token<T>` values of `@kit/di`, re-exported as `token`.
+Helpers: `Container` (`provide`, `override`, `get`, `start`, `dispose`), `closeOnDispose`, `shutdownOnce`, `exitOnSignals`.
+
+```ts
+import { Container, token } from '@kit/composition';
+
+const Greeting = token<string>('Greeting');
+const container = new Container().provide(Greeting, () => 'hello');
+
+container.get(Greeting); // 'hello'
+await container.start();
+await container.dispose();
+```

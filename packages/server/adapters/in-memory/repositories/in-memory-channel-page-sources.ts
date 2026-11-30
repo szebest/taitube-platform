@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { MS_PER_SECOND } from '@kit/primitives';
 import { type Result, assertNever, isErr, ok } from '@kit/result';
 import type {
@@ -22,7 +23,6 @@ import {
   isPostPublished,
   isPublicFeedEligible,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { hydrateRow, videoIdsOf } from './in-memory-channel-page-rows';
 
 interface PoolRow {

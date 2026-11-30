@@ -40,3 +40,27 @@ package names no product and imports no contract.
 pnpm --filter @kit/web-telemetry typecheck
 pnpm --filter @kit/web-telemetry test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add @kit/web-telemetry react @tanstack/react-router @opentelemetry/api \
+  @opentelemetry/exporter-trace-otlp-http @opentelemetry/instrumentation @opentelemetry/instrumentation-fetch \
+  @opentelemetry/resources @opentelemetry/sdk-trace-web @opentelemetry/semantic-conventions web-vitals
+```
+
+Tokens: none. Registries: none.
+
+```tsx
+import { useWebTelemetry } from '@kit/web-telemetry';
+
+useWebTelemetry({
+  app: 'web',
+  serviceName: 'my-product-web',
+  apiBaseUrl: 'https://api.example.com',
+  vitals: { path: '/v1/telemetry/vitals', maxBatchSize: 32 },
+  tracesUrl: undefined,
+});
+```

@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { MS_PER_SECOND } from '@kit/primitives';
 import { type Result, assertNever, isErr, ok } from '@kit/result';
 import { PageItemSchema, type PageItemView } from '@vp/api-contracts';
@@ -8,7 +9,6 @@ import type {
   RefsByKey,
 } from '@vp/core/repositories';
 import type { CdnBase } from '@vp/env-schema';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { z } from 'zod';
 import { cdnUrl } from '../video-views';
 import {
