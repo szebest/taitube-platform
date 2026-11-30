@@ -6,7 +6,12 @@ import type {
   PartyQueueView,
 } from '@vp/api-contracts';
 import type { QueueSnapshot, QueueWrite } from '@vp/core/repositories';
-import { movePositions, WATCH_PARTY_LIMITS, type WatchPartyRoom } from '@vp/domain';
+import {
+  isOpenWatchParty,
+  movePositions,
+  WATCH_PARTY_LIMITS,
+  type WatchPartyRoom,
+} from '@vp/domain';
 import { decideWatchPartyShareable, requireRoomPermission } from '@vp/domain-rules';
 import {
   type WatchPartyNotFound,
@@ -20,6 +25,7 @@ import type { z } from 'zod';
 import type { PartyCaller } from './party-caller';
 import type { RoomContext } from './watch-party-context';
 import type { WatchPartyDeps } from './watch-party-deps';
+import { actingInRoom } from './watch-party-member-targets';
 import { announce, logChange } from './watch-party-moderation-effects';
 import { decideQueuePending, decideQueueRemove } from './watch-party-queue-rules';
 import { presentQueue } from './watch-party-queue-views';
@@ -115,7 +121,8 @@ export class WatchPartyQueueService {
   }
 
   remove(roomId: string, caller: PartyCaller, itemId: string) {
-    return this.editing(roomId, caller, async (context, memberKey) => {
+    return actingInRoom(this.deps.context, roomId, caller, async (context, memberKey) => {
+      if (!isOpenWatchParty(context.room)) return err(watchPartyNotFound(roomId));
       const { watchPartyQueue: queue } = this.deps.repositories;
       const snapshot = await queue.list(roomId);
       return andThenAsync(snapshot, (current) => {
