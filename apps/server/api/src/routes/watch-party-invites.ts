@@ -13,6 +13,7 @@ import { ErrorCodes } from '@vp/errors';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { requireAuth } from '../plugins/auth';
+import { type PartyCaller, principalOf } from '../services/watch-party/party-caller';
 import type { AccountCaller } from '../services/watch-party/watch-party-invite-service';
 import { contractSchema } from './contract-schema';
 import { partyCallerOf } from './party-caller';
@@ -22,6 +23,11 @@ const NO_HEADERS: Readonly<Record<string, string>> = {};
 
 function accountCallerOf(request: FastifyRequest): AccountCaller {
   return { ...partyCallerOf(request), user: requireAuth(request) };
+}
+
+function principalCallerOf(request: FastifyRequest): PartyCaller {
+  const caller = partyCallerOf(request);
+  return principalOf(caller) === null ? accountCallerOf(request) : caller;
 }
 
 export async function watchPartyInvitesRoutes(app: FastifyInstance): Promise<void> {
@@ -123,7 +129,7 @@ export async function watchPartyInvitesRoutes(app: FastifyInstance): Promise<voi
         request,
         await watchPartyInviteService.createLink(
           request.params.id,
-          partyCallerOf(request),
+          principalCallerOf(request),
           request.body
         ),
         { status: createWatchPartyInviteLink.status }
