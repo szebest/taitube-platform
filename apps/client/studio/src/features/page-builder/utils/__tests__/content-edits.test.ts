@@ -1,7 +1,6 @@
 import { contentSection } from '@vp/domain';
 import {
   isManualSource,
-  numberOrNull,
   sourceValue,
   withColumns,
   withDurationMinutes,
@@ -41,12 +40,12 @@ describe('apps/client/studio: content edits', () => {
   });
 
   it.each([
-    { text: '12', expected: 12 },
+    { text: '12', expected: { type: 'last_days', days: 12 } },
     { text: '0', expected: null },
     { text: '', expected: null },
     { text: 'x', expected: null },
-  ])('reads "$text" as $expected', ({ text, expected }) => {
-    expect(numberOrNull(text)).toBe(expected);
+  ])('reads "$text" as the last-days range $expected', ({ text, expected }) => {
+    expect(withLastDays(section(), text).filters.dateRange).toEqual(expected);
   });
 
   it('keeps the duration filter in seconds and clears it when both bounds are empty', () => {

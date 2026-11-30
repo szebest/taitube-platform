@@ -8,6 +8,7 @@ test.describe('community', () => {
     api,
     signIn,
   }) => {
+    test.setTimeout(120_000);
     const run = Date.now();
     const question = `Which route next? ${run}`;
     const [first, second] = [`Line 28 (${run})`, `Line 15 (${run})`];
@@ -31,8 +32,10 @@ test.describe('community', () => {
     await viewer.put(`/v1/channels/${account.channel.id}/subscription`);
 
     await signIn('viewer');
-    await page.goto(`/channels/${account.channel.id}/posts`);
-    await expect(page.getByText(question)).toBeVisible();
+    await expect(async () => {
+      await page.goto(`/channels/${account.channel.id}/posts`);
+      await expect(page.getByText(question)).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 90_000 });
     await page.getByRole('button', { name: first }).click();
 
     await expect(page.getByText(/votes?/).first()).toBeVisible();

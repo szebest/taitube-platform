@@ -71,7 +71,7 @@ export function withFilters(
   return { ...section, filters: { ...section.filters, ...changes } };
 }
 
-export function numberOrNull(text: string): number | null {
+function numberOrNull(text: string): number | null {
   const value = Number.parseInt(text, 10);
   return Number.isFinite(value) && value > 0 ? value : null;
 }
