@@ -45,22 +45,27 @@ call() {
 lk() { compose run --rm --no-deps -T lk "$@"; }
 
 participant() {
-  lk room participants list --json "$ROOM" | node -e '
-    let text = "";
-    process.stdin.on("data", (chunk) => (text += chunk)).on("end", () => {
-      const find = (value) => {
-        if (value === null || typeof value !== "object") return undefined;
-        if (value.identity === process.argv[1]) return value;
-        for (const child of Object.values(value)) {
-          const found = find(child);
-          if (found) return found;
-        }
-        return undefined;
-      };
-      const found = find(JSON.parse(text));
-      process.stdout.write(found ? `${found.permission?.canPublish === true}:${(found.tracks ?? []).length}` : "absent");
-    });
-  ' "$MEMBER_KEY"
+  compose exec -T -e ROOM="$ROOM" -e MEMBER_KEY="$MEMBER_KEY" api node -e '
+    const { createHmac } = require("node:crypto");
+    const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const unsigned = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({
+      iss: process.env.LIVEKIT_API_KEY,
+      sub: "voice-smoke",
+      exp: Math.floor(Date.now() / 1000) + 60,
+      video: { roomAdmin: true, room: process.env.ROOM },
+    })}`;
+    const token = `${unsigned}.${createHmac("sha256", process.env.LIVEKIT_API_SECRET).update(unsigned).digest("base64url")}`;
+    fetch(`${process.env.LIVEKIT_API_URL}/twirp/livekit.RoomService/ListParticipants`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ room: process.env.ROOM }),
+    })
+      .then((response) => response.json())
+      .then(({ participants = [] }) => {
+        const found = participants.find((item) => item.identity === process.env.MEMBER_KEY);
+        process.stdout.write(found ? `${found.permission?.canPublish === true}:${(found.tracks ?? []).length}` : "absent");
+      });
+  '
 }
 
 echo "==> The default stack starts no media server"
