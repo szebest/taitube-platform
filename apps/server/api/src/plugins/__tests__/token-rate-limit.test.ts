@@ -1,8 +1,8 @@
+import { cacheUnavailable } from '@kit/errors';
 import { err } from '@kit/result';
 import { InMemoryFixedWindowCounter } from '@vp/adapters/in-memory';
 import type { FixedWindowCounterPort } from '@vp/core/ports';
 import { API_TOKEN_LIMITS } from '@vp/domain';
-import { cacheUnavailable } from '@vp/errors';
 import type { FastifyRequest } from 'fastify';
 import { tokenRateLimit } from '../token-rate-limit';
 

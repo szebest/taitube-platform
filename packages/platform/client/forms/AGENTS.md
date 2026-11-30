@@ -25,3 +25,28 @@ The fields render `@kit/ui`'s `Field`, `Input`, `Textarea` and `Select` and noth
 pnpm --filter @kit/forms typecheck
 pnpm --filter @kit/forms test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add @kit/forms @kit/ui react @tanstack/react-form file-selector react-dropzone
+```
+
+Tokens: none. It consumes the `UiCopy` that `@kit/ui` reads, so mount `UiCopyProvider` above any form. Registries: none.
+
+```tsx
+import { useAppForm } from '@kit/forms';
+
+const form = useAppForm({ defaultValues: { files: [] as File[] } });
+
+<form.AppField name="files">
+  {(field) => (
+    <field.FileField
+      placeholderText={dropWords}
+      selectedText={(count) => (count > 1 ? filesWords : fileWords)}
+    />
+  )}
+</form.AppField>;
+```

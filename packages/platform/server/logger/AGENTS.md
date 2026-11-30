@@ -42,3 +42,20 @@ Tier `server`, `vp.layer` 1; its dependencies are in [package.json](package.json
 pnpm --filter @kit/logger test
 bun test packages/platform/server/logger
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/logger pino @opentelemetry/api
+```
+
+Tokens and registries: none. `createLogger` takes a `LoggerConfig`; `LogContext` carries bindings across async calls.
+
+```ts
+import { createLogger } from '@kit/logger';
+
+const log = createLogger({ service: 'api', level: 'info', format: 'json' });
+log.info({ videoId: 'v1' }, 'video accepted');
+```

@@ -34,3 +34,29 @@ pnpm --filter @kit/validation typecheck
 pnpm --filter @kit/validation test
 bun test packages/platform/universal/validation
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/validation
+```
+
+Tokens: none. The code a field failure carries is the argument of `defineFieldFailures`.
+
+Registries: none.
+
+```ts
+import { CommonErrorCodes } from '@kit/errors';
+import { err, ok } from '@kit/result';
+import { defineFieldFailures, normalizePlainText, withinLength } from '@kit/validation';
+
+const { invalidLength } = defineFieldFailures(CommonErrorCodes.VALIDATION_FAILED);
+const TITLE = { minLength: 1, maxLength: 100 };
+
+export const validateTitle = (input: string) => {
+  const title = normalizePlainText(input);
+  return withinLength(title, TITLE) ? ok(title) : err(invalidLength('title', TITLE));
+};
+```

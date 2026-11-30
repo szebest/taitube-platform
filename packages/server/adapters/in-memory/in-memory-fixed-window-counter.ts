@@ -1,6 +1,6 @@
+import type { CacheUnavailable } from '@kit/errors';
 import { ok, type Result } from '@kit/result';
 import type { FixedWindowCounterPort, FixedWindowHit } from '@vp/core/ports';
-import type { CacheUnavailable } from '@vp/errors';
 
 interface Window {
   count: number;

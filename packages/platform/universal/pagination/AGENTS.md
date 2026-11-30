@@ -46,3 +46,29 @@ composition root.
 pnpm --filter @kit/pagination typecheck
 pnpm --filter @kit/pagination test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/pagination
+```
+
+Tokens: none. The page size bounds are the `defaultLimit` and `maxLimit` options of `Paginator`, which the app
+resolves at its composition root. A different wire format is a `CursorCodec` passed as `cursorCodec`.
+
+Registries: none.
+
+```ts
+import { Paginator } from '@kit/pagination';
+
+const paginator = new Paginator({ defaultLimit: 20, maxLimit: 100 });
+
+const limit = paginator.limit(requested);
+const rows = await load(paginator.window(limit));
+const page = paginator.paginate(rows, limit, {
+  cursorOf: (row) => ({ createdAt: row.createdAt, id: row.id }),
+  toItem: (row) => row,
+});
+```

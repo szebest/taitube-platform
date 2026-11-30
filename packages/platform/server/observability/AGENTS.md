@@ -46,3 +46,23 @@ The engine of a process's metrics and tracing; it names no product metric, prefi
 pnpm --filter @kit/observability typecheck
 pnpm --filter @kit/observability test
 ```
+
+## 5. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/observability prom-client @opentelemetry/api @opentelemetry/core @opentelemetry/sdk-trace
+```
+
+Tokens and registries: none. The metric prefix and the tracer name are parameters.
+
+```ts
+import { MetricsServer, createMetricsRegistry, getTracer } from '@kit/observability';
+
+const registry = createMetricsRegistry({ prefix: 'app_' });
+await new MetricsServer({ port: 9464, host: '0.0.0.0', registry }).listen();
+
+const span = getTracer('app').startSpan('work');
+span.end();
+```

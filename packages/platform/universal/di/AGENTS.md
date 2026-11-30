@@ -29,3 +29,28 @@ pnpm --filter @kit/di typecheck
 pnpm --filter @kit/di test
 bun test packages/platform/universal/di
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/di
+```
+
+Tokens: none of its own, it is the machinery that declares them. Registries: `createRegistry()` builds an immutable one.
+
+```ts
+import { createRegistry, provide, token } from '@kit/di';
+
+interface Greeter {
+  greet(name: string): string;
+}
+export const Greeter = token<Greeter>('Greeter');
+
+const registry = createRegistry().provide(provide(Greeter, { greet: (name) => `Hello, ${name}` }));
+
+const greeter = registry.get(Greeter);
+if (greeter.ok) greeter.value.greet('Ada');
+else throw new Error(`No provider for ${greeter.error.token}`);
+```
