@@ -118,7 +118,7 @@ ROLE_ID=$(call "$OWNER_TOKEN" GET "/v1/watch-parties/$PARTY_ID/roles" | node -e 
   });
 ')
 [ -n "$ROLE_ID" ] || fail "the room has no Voice muted role"
-call "$OWNER_TOKEN" POST "/v1/watch-parties/$PARTY_ID/members/$MEMBER_KEY/roles/$ROLE_ID" >/dev/null
+call "$OWNER_TOKEN" PUT "/v1/watch-parties/$PARTY_ID/members/$MEMBER_KEY/roles/$ROLE_ID" >/dev/null
 for _ in $(seq 1 $((MUTE_DEADLINE_SEC * 2))); do
   [ "$(participant)" = "false:0" ] && break
   sleep 0.5
