@@ -7,15 +7,15 @@ const LONG = 'x'.repeat(200);
 
 const DETAIL: ListDetail = {
   segments: [
-    { type: 'item', value: 'Taitube' },
+    { type: 'item', value: 'Harbor' },
     { type: 'literal', value: ' و ' },
     { type: 'more', value: '٣ أخرى' },
   ],
-  visible: ['Taitube'],
+  visible: ['Harbor'],
   hidden: ['Lisbon', LONG],
   total: 3,
   full: '',
-  text: 'Taitube و ٣ أخرى',
+  text: 'Harbor و ٣ أخرى',
 };
 
 const renderWithIntl = (props: Partial<ListPartViewProps> = {}) =>
@@ -31,23 +31,23 @@ describe('@kit/intl-react: ListPartView', () => {
 
     await userEvent.click(screen.getByRole('button'));
 
-    expect(container.querySelector('bdi')?.textContent).toBe('Taitube');
+    expect(container.querySelector('bdi')?.textContent).toBe('Harbor');
     expect(
       [...screen.getByRole('dialog').querySelectorAll('li > bdi')].map((node) => node.textContent)
-    ).toEqual(['Taitube', 'Lisbon', LONG]);
+    ).toEqual(['Harbor', 'Lisbon', LONG]);
     expect(screen.getByRole('dialog').className).toContain('wrap-break-word');
     expect(screen.getByRole('dialog').className).toContain('max-h-');
   });
 
   it('renders every item of a list of equal names without a key warning', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const names = ['Taitube', 'Taitube', 'Taitube', 'Taitube', 'Taitube'];
+    const names = ['Harbor', 'Harbor', 'Harbor', 'Harbor', 'Harbor'];
     renderWithIntl({
       detail: {
         ...DETAIL,
         segments: [
-          { type: 'item', value: 'Taitube' },
-          { type: 'item', value: 'Taitube' },
+          { type: 'item', value: 'Harbor' },
+          { type: 'item', value: 'Harbor' },
           { type: 'more', value: '3 more' },
         ],
         visible: names.slice(0, 2),
