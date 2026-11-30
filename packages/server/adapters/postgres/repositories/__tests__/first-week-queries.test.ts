@@ -38,6 +38,7 @@ describe('first week queries', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       })
     );
 

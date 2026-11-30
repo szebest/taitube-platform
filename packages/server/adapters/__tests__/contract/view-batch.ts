@@ -11,6 +11,7 @@ export function viewBatch(overrides: Partial<ViewBatch> = {}): ViewBatch {
     shareLinks: [],
     experiments: [],
     playlists: [],
+    contentLinks: [],
     ...overrides,
   };
 }

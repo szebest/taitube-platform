@@ -1,5 +1,6 @@
 import type { Result } from '@kit/result';
 import type {
+  ContentLinkMeasure,
   ExperimentMeasure,
   ExperimentVariantId,
   PlaylistEvent,
@@ -58,6 +59,14 @@ export interface ExperimentEvent extends ExperimentShown {
   readonly measure: ExperimentMeasure;
 }
 
+/** One chip shown or followed, or `amount` seconds watched through a link. */
+export interface ContentLinkBufferEvent {
+  readonly linkId: string;
+  readonly viewDate: ViewDate;
+  readonly measure: ContentLinkMeasure;
+  readonly amount: number;
+}
+
 export type PlaylistBufferEvent = PlaylistEvent & { readonly viewDate: ViewDate };
 
 /** `pending`: this event decided nothing, the session is short of the required seconds or already counted. */
@@ -106,5 +115,9 @@ export interface ViewBufferPort {
   /** Adds one per event to its playlist's day, and a play to its video's day too, in one round trip. */
   recordPlaylistEvents(
     events: readonly PlaylistBufferEvent[]
+  ): Promise<Result<void, CacheUnavailable>>;
+  /** Adds each event's amount to its link's day, in one round trip. */
+  recordContentLinkEvents(
+    events: readonly ContentLinkBufferEvent[]
   ): Promise<Result<void, CacheUnavailable>>;
 }

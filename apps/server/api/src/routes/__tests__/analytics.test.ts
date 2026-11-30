@@ -36,6 +36,7 @@ describe('analytics routes', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       })
     );
   });
@@ -66,6 +67,7 @@ describe('analytics routes', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       })
     );
 

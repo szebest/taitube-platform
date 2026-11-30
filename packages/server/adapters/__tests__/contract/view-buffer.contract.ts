@@ -3,6 +3,7 @@ import { expectOk } from '@kit/testing/result';
 import type { PlaybackWatch, ViewBufferPort, ViewEvent } from '@vp/core/ports';
 import type { ViewBatch, ViewCount } from '@vp/domain';
 import { describeViewBufferAccessContract } from './view-buffer-access.contract';
+import { describeViewBufferContentLinkContract } from './view-buffer-content-links.contract';
 import { describeViewBufferDeviceContract } from './view-buffer-device.contract';
 import { describeViewBufferPlaylistContract } from './view-buffer-playlists.contract';
 import { describeViewBufferRetentionContract } from './view-buffer-retention.contract';
@@ -124,6 +125,7 @@ export function describeViewBufferContract(makeSubject: MakeViewBufferSubject): 
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       });
       expect(next?.batchId).not.toBe(first);
       expect(next?.counts).toEqual([expect.objectContaining({ videoId, views: 1 })]);
@@ -233,4 +235,5 @@ export function describeViewBufferContract(makeSubject: MakeViewBufferSubject): 
   describeViewBufferDeviceContract(makeSubject);
   describeViewBufferAccessContract(makeSubject);
   describeViewBufferPlaylistContract(makeSubject);
+  describeViewBufferContentLinkContract(makeSubject);
 }

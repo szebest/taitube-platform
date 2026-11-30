@@ -20,6 +20,7 @@ export function registerTelemetryServices(c: Container): Container {
           viewBuffer: c.get(Adapters.ViewBuffer),
           experiments: c.get(Adapters.Repositories).videoExperiments,
           shareLinks: c.get(Adapters.Repositories).shareLinks,
+          contentLinks: c.get(Adapters.Repositories).contentLinks,
           metrics: c.get(Adapters.Metrics),
           limits: c.get(Adapters.Config).views,
           now: Date.now,

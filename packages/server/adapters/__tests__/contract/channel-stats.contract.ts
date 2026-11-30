@@ -43,6 +43,7 @@ export function describeChannelStatsContract(makeSubject: MakeRepositoriesSubjec
           shareLinks: [],
           experiments: [],
           playlists: [],
+          contentLinks: [],
         })
       );
 

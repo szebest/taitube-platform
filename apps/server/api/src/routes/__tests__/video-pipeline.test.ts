@@ -186,6 +186,7 @@ describe('replace, trim and clip suggestion routes', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
         retention: [0, 25, 50, 75, 100].map((percent, step) => ({
           videoId: VIDEO,
           percent,

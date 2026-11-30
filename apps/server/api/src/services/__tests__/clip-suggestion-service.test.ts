@@ -52,6 +52,7 @@ describe('apps/server/api/services: clip suggestions', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
         retention: [
           { videoId: VIDEO_ID, percent: 0, viewers: 10 },
           { videoId: VIDEO_ID, percent: 100, viewers: 2 },

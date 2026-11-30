@@ -4,6 +4,7 @@ import type {
   ExperimentEvent,
   PlaybackWatch,
   PlaybackWatchOutcome,
+  ContentLinkBufferEvent,
   PlaylistBufferEvent,
   PlaylistOpen,
   RetentionMilestone,
@@ -32,7 +33,7 @@ export interface FallbackViewBufferConfig {
  *
  * Draining is the flush's job and has a retry of its own, so `snapshot` and `release` go straight
  * to the primary. A retention step, a playback event's watch time, a share link open, a test
- * impression and a playlist event are statistics, not counts: while the primary is down they are not held.
+ * impression, a playlist event and a link event are statistics, not counts: while the primary is down they are not held.
  */
 export class FallbackViewBuffer implements ViewBufferPort {
   private readonly primary: ViewBufferPort;
@@ -106,6 +107,12 @@ export class FallbackViewBuffer implements ViewBufferPort {
     events: readonly PlaylistBufferEvent[]
   ): Promise<Result<void, CacheUnavailable>> {
     return this.primary.recordPlaylistEvents(events);
+  }
+
+  async recordContentLinkEvents(
+    events: readonly ContentLinkBufferEvent[]
+  ): Promise<Result<void, CacheUnavailable>> {
+    return this.primary.recordContentLinkEvents(events);
   }
 
   private async handBack(): Promise<void> {

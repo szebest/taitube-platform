@@ -73,6 +73,7 @@ describe('AnalyticsService: creatorStats', () => {
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       })
     );
     expectOk(

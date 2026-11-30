@@ -77,6 +77,7 @@ export function describeViewBufferRetentionContract(makeSubject: MakeViewBufferS
         shareLinks: [],
         experiments: [],
         playlists: [],
+        contentLinks: [],
       });
       expect(again).toEqual(batch);
       expect(expectOk(await subject.buffer.snapshot(randomUUID()))).toBeNull();
