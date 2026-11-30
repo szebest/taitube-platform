@@ -67,6 +67,7 @@ export * from './video-access';
 export * from './video-edits';
 export * from './video-generations';
 export * from './video-lifecycle';
+export * from './video-publish-schedule';
 export * from './view-devices';
 export * from './viewer-activity';
 export * from './views';

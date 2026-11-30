@@ -99,6 +99,41 @@ components:
         - displayName
         - avatarUrl
       description: The channel that owns the resource, null for a user without one
+    VideoPublishScheduleInput:
+      type: object
+      properties:
+        publishAt:
+          type: string
+          description: ISO 8601 time the video is due to change visibility
+        visibility:
+          type: string
+          enum:
+            - unlisted
+            - public
+          description: The visibility the video takes when its schedule comes due
+        status:
+          type: string
+          enum:
+            - pending
+            - failed
+          description: pending while it waits, failed when the video could not go out at its time
+        reason:
+          anyOf:
+            - type: string
+              enum:
+                - deleted
+                - screening_held
+                - rejected
+                - not_ready
+                - not_permitted
+            - type: 'null'
+          description: Why a failed schedule did not publish; null while pending
+      required:
+        - publishAt
+        - visibility
+        - status
+        - reason
+      description: A scheduled visibility change of a video, shown to those who may edit it
     VideoSpriteInput:
       type: object
       properties:
@@ -2358,6 +2393,42 @@ components:
         - avatarUrl
       additionalProperties: false
       description: The channel that owns the resource, null for a user without one
+    VideoPublishSchedule:
+      type: object
+      properties:
+        publishAt:
+          type: string
+          description: ISO 8601 time the video is due to change visibility
+        visibility:
+          type: string
+          enum:
+            - unlisted
+            - public
+          description: The visibility the video takes when its schedule comes due
+        status:
+          type: string
+          enum:
+            - pending
+            - failed
+          description: pending while it waits, failed when the video could not go out at its time
+        reason:
+          anyOf:
+            - type: string
+              enum:
+                - deleted
+                - screening_held
+                - rejected
+                - not_ready
+                - not_permitted
+            - type: 'null'
+          description: Why a failed schedule did not publish; null while pending
+      required:
+        - publishAt
+        - visibility
+        - status
+        - reason
+      additionalProperties: false
+      description: A scheduled visibility change of a video, shown to those who may edit it
     VideoSprite:
       type: object
       properties:
@@ -6663,6 +6734,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -7237,6 +7313,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -11428,6 +11509,11 @@ paths:
                         commentsEnabled:
                           type: boolean
                           description: false when comments are turned off for this video
+                        publishSchedule:
+                          anyOf:
+                            - $ref: '#/components/schemas/VideoPublishSchedule'
+                            - type: 'null'
+                          description: The pending or failed schedule of the video, null when it has none
                       required:
                         - id
                         - ownerId
@@ -11444,6 +11530,7 @@ paths:
                         - commentsCount
                         - tags
                         - commentsEnabled
+                        - publishSchedule
                       additionalProperties: false
                     description: Page of the caller videos
                   nextCursor:
@@ -11910,6 +11997,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -13401,6 +13493,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -14269,6 +14366,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -19129,6 +19231,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -33402,6 +33509,7 @@ paths:
                             - POST_PIN_LIMIT
                             - POST_DRAFT_LIMIT
                             - POST_SCHEDULE_INVALID
+                            - VIDEO_SCHEDULE_INVALID
                             - POST_IMAGE_NOT_READY
                             - THREAD_NOT_FOUND
                             - THREAD_LIMIT
@@ -38118,6 +38226,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:
@@ -38551,6 +38664,11 @@ paths:
                       - variantId
                     additionalProperties: false
                     description: The running test whose variant this response shows; absent without a viewer session, so the beacon reports only what was shown
+                  publishSchedule:
+                    description: The pending or failed schedule; set only when the caller may edit the video
+                    anyOf:
+                      - $ref: '#/components/schemas/VideoPublishSchedule'
+                      - type: 'null'
                   channel:
                     description: The owner channel; set when one video is read, absent on the studio writes
                     anyOf:

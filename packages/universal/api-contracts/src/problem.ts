@@ -141,6 +141,7 @@ const PROBLEM_STATUS: Readonly<Record<ErrorCode, number>> = {
   [ErrorCodes.POST_PIN_LIMIT]: 409,
   [ErrorCodes.POST_DRAFT_LIMIT]: 429,
   [ErrorCodes.POST_SCHEDULE_INVALID]: 422,
+  [ErrorCodes.VIDEO_SCHEDULE_INVALID]: 422,
   [ErrorCodes.POST_IMAGE_NOT_READY]: 422,
   [ErrorCodes.POST_SHARE_NOT_PUBLIC]: 422,
   [ErrorCodes.THREAD_NOT_FOUND]: 404,

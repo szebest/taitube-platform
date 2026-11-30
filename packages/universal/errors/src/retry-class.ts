@@ -123,6 +123,7 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   [ErrorCodes.POST_PIN_LIMIT]: 'permanent',
   [ErrorCodes.POST_DRAFT_LIMIT]: 'permanent',
   [ErrorCodes.POST_SCHEDULE_INVALID]: 'permanent',
+  [ErrorCodes.VIDEO_SCHEDULE_INVALID]: 'permanent',
   [ErrorCodes.POST_IMAGE_NOT_READY]: 'permanent',
   [ErrorCodes.THREAD_NOT_FOUND]: 'permanent',
   [ErrorCodes.THREAD_LIMIT]: 'permanent',

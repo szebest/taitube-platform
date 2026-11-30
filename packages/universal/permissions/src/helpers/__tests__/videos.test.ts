@@ -18,6 +18,7 @@ import {
   canDeleteVideo,
   canModerateVideo,
   canPinVideo,
+  canScheduleVideo,
   canReactVideo,
   canReadVideo,
   canUpdateVideo,
@@ -138,6 +139,28 @@ describe('helpers/videos: Video Action Helpers', () => {
       },
     ])('$scenario: $expected', ({ user, video, expected }) => {
       expect(check({ user, video })).toBe(expected);
+    });
+  });
+
+  describe('canScheduleVideo', () => {
+    it.each<VideoCase>([
+      { scenario: 'a guest', user: guestUser, video: publicVideo, expected: false },
+      { scenario: 'the video owner', user: creatorUser, video: publicVideo, expected: true },
+      {
+        scenario: 'the owner of a video taken down',
+        user: creatorUser,
+        video: rejectedVideo,
+        expected: false,
+      },
+      { scenario: 'another user', user: standardUser, video: publicVideo, expected: false },
+      {
+        scenario: 'an admin on a foreign video',
+        user: adminUser,
+        video: foreignVideo,
+        expected: true,
+      },
+    ])('$scenario: $expected', ({ user, video, expected }) => {
+      expect(canScheduleVideo({ user, video })).toBe(expected);
     });
   });
 

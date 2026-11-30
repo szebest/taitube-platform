@@ -62,6 +62,7 @@ export const ERROR_COPY: Readonly<Record<ErrorCode, SharedArgumentFreeKey>> = {
   [ErrorCodes.REVISION_NOT_FOUND]: 'errors.revisionNotFound',
   [ErrorCodes.CORRECTION_NOT_FOUND]: 'errors.correctionNotFound',
   [ErrorCodes.CORRECTION_LIMIT]: 'errors.correctionLimit',
+  [ErrorCodes.VIDEO_SCHEDULE_INVALID]: 'errors.videoScheduleInvalid',
   [ErrorCodes.SHARE_LINK_NOT_FOUND]: 'errors.shareLinkNotFound',
   [ErrorCodes.SHARE_LINK_EXPIRED]: 'errors.shareLinkExpired',
   [ErrorCodes.SHARE_LINK_LIMIT]: 'errors.shareLinkLimit',
