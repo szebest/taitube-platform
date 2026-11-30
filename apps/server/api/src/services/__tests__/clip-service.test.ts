@@ -1,9 +1,9 @@
+import { Paginator } from '@kit/pagination';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { databaseUnavailable, ErrorCodes } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
-import type { UserContext } from '@vp/permissions';
-import { err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { databaseUnavailable, ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { seedVideo } from '../../__tests__/test-app';
 import { ClipService } from '../clip-service';
 import { TEST_CDN, TEST_SPRITE } from './service-deps';

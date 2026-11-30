@@ -1,20 +1,15 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { PermanentError, TransientError } from '@kit/errors';
+import { createLogger } from '@kit/logger';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories, InMemoryStorageClient } from '@vp/adapters/in-memory';
 import type { ChannelImageKind } from '@vp/domain';
-import {
-  ErrorCodes,
-  PermanentError,
-  RETRY_CLASS,
-  TransientError,
-  storageUnavailable,
-} from '@vp/errors';
+import { ErrorCodes, RETRY_CLASS, storageUnavailable } from '@vp/error-codes';
 import { type ChannelImageProbe, type MediaTools, planChannelImageVariants } from '@vp/ffmpeg';
-import { createLogger } from '@vp/logger';
-import { err } from '@vp/result';
 import { channelImageUploadKey, channelImageVariantKey } from '@vp/storage';
-import { expectErr, expectOk } from '@vp/testing/result';
 import { uuidv7 } from 'uuidv7';
 import { STAGE_SETTINGS } from '../../__tests__/stage-settings';
 import { createChannelImageProcessor } from '../channel-image';

@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   PRIVATE_VIDEO,
   type LibraryApp,

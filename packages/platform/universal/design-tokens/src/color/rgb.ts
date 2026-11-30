@@ -1,5 +1,6 @@
-import { ErrorCodes, type InputFailure } from '@vp/errors';
-import { andThen, err, map, ok, type Result } from '@vp/result';
+import { type InputFailure } from '@kit/errors';
+import { andThen, err, map, ok, type Result } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { ColorSchema } from '../schema/values';
 
 export type Rgba = Readonly<{ r: number; g: number; b: number; alpha: number }>;

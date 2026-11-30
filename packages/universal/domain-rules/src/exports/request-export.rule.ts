@@ -1,11 +1,11 @@
+import { type Result, andThen, err, ok } from '@kit/result';
 import {
   type ActingChannel,
   DATA_EXPORT_LIMITS,
   type DataExportKind,
   type DataExportUsage,
 } from '@vp/domain';
-import { type UserContext, canCreateChannelExport } from '@vp/permissions';
-import { type Result, andThen, err, ok } from '@vp/result';
+import { type UserContext, canCreateChannelExport } from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import {
   type ExportDailyLimit,

@@ -1,4 +1,4 @@
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 
 export const ProblemSchema = z.object({

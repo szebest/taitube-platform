@@ -1,3 +1,4 @@
+import { andThen, andThenAsync, assertNever, err, map, ok, type Result } from '@kit/result';
 import type {
   addToWatchPartyQueue,
   moveWatchPartyQueueItem,
@@ -14,8 +15,7 @@ import {
   watchPartyNotFound,
   watchPartyQueueFull,
   watchPartyVideoNotShareable,
-} from '@vp/errors';
-import { andThen, andThenAsync, assertNever, err, map, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
 import type { z } from 'zod';
 import type { PartyCaller } from './party-caller';
 import type { RoomContext } from './watch-party-context';

@@ -6,7 +6,7 @@ import {
   type PlaylistView,
   removePlaylistItem,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { heldReply, renderRoute } from '@vp/web-testing/dom';
 import { type HttpHandler, HttpResponse } from 'msw/http';

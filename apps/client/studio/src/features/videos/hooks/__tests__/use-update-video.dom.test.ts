@@ -1,7 +1,8 @@
+import { createQueryClient } from '@kit/query';
 import type { QueryClient } from '@tanstack/react-query';
 import { updateCreatorVideo } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient, myVideosQueryOptions, videoQueryOptions } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
+import { myVideosQueryOptions, videoQueryOptions } from '@vp/queries';
 import { VIDEO_ID, apiServer, problemReply, video } from '@vp/web-testing';
 import { api, mockEndpoint } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';

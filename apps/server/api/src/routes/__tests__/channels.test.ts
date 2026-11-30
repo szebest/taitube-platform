@@ -1,5 +1,5 @@
 import type { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { FastifyInstance } from 'fastify';
 import { buildTestApp } from '../../__tests__/test-app';
 

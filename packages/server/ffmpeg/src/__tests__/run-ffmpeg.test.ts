@@ -1,5 +1,5 @@
 import { trace } from '@opentelemetry/api';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { runFfmpeg } from '../run-ffmpeg';
 
 const LIMITS = { killGraceMs: 200, stderrTailLines: 20 };

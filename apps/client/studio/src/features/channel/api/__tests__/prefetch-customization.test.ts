@@ -1,5 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { getMyChannel, getMySpotlight } from '@vp/api-contracts';
-import { type ActingChannelStore, createQueryClient } from '@vp/queries';
+import { type ActingChannelStore } from '@vp/queries';
 import { account, api, apiServer, channel, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw';
 import { actingChannelKeys } from '../acting-channel';

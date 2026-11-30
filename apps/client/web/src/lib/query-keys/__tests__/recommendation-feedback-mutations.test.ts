@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import type { HomeResponse } from '@vp/api-contracts';
 import { putRecommendationFeedback, removeRecommendationFeedback } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { CHANNELS, FEEDBACK_ID, HOME, IDS } from '#app/__tests__/recommendation-fixtures';

@@ -1,5 +1,5 @@
 import type { CommentThread, Disclosure } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { toCommentView } from '../comment-views';
 
 const AT = new Date('2026-03-01T12:00:00.000Z');

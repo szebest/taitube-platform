@@ -1,5 +1,5 @@
 import { ApiContractError, ApiError } from '@vp/api-client';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { retryDelay, shouldRetry } from '../retry-policy';
 
 describe('@vp/queries: retry policy', () => {

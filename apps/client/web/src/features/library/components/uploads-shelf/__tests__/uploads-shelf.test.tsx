@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { account } from '@vp/web-testing';
 import { renderPage } from '@vp/web-testing/server';
 import { signedInWithToasts } from '#app/__tests__/providers';

@@ -1,3 +1,5 @@
+import { CAPTIONS_TRACK_HEADERS } from '@kit/object-storage';
+import { type Result, err, isErr, map, ok } from '@kit/result';
 import type { CaptionTrackView } from '@vp/api-contracts';
 import type { StorageClient } from '@vp/core/ports';
 import type { CaptionRepository, VideoRepository } from '@vp/core/repositories';
@@ -9,16 +11,15 @@ import {
   decideCaptionUpload,
 } from '@vp/domain-rules';
 import type { CdnBase } from '@vp/env-schema';
-import type { StorageUnavailable, VersionConflict } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, isErr, map, ok } from '@vp/result';
-import { CAPTIONS_TRACK_HEADERS, captionsFileKey } from '@vp/storage';
+import type { StorageUnavailable, VersionConflict } from '@vp/error-codes';
 import {
   type InvalidCaptionFile,
   type InvalidCaptionLanguage,
   invalidCaptionFile,
   validateCaptionLanguage,
-} from '@vp/validation';
+} from '@vp/input-rules';
+import type { UserContext } from '@vp/permission-rules';
+import { captionsFileKey } from '@vp/storage';
 import { parseWebVtt, toWebVtt } from '@vp/whisper';
 import { uuidv7 } from 'uuidv7';
 import { type CaptionAccessFailure, manageCaptions } from './caption-access';

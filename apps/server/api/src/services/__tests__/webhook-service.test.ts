@@ -1,7 +1,7 @@
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { WebhookService } from '../webhook-service';
 
 const VIEWER: UserContext = { id: '00000000-0000-7000-8000-00000000c001', role: 'USER' };

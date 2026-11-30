@@ -1,7 +1,7 @@
+import { mintToken } from '@kit/dev-token';
+import { expectOk } from '@kit/testing/result';
 import type { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { mintToken } from '@vp/dev-token';
-import { ErrorCodes } from '@vp/errors';
-import { expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import type { FastifyInstance } from 'fastify';
 import { bearer, buildTestApp, seedVideo } from './test-app';
 

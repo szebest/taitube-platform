@@ -1,5 +1,5 @@
+import { ensureFound } from '@kit/query';
 import { createFileRoute } from '@tanstack/react-router';
-import { ensureFound } from '@vp/queries';
 import { z } from 'zod';
 import { LiveOverlayPage, liveOverlayQueryOptions } from '#app/features/live';
 

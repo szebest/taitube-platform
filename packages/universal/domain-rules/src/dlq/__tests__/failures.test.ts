@@ -1,4 +1,5 @@
-import { ErrorCodes, isInputFailure } from '@vp/errors';
+import { isInputFailure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { dlqEntryNotFound, replayQueueUnknown } from '../failures';
 
 describe('@vp/domain-rules: dlq failures', () => {

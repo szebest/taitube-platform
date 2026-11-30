@@ -1,4 +1,6 @@
-import type { JobQueue, MultipartStorage, StorageClient } from '@vp/core/ports';
+import type { JobQueue } from '@kit/ports';
+import { type Result, err, isErr, map, ok } from '@kit/result';
+import type { MultipartStorage, StorageClient } from '@vp/core/ports';
 import type {
   EventRepository,
   UploadRecord,
@@ -13,9 +15,8 @@ import {
   decideUploadAccess,
   uploadNotOpen,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, isErr, map, ok } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export interface UploadContext {
   uploads: UploadRepository;

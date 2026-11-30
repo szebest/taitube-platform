@@ -3,7 +3,7 @@ import {
   type UserContext,
   type WatchPartyAbility,
   type WatchPartyViewer,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 import { createContext, type PropsWithChildren, useContext } from 'react';
 
 export interface PartyPermissionsProviderProps extends PropsWithChildren {

@@ -1,5 +1,5 @@
 import type { CommentView } from '@vp/api-contracts';
-import { canModerateComment, canRestrictChannelUser } from '@vp/permissions';
+import { canModerateComment, canRestrictChannelUser } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { useAccount } from '@vp/queries';
 

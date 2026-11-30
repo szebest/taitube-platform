@@ -1,5 +1,5 @@
 import { CREATOR_INBOX_FILTERS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { RestrictionActionSchema } from './channel-restrictions';
 import { CommentActionSchema } from './comment-moderation';

@@ -1,7 +1,7 @@
+import { andThenAsync, fromPromise, map, ok, type Result } from '@kit/result';
 import type { CommentSlowModeClaim, CommentSlowModePort } from '@vp/core/ports';
-import { type CacheUnavailable, cacheUnavailable } from '@vp/errors';
+import { type CacheUnavailable, cacheUnavailable } from '@vp/error-codes';
 import { CacheKeys } from '@vp/events';
-import { andThenAsync, fromPromise, map, ok, type Result } from '@vp/result';
 import type { Redis } from 'ioredis';
 
 export class RedisCommentSlowModeAdapter implements CommentSlowModePort {

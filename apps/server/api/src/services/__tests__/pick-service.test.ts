@@ -1,6 +1,6 @@
-import { databaseUnavailable, ErrorCodes } from '@vp/errors';
-import { err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { databaseUnavailable, ErrorCodes } from '@vp/error-codes';
 import type { CurrentPickService } from '../current-pick-service';
 import type { PickService } from '../pick-service';
 import {

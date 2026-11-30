@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { analyticsForbidden } from '../failures';
 
 describe('@vp/domain-rules: analytics failures', () => {

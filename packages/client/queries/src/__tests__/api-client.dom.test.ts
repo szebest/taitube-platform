@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { VIDEO_ID, apiServer, problemReply, video } from '@vp/web-testing';
 import { http, HttpResponse } from 'msw/http';
 import { createAppApiClient } from '../api-client';

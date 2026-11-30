@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { VideoForbidden } from '../videos/index';
 
 /** Refused on a video the caller can already see, so the 403 confirms nothing new. */

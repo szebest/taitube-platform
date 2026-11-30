@@ -1,13 +1,13 @@
 import type { ServerResponse } from 'node:http';
 import { PassThrough, Writable } from 'node:stream';
+import { createLogger } from '@kit/logger';
+import { createMetricsRegistry } from '@kit/observability';
+import type { PatternMessageListener } from '@kit/ports';
+import { type Result, err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryCacheClient } from '@vp/adapters/in-memory';
-import type { PatternMessageListener } from '@vp/core/ports';
-import { type CacheUnavailable, ErrorCodes, cacheUnavailable } from '@vp/errors';
+import { type CacheUnavailable, ErrorCodes, cacheUnavailable } from '@vp/error-codes';
 import { userChannel, videoChannel } from '@vp/events';
-import { createLogger } from '@vp/logger';
-import { createMetricsRegistry } from '@vp/observability';
-import { type Result, err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
 import { SseHub, type SseHubOptions } from '../sse-hub';
 
 const VIDEO_ID = '00000000-0000-7000-8000-0000000000e1';

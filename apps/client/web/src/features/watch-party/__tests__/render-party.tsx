@@ -1,9 +1,9 @@
+import { IntlProvider } from '@kit/intl-react';
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { IntlProvider } from '@vp/intl-react';
-import type { WatchPartyViewer } from '@vp/permissions';
+import type { WatchPartyViewer } from '@vp/permission-rules';
 import { PartyPermissionsProvider } from '@vp/permissions-react';
-import { createQueryClient } from '@vp/queries';
 import type { PropsWithChildren, ReactElement } from 'react';
 import { AppProviders } from '#app/__tests__/providers';
 

@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { type LibraryApp, VIDEOS, type Who, buildLibraryApp } from './library-app';
 
 const PRIVATE_READ = { owner: 200, admin: 200, stranger: 404, anonymous: 404 };

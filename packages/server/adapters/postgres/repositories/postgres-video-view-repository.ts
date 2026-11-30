@@ -1,3 +1,4 @@
+import { type Result, fromPromise, map } from '@kit/result';
 import type { VideoViewRepositoryPort } from '@vp/core/repositories';
 import * as schema from '@vp/db';
 import {
@@ -14,8 +15,7 @@ import {
   mergeViewCounts,
   viewsByVideo,
 } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import { type Result, fromPromise, map } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 import { and, asc, between, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { PostgresDatabase } from './types';
 

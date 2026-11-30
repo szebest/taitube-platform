@@ -1,6 +1,7 @@
+import { parseParam } from '@kit/query';
 import { createFileRoute } from '@tanstack/react-router';
 import { VideoIdParamSchema } from '@vp/api-contracts';
-import { parseParam, videoRetentionQueryOptions, prefetched } from '@vp/queries';
+import { videoRetentionQueryOptions, prefetched } from '@vp/queries';
 import {
   analyticsQueryOptions,
   AnalyticsSearchSchema,

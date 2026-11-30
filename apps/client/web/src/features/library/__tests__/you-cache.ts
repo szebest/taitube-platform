@@ -1,4 +1,5 @@
-import { clipKeys, createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
+import { clipKeys } from '@vp/queries';
 import { api } from '@vp/web-testing';
 import {
   historyItem,

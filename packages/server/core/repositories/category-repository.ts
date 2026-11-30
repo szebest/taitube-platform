@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   Category,
   CategoryWithVideoCount,
@@ -5,8 +6,7 @@ import type {
   ListCategoriesOptions,
   UpdateCategoryInput,
 } from '@vp/domain';
-import type { CategorySlugConflict, DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { CategorySlugConflict, DatabaseUnavailable } from '@vp/error-codes';
 
 /**
  * Absence is not a failure: `findById`, `findBySlug` and `update` answer `ok(null)` for a row that

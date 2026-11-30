@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { api, VIDEO_ID } from '@vp/web-testing';
 import { serveAnalytics } from '#app/features/analytics/__tests__/analytics-api.fixture';
 import { analyticsQueryOptions } from '../analytics-queries';

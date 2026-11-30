@@ -1,11 +1,11 @@
+import { type Result, andThen, err, isErr, ok } from '@kit/result';
 import type { Video, VideoStatus } from '@vp/domain';
 import {
   type UserContext,
   canDeleteVideo,
   canModerateVideo,
   canUpdateVideo,
-} from '@vp/permissions';
-import { type Result, andThen, err, isErr, ok } from '@vp/result';
+} from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import {
   type VideoNotFound,

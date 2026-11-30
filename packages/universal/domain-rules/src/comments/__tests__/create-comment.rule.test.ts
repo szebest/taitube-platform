@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { isErr, isOk } from '@vp/result';
+import { isErr, isOk } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { AUTHOR, aComment, aVideo } from '../../__tests__/entities';
 import { type CreateCommentInput, decideCommentCreate } from '../create-comment.rule';
 

@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { api } from '@vp/web-testing';
 import { editQuery, restoreQuery } from '../cached-query';
 import { myPlaylistsQueryOptions } from '../library-queries';

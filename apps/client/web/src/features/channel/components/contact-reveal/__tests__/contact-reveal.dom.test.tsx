@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { getChannel, revealChannelContact } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, CHANNEL_ID, channel, mockEndpoint, problemReply } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

@@ -1,3 +1,4 @@
+import { type Result, err, fromPromise, map, ok } from '@kit/result';
 import {
   type DlqEntryRecord,
   DlqRepository,
@@ -6,8 +7,7 @@ import {
   type NewDlqEntryInput,
 } from '@vp/core/repositories';
 import * as schema from '@vp/db';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import { type Result, err, fromPromise, map, ok } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { drizzleWhere, keysetBefore, msTimestamp } from '../scopes/index';
 import type { PostgresDatabase } from './types';

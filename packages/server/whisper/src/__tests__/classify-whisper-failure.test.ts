@@ -1,4 +1,4 @@
-import { ErrorCodes, RETRY_CLASS } from '@vp/errors';
+import { ErrorCodes, RETRY_CLASS } from '@vp/error-codes';
 import { classifyWhisperFailure } from '../classify-whisper-failure';
 
 describe('@vp/whisper: failure classification', () => {

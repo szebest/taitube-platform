@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { PartyQueueSchema, WatchPartyIdParamSchema } from './watch-party-resource';

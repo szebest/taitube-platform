@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import {
   type ActingChannelStore,
-  createQueryClient,
   creatorCommentKeys,
   GUEST,
   membershipsQueryOptions,

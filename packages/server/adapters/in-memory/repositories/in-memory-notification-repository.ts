@@ -1,3 +1,5 @@
+import { MS_PER_DAY } from '@kit/primitives/time';
+import { isErr, ok, type Result } from '@kit/result';
 import type {
   ListNotificationsOptions,
   MarkedRead,
@@ -17,9 +19,7 @@ import {
   notificationRead,
   toNotificationView,
 } from '@vp/domain';
-import { MS_PER_DAY } from '@vp/domain/time';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { isErr, ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { uuidv7 } from 'uuidv7';
 import { type Clock, realClock } from './clock';
 import { byKeysetDesc, isKeysetBefore } from './keyset';

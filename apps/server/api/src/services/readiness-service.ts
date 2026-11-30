@@ -1,5 +1,5 @@
-import type { HealthCheckable } from '@vp/core/ports';
-import { isOk } from '@vp/result';
+import type { HealthCheckable } from '@kit/ports';
+import { isOk } from '@kit/result';
 
 type DependencyCheck = 'ok' | 'failed';
 

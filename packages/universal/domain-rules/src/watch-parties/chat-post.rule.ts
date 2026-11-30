@@ -1,11 +1,11 @@
+import { andThen, err, ok, type Result } from '@kit/result';
 import type { WatchPartyRoom } from '@vp/domain';
 import {
   type WatchPartyChatOff,
   type WatchPartyPermissionMissing,
   watchPartyChatOff,
-} from '@vp/errors';
-import { canInRoom, type WatchPartyAbility } from '@vp/permissions';
-import { andThen, err, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
+import { canInRoom, type WatchPartyAbility } from '@vp/permission-rules';
 import { requireRoomPermission } from './permission.rule';
 
 export interface WatchPartyChatPostInput {

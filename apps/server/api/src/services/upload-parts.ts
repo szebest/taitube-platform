@@ -1,3 +1,4 @@
+import { type Result, all, err, isErr, map, ok } from '@kit/result';
 import type { StoragePresignedPartInfo, StorageUploadedPartInfo } from '@vp/core/ports';
 import {
   type NotMultipart,
@@ -5,9 +6,8 @@ import {
   decideUploadOpen,
   notMultipart,
 } from '@vp/domain-rules';
-import type { StorageUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, all, err, isErr, map, ok } from '@vp/result';
+import type { StorageUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { type LoadOwnedUploadFailure, type UploadContext, loadOwnedUpload } from './upload-context';
 
 export interface UploadResumeInfo {

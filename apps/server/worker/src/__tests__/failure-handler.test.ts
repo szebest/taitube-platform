@@ -1,19 +1,18 @@
+import { PermanentError, TransientError } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import type { QueueJob, QueueJobOptions } from '@kit/ports';
+import { type Result, err } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import { InMemoryDlqRepository, InMemoryJobQueue } from '@vp/adapters/in-memory';
-import type { QueueJob, QueueJobOptions } from '@vp/core/ports';
 import type { DlqEntryRecord, NewDlqEntryInput, Repositories } from '@vp/core/repositories';
 import {
   type DatabaseUnavailable,
   ErrorCodes,
-  PermanentError,
   type QueueUnavailable,
-  TransientError,
   databaseUnavailable,
   queueUnavailable,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import { ids, stagePolicies } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import { type Result, err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
 import { uuidv7 } from 'uuidv7';
 import { createFailureHandler } from '../failure-handler';
 import { type FlowWorld, flowWorld, uploadedVideo } from './flow-harness';

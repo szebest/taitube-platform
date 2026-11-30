@@ -1,6 +1,7 @@
-import type { QueueJob } from '@vp/core/ports';
-import { type AnyFailure, errorCodeRegistry, toPipelineError } from '@vp/errors';
-import { type Result, isErr } from '@vp/result';
+import { type AnyFailure, toPipelineError } from '@kit/errors';
+import type { QueueJob } from '@kit/ports';
+import { type Result, isErr } from '@kit/result';
+import { errorCodeRegistry } from '@vp/error-codes';
 
 /**
  * The line `runner.ts` runs on every job outcome. A suite that drives a stage through a real queue

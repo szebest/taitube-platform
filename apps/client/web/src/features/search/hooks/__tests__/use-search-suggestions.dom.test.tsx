@@ -1,8 +1,8 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { searchSuggestions } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { AppProviders } from '#app/__tests__/providers';
 import {

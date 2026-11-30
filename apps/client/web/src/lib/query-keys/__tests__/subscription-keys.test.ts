@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import type { QueryKey } from '@tanstack/react-query';
 import { isSubscribedToChannel, listMySubscriptions } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, CHANNEL_ID, mockEndpoint, subscribedChannel } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import {

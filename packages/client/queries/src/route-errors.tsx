@@ -1,8 +1,8 @@
-import { Link, useRouter } from '@tanstack/react-router';
 import { ErrorState, type ErrorStateKind } from '@vp/components';
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
-import { useT } from '@vp/intl-react';
-import type { MessageKey } from '@vp/messages';
+import type { MessageKey } from '@kit/i18n';
+import { useT } from '@kit/intl-react';
+import { Link, useRouter } from '@tanstack/react-router';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import { failureCode } from './failure-code';
 import { present } from './present-failure';
 

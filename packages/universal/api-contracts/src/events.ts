@@ -5,8 +5,8 @@ import {
   THUMBNAIL_PROGRESS,
   type UserEvent,
 } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { CHANNEL_IMAGE_KINDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { CHANNEL_IMAGE_KINDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { ChannelCardSchema } from './channels';
 import { defineEndpoint } from './endpoint';

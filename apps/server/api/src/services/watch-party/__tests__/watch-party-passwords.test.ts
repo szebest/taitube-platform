@@ -1,6 +1,6 @@
-import { MS_PER_MINUTE } from '@vp/domain/time';
-import { ErrorCodes } from '@vp/errors';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { MS_PER_MINUTE } from '@kit/primitives/time';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { checkPassword, type PasswordAttempt } from '../watch-party-passwords';
 import { watchPartyTestDeps } from './watch-party-test-deps';
 

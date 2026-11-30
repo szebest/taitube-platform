@@ -1,4 +1,4 @@
-import { ErrorCodes, type MediaFailure, mediaFailure, mediaFailureFrom } from '@vp/errors';
+import { ErrorCodes, type MediaFailure, mediaFailure, mediaFailureFrom } from '@vp/error-codes';
 
 /**
  * A full disk is transient - the next pod has room. FFmpeg reports it as a `DISK_FULL` pipeline

@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   DataExport,
   DataExportKind,
@@ -5,8 +6,7 @@ import type {
   NewChannelAuditEntry,
   NewDataExport,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 export type CreateExportOutcome =
   | { type: 'created'; dataExport: DataExport }

@@ -1,6 +1,7 @@
-import { ErrorCodes, type Failure, type InputFailure } from '@vp/errors';
+import { type Failure, type InputFailure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 
-export { type HandleTaken, handleTaken } from '@vp/errors';
+export { type HandleTaken, handleTaken } from '@vp/error-codes';
 
 export type ChannelNotFound = Failure<typeof ErrorCodes.CHANNEL_NOT_FOUND, { idOrHandle: string }>;
 

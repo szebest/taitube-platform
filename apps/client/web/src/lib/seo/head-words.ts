@@ -1,6 +1,7 @@
-import { createIntl, createIntlCache } from '@vp/intl';
-import type { ActiveLocale } from '@vp/intl-react';
-import { createTranslator, en, type SupportedLocale, type Translator } from '@vp/messages';
+import { createTranslator, type Translator } from '@kit/i18n';
+import { createIntl, createIntlCache } from '@kit/intl';
+import type { ActiveLocale } from '@kit/intl-react';
+import { en, type SupportedLocale } from '@vp/shared-messages';
 
 export type HeadWords = Readonly<{ locale: SupportedLocale; tOr: Translator['tOr'] }>;
 

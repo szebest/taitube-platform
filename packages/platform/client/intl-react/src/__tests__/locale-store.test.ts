@@ -1,4 +1,4 @@
-import { LOCALE_DETAILS } from '@vp/messages';
+import { LOCALE_DETAILS } from '@vp/shared-messages';
 import { createLocaleStore } from '../locale-store';
 
 function createWatchedStore() {
@@ -8,7 +8,7 @@ function createWatchedStore() {
   return { store, notified };
 }
 
-describe('@vp/intl-react: createLocaleStore', () => {
+describe('@kit/intl-react: createLocaleStore', () => {
   it('starts on en with no translation loaded', () => {
     expect(createLocaleStore().snapshot()).toEqual({ locale: 'en', catalogues: {} });
   });

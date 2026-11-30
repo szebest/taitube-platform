@@ -1,13 +1,10 @@
+import { createQueryClient } from '@kit/query';
+import { ToastProvider } from '@kit/ui';
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { markNotificationsRead, type Notification } from '@vp/api-contracts';
 import type { NotificationReadScope } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import {
-  createQueryClient,
-  notificationKeys,
-  unreadNotificationCountQueryOptions,
-} from '@vp/queries';
-import { ToastProvider } from '@vp/ui';
+import { ErrorCodes } from '@vp/error-codes';
+import { notificationKeys, unreadNotificationCountQueryOptions } from '@vp/queries';
 import { api, apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { heldReply, runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

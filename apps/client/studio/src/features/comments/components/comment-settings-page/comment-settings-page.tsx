@@ -1,7 +1,7 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
 import { EmptyState, PageHeader } from '@vp/components';
-import { useT } from '@vp/intl-react';
-import { canUpdateCommentSettings } from '@vp/permissions';
+import { useT } from '@kit/intl-react';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { canUpdateCommentSettings } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { commentSettingsQueryOptions, useApi } from '@vp/queries';
 import {

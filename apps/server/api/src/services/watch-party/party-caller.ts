@@ -1,6 +1,6 @@
 import type { PartyGuestSession } from '@vp/core/ports';
 import { type MemberKey, memberKeyOf, type PartyPrincipal } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 
 /**
  * Who is asking, as the auth plugin resolved them: a session, a party credential (only on a

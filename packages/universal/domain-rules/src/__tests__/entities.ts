@@ -10,7 +10,7 @@ import type {
   Upload,
   Video,
 } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 
 export const OWNER: UserContext = { id: 'owner-1', role: 'CREATOR' };
 export const STRANGER: UserContext = { id: 'stranger-1', role: 'USER' };

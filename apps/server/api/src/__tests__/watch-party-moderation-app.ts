@@ -1,7 +1,7 @@
-import { mintToken } from '@vp/dev-token';
+import { mintToken } from '@kit/dev-token';
 import type { BuiltInRoleKey, WatchPartyPreset } from '@vp/domain';
 import { watchPartyChannel } from '@vp/events';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import type { LightMyRequestResponse } from 'fastify';
 import {
   GUEST_KEY,

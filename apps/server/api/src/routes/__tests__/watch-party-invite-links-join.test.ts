@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { ErrorCodes } from '@vp/errors';
-import { expectOk } from '@vp/testing/result';
+import { expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { uuidv7 } from 'uuidv7';
 import {
   type Account,

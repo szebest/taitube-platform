@@ -1,9 +1,12 @@
+import { type Failure } from '@kit/errors';
+import type { CacheClient } from '@kit/ports';
+import { assertNever, err, ignore, isErr, map, ok, parseJson, type Result } from '@kit/result';
 import {
   type LiveChatBroadcast,
   LiveChatClientFrameSchema,
   type LiveChatServerFrame,
 } from '@vp/api-contracts';
-import type { CacheClient, LiveChatGatePort } from '@vp/core/ports';
+import type { LiveChatGatePort } from '@vp/core/ports';
 import type { LiveChatRepositoryPort, SubscriptionRepositoryPort } from '@vp/core/repositories';
 import { type LiveStream, liveChatOffsetMs } from '@vp/domain';
 import {
@@ -20,20 +23,14 @@ import {
   type LiveStreamNotFound,
 } from '@vp/domain-rules';
 import type { LiveChatTuning } from '@vp/env-schema';
-import {
-  type CacheUnavailable,
-  type DatabaseUnavailable,
-  ErrorCodes,
-  type Failure,
-} from '@vp/errors';
-import { canModerateLiveStream, type UserContext } from '@vp/permissions';
-import { assertNever, err, ignore, isErr, map, ok, parseJson, type Result } from '@vp/result';
+import { type CacheUnavailable, type DatabaseUnavailable, ErrorCodes } from '@vp/error-codes';
 import {
   type InvalidField,
   type InvalidChatMessage,
   invalidField,
   validateChatMessage,
-} from '@vp/validation';
+} from '@vp/input-rules';
+import { canModerateLiveStream, type UserContext } from '@vp/permission-rules';
 import { uuidv7 } from 'uuidv7';
 import { type LiveAccessDeps, type ReadLiveFailure, readLive } from './live-access';
 import { readChatBacklog } from './live-chat-backlog';

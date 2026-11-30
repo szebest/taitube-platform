@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { renderTeam } from '#app/features/team/__tests__/render-team';
 import { membership, OTHER_CHANNEL_ID } from '#app/features/team/__tests__/team-api.fixture';
 

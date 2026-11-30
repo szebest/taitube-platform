@@ -1,4 +1,5 @@
-import { ErrorCodes, type InputFailure } from '@vp/errors';
+import { type InputFailure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { type InvalidField, invalidField } from '../field-failures';
 
 export type UploadTooLarge = InputFailure<

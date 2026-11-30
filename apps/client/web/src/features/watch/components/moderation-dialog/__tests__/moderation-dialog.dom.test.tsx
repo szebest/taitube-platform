@@ -7,7 +7,7 @@ import {
   restrictUser,
 } from '@vp/api-contracts';
 import { DEFAULT_COMMENT_SETTINGS, type Disclosure } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { CHANNEL_ID, mockEndpoint, OWNER_ID, problemReply } from '@vp/web-testing';
 import { type HttpHandler, HttpResponse } from 'msw/http';
 import {

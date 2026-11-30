@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { api, CHANNEL_ID, subscribedChannel } from '@vp/web-testing';
 import { renderPage } from '@vp/web-testing/server';
 import { AppProviders, withToasts } from '#app/__tests__/providers';

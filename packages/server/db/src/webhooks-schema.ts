@@ -1,5 +1,5 @@
 import { WEBHOOK_EVENTS, type WebhookEvent } from '@vp/domain';
-import { WEBHOOK_URL_MAX_LENGTH } from '@vp/validation';
+import { WEBHOOK_URL_MAX_LENGTH } from '@vp/input-rules';
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { timestamptz } from './columns';

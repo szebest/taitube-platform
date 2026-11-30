@@ -1,3 +1,4 @@
+import { andThen, andThenAsync, err, ok, type Result } from '@kit/result';
 import {
   effectivePermissions,
   parseMemberKey,
@@ -10,9 +11,8 @@ import {
   type WatchPartyRoleNotFound,
   watchPartyNotFound,
   watchPartyRoleNotFound,
-} from '@vp/errors';
-import type { WatchPartyMemberSubject } from '@vp/permissions';
-import { andThen, andThenAsync, err, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
+import type { WatchPartyMemberSubject } from '@vp/permission-rules';
 import type { PartyCaller } from './party-caller';
 import type { RoomContext, WatchPartyContextLoader } from './watch-party-context';
 import type { WatchPartyDeps } from './watch-party-deps';

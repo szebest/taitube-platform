@@ -9,7 +9,7 @@ import {
   revokeWatchPartyInvite,
   revokeWatchPartyInviteLink,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { requireAuth } from '../plugins/auth';

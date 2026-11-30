@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { decideEmbedTarget } from '../embed-target.rule';
 
 const WEB = 'https://taitube.test';

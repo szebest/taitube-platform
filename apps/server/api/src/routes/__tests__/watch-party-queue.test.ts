@@ -1,5 +1,5 @@
 import type { WatchPartyPermission } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   type Account,
   buildRoomApp,

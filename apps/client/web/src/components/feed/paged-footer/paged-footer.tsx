@@ -1,5 +1,5 @@
 import { SectionError } from '@vp/components';
-import { useT } from '@vp/intl-react';
+import { useT } from '@kit/intl-react';
 import { FeedSentinel } from '#app/components/feed/feed-sentinel';
 
 export interface PagedFooterProps {

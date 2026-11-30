@@ -1,3 +1,5 @@
+import { MS_PER_HOUR } from '@kit/primitives/time';
+import { andThenAsync, err, isErr, ok, type Result } from '@kit/result';
 import type { CreateWatchPartyBody, WatchPartyView } from '@vp/api-contracts';
 import type { HashingFailed } from '@vp/core/ports';
 import {
@@ -11,22 +13,20 @@ import {
   type WatchPartySettings,
 } from '@vp/domain';
 import { type AuthorizationFailure, authorize } from '@vp/domain-rules';
-import { MS_PER_HOUR } from '@vp/domain/time';
 import {
   type CacheUnavailable,
   type DatabaseUnavailable,
   type WatchPartyLimitReached,
   type WatchPartyVideoNotShareable,
   watchPartyLimitReached,
-} from '@vp/errors';
-import { canCreateWatchParty, type UserContext } from '@vp/permissions';
-import { andThenAsync, err, isErr, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
 import {
   type InvalidField,
   invalidField,
   ROOM_NAME_BOUNDS,
   validateRoomName,
-} from '@vp/validation';
+} from '@vp/input-rules';
+import { canCreateWatchParty, type UserContext } from '@vp/permission-rules';
 import type { PartyCaller } from './party-caller';
 import { consumeBudget, type RateLimited } from './watch-party-budgets';
 import type { WatchPartyDeps } from './watch-party-deps';

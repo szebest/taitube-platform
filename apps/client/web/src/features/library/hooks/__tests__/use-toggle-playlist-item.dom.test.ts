@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { addPlaylistItem, removePlaylistItem } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint } from '@vp/web-testing';
 import { heldReply } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

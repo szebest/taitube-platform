@@ -1,11 +1,11 @@
+import type { Result } from '@kit/result';
 import type {
   CommentReport,
   CommentReportQueueItem,
   CommentReportResolution,
   NewCommentReportInput,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 /** Open reports sort before resolved ones, each group newest first. */
 export interface CommentReportQueueCursor {

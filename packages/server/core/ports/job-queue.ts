@@ -1,5 +1,5 @@
-import type { QueueUnavailable } from '@vp/errors';
-import { type Result, ok } from '@vp/result';
+import { type Result, ok } from '@kit/result';
+import type { QueueUnavailable } from '@vp/error-codes';
 import type { HealthCheckable } from './health-checkable';
 
 export interface QueueJob<T = unknown> {

@@ -1,11 +1,11 @@
+import { assertCan } from '@kit/permissions';
 import {
   type AppAbility,
   type AppAction,
   type AppSubjects,
   type UserContext,
-  assertCan,
   getUserPermissions,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 import { type PropsWithChildren, createContext, useContext } from 'react';
 
 export interface PermissionsContextValue {

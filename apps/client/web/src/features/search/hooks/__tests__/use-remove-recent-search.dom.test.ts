@@ -1,7 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import { waitFor } from '@testing-library/react';
 import { removeSearchHistoryEntry } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { api, apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { heldReply, runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

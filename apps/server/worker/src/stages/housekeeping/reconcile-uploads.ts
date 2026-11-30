@@ -1,11 +1,13 @@
-import type { JobQueue, MultipartStorage } from '@vp/core/ports';
+import type { Logger } from '@kit/logger';
+import { rootTraceparent } from '@kit/observability';
+import type { JobQueue } from '@kit/ports';
+import { type Result, isErr, ok, unwrapOr } from '@kit/result';
+import type { MultipartStorage } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
 import { jobPriorityFor } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { defaultJobOptions, ids, stagePolicies } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import { type PipelineMetrics, rootTraceparent } from '@vp/observability';
-import { type Result, isErr, ok, unwrapOr } from '@vp/result';
+import { type PipelineMetrics } from '@vp/pipeline-metrics';
 
 export interface ReconcileUploadsOptions {
   repositories: Repositories;

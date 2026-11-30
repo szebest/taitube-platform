@@ -1,6 +1,6 @@
-import { DatabaseClient } from '@vp/core/ports';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import { type Result, err, ok } from '@vp/result';
+import { DatabaseClient } from '@kit/ports';
+import { type Result, err, ok } from '@kit/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 
 export class InMemoryDatabaseClient extends DatabaseClient {
   private healthy = true;

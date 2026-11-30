@@ -1,5 +1,5 @@
 import { WATCH_PARTY_INVITE_LINK_TTLS, WATCH_PARTY_LIMITS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { WatchPartyIdParamSchema } from './watch-party-resource';

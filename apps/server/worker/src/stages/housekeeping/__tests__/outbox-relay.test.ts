@@ -1,3 +1,6 @@
+import { createMetricsRegistry } from '@kit/observability';
+import { err } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import {
   InMemoryCacheClient,
   InMemoryFlowProducer,
@@ -5,12 +8,10 @@ import {
   InMemoryRepositories,
 } from '@vp/adapters/in-memory';
 import { videoStatusChanged } from '@vp/domain';
-import { queueUnavailable } from '@vp/errors';
+import { queueUnavailable } from '@vp/error-codes';
 import { userChannel } from '@vp/events';
 import { ids } from '@vp/job-contracts';
-import { type PipelineMetrics, createMetricsRegistry } from '@vp/observability';
-import { err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
+import { type PipelineMetrics } from '@vp/pipeline-metrics';
 import { uuidv7 } from 'uuidv7';
 import { manualInterval } from '../../../__tests__/manual-interval';
 import { OutboxRelay } from '../outbox-relay';

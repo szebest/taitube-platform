@@ -1,9 +1,9 @@
+import { Format, useT } from '@kit/intl-react';
+import { assertNever } from '@kit/result';
 import { Link } from '@tanstack/react-router';
 import type { ChannelAuditPageView } from '@vp/api-contracts';
 import { COMMENT_SETTINGS_FIELDS, VIDEO_AUDIT_FIELDS } from '@vp/domain';
-import { publishedAt } from '@vp/intl';
-import { Format, useT } from '@vp/intl-react';
-import { assertNever } from '@vp/result';
+import { publishedAt } from '@vp/intl-formats';
 import { AuditLogList } from '#app/components/team/audit-log-list';
 import { RoleBadge } from '#app/components/team/role-badge';
 

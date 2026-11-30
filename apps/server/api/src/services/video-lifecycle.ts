@@ -1,14 +1,14 @@
-import type { JobQueue } from '@vp/core/ports';
+import { createTraceparent, getActiveTraceparent } from '@kit/observability';
+import type { JobQueue } from '@kit/ports';
+import { type Result, err, isErr, ok } from '@kit/result';
 import type { StepRepository, VideoRepository } from '@vp/core/repositories';
 import {
   type VideoLifecycleFailure,
   decideVideoDelete,
   decideVideoReprocess,
 } from '@vp/domain-rules';
-import { type DatabaseUnavailable, type VersionConflict, versionConflict } from '@vp/errors';
-import { createTraceparent, getActiveTraceparent } from '@vp/observability';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, isErr, ok } from '@vp/result';
+import { type DatabaseUnavailable, type VersionConflict, versionConflict } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { type DispatchOrigin, buildProbeDispatch, enqueueProbe } from './probe-dispatch';
 
 export interface VideoLifecycleDeps {

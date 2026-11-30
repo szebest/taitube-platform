@@ -4,7 +4,7 @@ import type {
   WatchPartySystemLine,
   WatchingSnapshot,
 } from '@vp/domain';
-import { CHAT_MESSAGE_BOUNDS } from '@vp/validation';
+import { CHAT_MESSAGE_BOUNDS } from '@vp/input-rules';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

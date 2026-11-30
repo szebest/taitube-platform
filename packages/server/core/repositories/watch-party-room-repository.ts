@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   WatchPartyCloseReason,
   WatchPartyMember,
@@ -8,8 +9,7 @@ import type {
   WatchPartySettings,
   WatchPartySystemLine,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 /** A system line written in the transaction of its cause, so a reconnect replays it. */
 export interface NewSystemLine {

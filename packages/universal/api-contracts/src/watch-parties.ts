@@ -8,8 +8,8 @@ import {
   WATCH_PARTY_SLOW_MODE_SECONDS,
   WATCH_PARTY_VISIBILITIES,
 } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { ROOM_NAME_BOUNDS, ROOM_PASSWORD_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { ROOM_NAME_BOUNDS, ROOM_PASSWORD_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import {

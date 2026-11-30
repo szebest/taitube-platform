@@ -1,3 +1,4 @@
+import { isErr, ok, type Result, unwrapOr } from '@kit/result';
 import type {
   CommentLocator,
   CommentViewer,
@@ -21,10 +22,9 @@ import {
   type NewCommentInput,
   type NewCommentRemoval,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { commentOutbox } from '@vp/job-contracts';
-import type { UserContext } from '@vp/permissions';
-import { isErr, ok, type Result, unwrapOr } from '@vp/result';
+import type { UserContext } from '@vp/permission-rules';
 import { announceCreated } from './comment-announce';
 import { listAuthored } from './comment-authored';
 import { editStored } from './comment-edit';

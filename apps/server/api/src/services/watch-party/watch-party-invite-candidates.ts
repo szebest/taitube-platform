@@ -1,10 +1,10 @@
+import { MS_PER_DAY } from '@kit/primitives/time';
+import { andThenAsync, isErr, map, ok, type Result } from '@kit/result';
 import type { listWatchPartyInviteCandidates } from '@vp/api-contracts';
 import { searchHandleOf, type WatchPartyInvite } from '@vp/domain';
 import { requireRoomPermission } from '@vp/domain-rules';
-import { MS_PER_DAY } from '@vp/domain/time';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { andThenAsync, isErr, map, ok, type Result } from '@vp/result';
-import { type InvalidSearchQuery, validateSearchQuery } from '@vp/validation';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import { type InvalidSearchQuery, validateSearchQuery } from '@vp/input-rules';
 import type { z } from 'zod';
 import type { PartyCaller } from './party-caller';
 import type { WatchPartyDeps } from './watch-party-deps';

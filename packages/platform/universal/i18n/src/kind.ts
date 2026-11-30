@@ -1,5 +1,5 @@
-import { type FormatFailure, type IntlBinding, unrenderable, wrongKind } from '@vp/intl';
-import { err, type Result } from '@vp/result';
+import { type FormatFailure, type IntlBinding, unrenderable, wrongKind } from '@kit/intl';
+import { err, type Result } from '@kit/result';
 
 export type Rendered = Result<string, FormatFailure>;
 

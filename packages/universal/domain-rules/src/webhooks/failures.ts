@@ -1,4 +1,5 @@
-import { ErrorCodes, type Failure } from '@vp/errors';
+import { type Failure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 
 export type WebhookNotFound = Failure<typeof ErrorCodes.WEBHOOK_NOT_FOUND, { webhookId: string }>;
 

@@ -9,7 +9,7 @@ import {
   restrictUser,
   updateCommentSettings,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   api,
   apiServer,

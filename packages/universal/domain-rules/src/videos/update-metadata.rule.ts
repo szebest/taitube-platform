@@ -1,7 +1,7 @@
+import { type Result, err, isErr } from '@kit/result';
 import type { ThumbnailSelection, Video, VideoVisibility } from '@vp/domain';
-import { type UserContext, canUpdateVideo } from '@vp/permissions';
-import { type Result, err, isErr } from '@vp/result';
-import { type VideoMetadataFailure, validateVideoMetadata } from '@vp/validation';
+import { type VideoMetadataFailure, validateVideoMetadata } from '@vp/input-rules';
+import { type UserContext, canUpdateVideo } from '@vp/permission-rules';
 import { type ReadVideoFailure, videoEditForbidden } from './failures';
 import { decideVideoRead } from './read-video.rule';
 

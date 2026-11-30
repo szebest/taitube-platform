@@ -1,3 +1,4 @@
+import { err, ok, type Result } from '@kit/result';
 import type { MemberKind } from '@vp/domain';
 import {
   type WatchPartyBanned,
@@ -6,8 +7,7 @@ import {
   watchPartyBanned,
   watchPartyCredentialInvalid,
   watchPartyNotFound,
-} from '@vp/errors';
-import { err, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
 
 export interface WatchPartySeatUpgradeInput {
   readonly roomId: string;

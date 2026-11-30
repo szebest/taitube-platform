@@ -1,3 +1,4 @@
+import { andThen, andThenAsync, err, map, ok, type Result } from '@kit/result';
 import type {
   applyWatchPartyPreset,
   assignWatchPartyRole,
@@ -14,9 +15,12 @@ import {
   decideRoleUpdate,
   requireRoomPermission,
 } from '@vp/domain-rules';
-import { type DatabaseUnavailable, type WatchPartyNotFound, watchPartyNotFound } from '@vp/errors';
-import { andThen, andThenAsync, err, map, ok, type Result } from '@vp/result';
-import { validateRoleName } from '@vp/validation';
+import {
+  type DatabaseUnavailable,
+  type WatchPartyNotFound,
+  watchPartyNotFound,
+} from '@vp/error-codes';
+import { validateRoleName } from '@vp/input-rules';
 import type { z } from 'zod';
 import type { PartyCaller } from './party-caller';
 import type { RoomContext } from './watch-party-context';

@@ -1,13 +1,13 @@
+import { type Result, andThen, err, map, ok } from '@kit/result';
 import type { Playlist, PlaylistPatch } from '@vp/domain';
+import { type InvalidPlaylistDetails, validatePlaylistDetails } from '@vp/input-rules';
 import {
   type UserContext,
   canDeletePlaylist,
   canManagePlaylistItems,
   canReadPlaylist,
   canUpdatePlaylist,
-} from '@vp/permissions';
-import { type Result, andThen, err, map, ok } from '@vp/result';
-import { type InvalidPlaylistDetails, validatePlaylistDetails } from '@vp/validation';
+} from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import {
   type PlaylistNotFound,

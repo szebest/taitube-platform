@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { api, apiServer } from '@vp/web-testing';
 import { myInvite, serveTeam } from '#app/features/team/__tests__/team-api.fixture';
 import {

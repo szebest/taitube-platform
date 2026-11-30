@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { CategoryIdParamSchema, CategorySchema } from './categories';
 import { defineEndpoint } from './endpoint';

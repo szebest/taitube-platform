@@ -1,11 +1,11 @@
+import type { AnyFailure } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import type { CacheClient, FlowProducerPort, JobQueue, QueueJob } from '@kit/ports';
+import type { Result } from '@kit/result';
 import type {
-  CacheClient,
-  FlowProducerPort,
   FrameClassifier,
-  JobQueue,
   LiveGatewayPort,
   MultipartStorage,
-  QueueJob,
   ReactionCachePort,
   StorageClient,
   ViewBufferPort,
@@ -13,7 +13,6 @@ import type {
 } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
 import type { AppConfig } from '@vp/env-schema';
-import type { AnyFailure } from '@vp/errors';
 import type { MediaTools } from '@vp/ffmpeg';
 import type { FingerprintTools } from '@vp/fingerprint';
 import {
@@ -44,9 +43,7 @@ import {
   ScreenJob,
   TranscodeJob,
 } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import type { PipelineMetrics } from '@vp/observability';
-import type { Result } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import type { SpeechTools } from '@vp/whisper';
 import { consuming } from './consuming';
 import type { Every } from './heartbeat';

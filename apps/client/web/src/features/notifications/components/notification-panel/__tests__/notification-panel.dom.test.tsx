@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { problemReply } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

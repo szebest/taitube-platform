@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   ChannelAnalyticsExportRow,
   CommentExportRow,
@@ -6,8 +7,7 @@ import type {
   VideoAnalyticsExportRow,
   VideoExportRow,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 /** The channel an export reads, by its id and its owner's user id, and the days it is narrowed to. */
 export interface ExportScope {

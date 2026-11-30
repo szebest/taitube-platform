@@ -3,8 +3,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyToken } from '@vp/dev-token';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { verifyToken } from '@kit/dev-token';
+import { expectErr, expectOk } from '@kit/testing/result';
 import {
   aliasingFetch,
   createNodePorts,

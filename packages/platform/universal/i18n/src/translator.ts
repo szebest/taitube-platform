@@ -4,8 +4,8 @@ import {
   localeChain,
   type Unrenderable,
   unrenderable,
-} from '@vp/intl';
-import { err, type Result, unwrapOr } from '@vp/result';
+} from '@kit/intl';
+import { err, type Result, unwrapOr } from '@kit/result';
 import type { ArgsOf, LooseCatalogue, LooseCatalogueSet, MessageKey } from './catalogue';
 import { findMessage } from './catalogue';
 import type { Kind } from './kind';

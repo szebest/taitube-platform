@@ -1,3 +1,5 @@
+import { MS_PER_DAY } from '@kit/primitives/time';
+import { type Result, andThen, err, isErr, ok } from '@kit/result';
 import type {
   ChannelAuditRepositoryPort,
   ChannelHandleHistoryRepositoryPort,
@@ -20,10 +22,7 @@ import {
   decideHandleClaim,
   validateBrandColor,
 } from '@vp/domain-rules';
-import { MS_PER_DAY } from '@vp/domain/time';
-import { type DatabaseUnavailable, ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, andThen, err, isErr, ok } from '@vp/result';
+import { type DatabaseUnavailable, ErrorCodes } from '@vp/error-codes';
 import {
   type InvalidBannerLink,
   type InvalidChannelLinks,
@@ -31,7 +30,8 @@ import {
   validateBannerLink,
   validateChannelLinks,
   validateContactEmail,
-} from '@vp/validation';
+} from '@vp/input-rules';
+import type { UserContext } from '@vp/permission-rules';
 import { findChannelByIdOrHandle } from './channel-lookup';
 
 const HANDLE_RESERVATION_MS = HANDLE_RESERVATION_DAYS * MS_PER_DAY;

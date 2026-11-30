@@ -7,7 +7,7 @@ import {
   type WatchPartyRoleAction,
   type WatchPartyRoleSubject,
   type WatchPartyViewer,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 import { usePartyAbility } from './party-permissions-provider';
 
 export type PartyGate =

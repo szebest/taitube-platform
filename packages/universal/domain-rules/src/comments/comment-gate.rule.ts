@@ -1,12 +1,12 @@
+import { MS_PER_DAY } from '@kit/primitives/time';
+import { type Result, err, ok } from '@kit/result';
 import {
   type CommentSettings,
   type Disclosure,
   type DisclosureRule,
   type HeldReason,
 } from '@vp/domain';
-import { MS_PER_DAY } from '@vp/domain/time';
-import { type Result, err, ok } from '@vp/result';
-import { hasLinkOutsideAllowlist, matchesBlockedWord } from '@vp/validation';
+import { hasLinkOutsideAllowlist, matchesBlockedWord } from '@vp/input-rules';
 import {
   type CommentsAccountTooNew,
   type CommentsBanned,

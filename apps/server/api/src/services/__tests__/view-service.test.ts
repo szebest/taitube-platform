@@ -1,9 +1,10 @@
+import { createMetricsRegistry } from '@kit/observability';
+import { err } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import { InMemoryViewBuffer } from '@vp/adapters/in-memory';
-import { cacheUnavailable } from '@vp/errors';
-import { type PipelineMetrics, createMetricsRegistry } from '@vp/observability';
-import type { UserContext } from '@vp/permissions';
-import { err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
+import { cacheUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
+import { type PipelineMetrics } from '@vp/pipeline-metrics';
 import { ViewService } from '../view-service';
 
 const VIDEO = '00000000-0000-7000-8000-0000000000a1';

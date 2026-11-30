@@ -1,5 +1,5 @@
 import { CHANNEL_HEADER, type EndpointContract, problemResponse } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 
 export interface ContractSchemaOptions {

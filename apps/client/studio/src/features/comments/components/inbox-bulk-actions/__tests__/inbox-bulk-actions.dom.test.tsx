@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { DEFAULT_DISCLOSURE } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { inboxComment } from '@vp/web-testing';
 import { renderInbox } from '#app/features/comments/__tests__/render-inbox';
 

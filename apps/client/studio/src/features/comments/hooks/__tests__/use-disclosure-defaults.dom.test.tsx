@@ -1,11 +1,11 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { getCommentSettings } from '@vp/api-contracts';
 import { DEFAULT_COMMENT_SETTINGS, type ChannelRole } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { PermissionsProvider } from '@vp/permissions-react';
-import { createQueryClient } from '@vp/queries';
 import { apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import type { PropsWithChildren } from 'react';

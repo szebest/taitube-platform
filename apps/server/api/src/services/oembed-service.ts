@@ -1,3 +1,4 @@
+import { andThen, andThenAsync, map, type Result } from '@kit/result';
 import type { OEmbedQuery } from '@vp/api-contracts';
 import type { ChannelRepositoryPort, VideoRepository } from '@vp/core/repositories';
 import { toChannelCard } from '@vp/domain';
@@ -13,8 +14,7 @@ import {
   type VideoNotFound,
 } from '@vp/domain-rules';
 import type { CdnBase } from '@vp/env-schema';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { andThen, andThenAsync, map, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { cdnUrl } from './video-views';
 
 export interface OEmbedServiceDeps {

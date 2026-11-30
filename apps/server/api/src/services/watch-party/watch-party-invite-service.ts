@@ -1,3 +1,4 @@
+import { andThenAsync, err, isErr, map, ok, type Result } from '@kit/result';
 import type { inviteToWatchParty } from '@vp/api-contracts';
 import { memberKeyOf, type WatchPartyInvite } from '@vp/domain';
 import { requireRoomPermission } from '@vp/domain-rules';
@@ -7,9 +8,8 @@ import {
   watchPartyClosed,
   watchPartyInviteInvalid,
   watchPartyNotFound,
-} from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { andThenAsync, err, isErr, map, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import type { z } from 'zod';
 import type { PartyCaller } from './party-caller';
 import { consumeBudget } from './watch-party-budgets';

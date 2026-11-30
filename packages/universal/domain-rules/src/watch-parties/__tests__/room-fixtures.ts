@@ -10,7 +10,7 @@ import {
   type WatchPartyAbility,
   getWatchPartyPermissions,
   toWatchPartyViewer,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 
 export const ROOM_ID = '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
 

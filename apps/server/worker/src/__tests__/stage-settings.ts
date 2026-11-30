@@ -1,3 +1,7 @@
+import { PermanentError } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import { createMetricsRegistry } from '@kit/observability';
+import type { CacheClient } from '@kit/ports';
 import {
   InMemoryCacheClient,
   InMemoryFrameClassifier,
@@ -7,15 +11,13 @@ import {
   InMemoryWebhookDispatcher,
 } from '@vp/adapters/in-memory';
 import { RedisReactionCacheAdapter } from '@vp/adapters/redis/redis-reaction-cache.adapter';
-import type { CacheClient, StorageClient } from '@vp/core/ports';
+import type { StorageClient } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
 import { asCdnBase, inProcessAppConfig } from '@vp/env-schema';
-import { ErrorCodes, PermanentError } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { MediaTools } from '@vp/ffmpeg';
 import * as ffmpeg from '@vp/ffmpeg';
 import { fingerprintTools } from '@vp/fingerprint';
-import type { Logger } from '@vp/logger';
-import { createMetricsRegistry } from '@vp/observability';
 import { speechTools } from '@vp/whisper';
 import { everyInterval } from '../heartbeat';
 import type { StageDefinition } from '../registry';

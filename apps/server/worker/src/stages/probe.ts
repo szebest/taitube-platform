@@ -1,5 +1,8 @@
 import * as path from 'node:path';
-import type { FlowProducerPort, JobQueue, QueueJob, StorageClient } from '@vp/core/ports';
+import type { Logger } from '@kit/logger';
+import type { FlowProducerPort, JobQueue, QueueJob } from '@kit/ports';
+import { type Result, err, fromPromise, isErr, ok, unwrapOr } from '@kit/result';
+import type { StorageClient } from '@vp/core/ports';
 import type { Repositories, UserRecord } from '@vp/core/repositories';
 import { jobPriorityFor } from '@vp/domain';
 import { classifyVideoFormat } from '@vp/domain-rules';
@@ -13,12 +16,10 @@ import {
   type StorageUnavailable,
   mediaFailure,
   mediaFailureFrom,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import type { MediaTools, ProbeMetadata } from '@vp/ffmpeg';
 import type { ProbeJob } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, err, fromPromise, isErr, ok, unwrapOr } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import { uuidv7 } from 'uuidv7';
 import { captionsOutboxEntry, enqueueFollowUpJobs } from './probe-enqueue';
 import { recordProbeFailure } from './probe-failure';

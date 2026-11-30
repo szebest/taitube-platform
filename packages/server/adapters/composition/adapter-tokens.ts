@@ -1,14 +1,11 @@
 import type { BaseAdapter } from '@bull-board/api/baseAdapter';
 import { token } from '@kit/di';
+import type { CacheClient, DatabaseClient, FlowProducerPort, JobQueue } from '@kit/ports';
 import type {
   AuthorizationPort,
-  CacheClient,
   CategoryCachePort,
   CommentCachePort,
-  DatabaseClient,
-  FlowProducerPort,
   FrameClassifier,
-  JobQueue,
   CommentSlowModePort,
   LiveChatGatePort,
   LiveGatewayPort,
@@ -29,7 +26,7 @@ import type {
 } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
 import type { AppConfig } from '@vp/env-schema';
-import type { PipelineMetrics } from '@vp/observability';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import type { QueueRegistry } from './queue-registry';
 
 export const Adapters = {

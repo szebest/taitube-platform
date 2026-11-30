@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { api } from '@vp/web-testing';
 import { creatorVideo, videoIdOf } from '#app/__tests__/creator-video.fixture';
 import { serveLibrary } from '#app/__tests__/library-api.fixture';

@@ -1,6 +1,6 @@
-import { ErrorCodes } from '@vp/errors';
+import { expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { CacheKeys } from '@vp/events';
-import { expectOk } from '@vp/testing/result';
 import {
   ABSENT,
   AS,

@@ -1,3 +1,4 @@
+import { expectOk } from '@kit/testing/result';
 import type { RecommendationFeedbackRepositoryPort } from '@vp/core/repositories';
 import * as schema from '@vp/db';
 import {
@@ -5,8 +6,7 @@ import {
   RECOMMENDATION_FEEDBACK_LIMIT,
   type RecommendationFeedbackEntry,
 } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
-import { expectOk } from '@vp/testing/result';
+import type { UserContext } from '@vp/permission-rules';
 import { OTHER_OWNER_ID, OWNER_ID, VIDEO_IDS, publicVideo, seedOwners } from './fixtures';
 import type { MakeRepositoriesSubject, RepositoriesSubject } from './subjects';
 

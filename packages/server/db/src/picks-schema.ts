@@ -1,4 +1,4 @@
-import { PICK_NOTE_MAX_LENGTH } from '@vp/validation';
+import { PICK_NOTE_MAX_LENGTH } from '@vp/input-rules';
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { timestamptz } from './columns';

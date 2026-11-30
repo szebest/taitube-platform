@@ -1,6 +1,6 @@
-import { mintToken } from '@vp/dev-token';
+import { mintToken } from '@kit/dev-token';
+import { expectOk } from '@kit/testing/result';
 import { CANONICAL_LADDER } from '@vp/job-contracts';
-import { expectOk } from '@vp/testing/result';
 import { AS, CREATOR, VIDEO, type CommentsApp, sharedCommentsApp } from './comments-app';
 import { bearer, seedVideo } from './test-app';
 

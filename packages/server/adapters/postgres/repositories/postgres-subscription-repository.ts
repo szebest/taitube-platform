@@ -1,3 +1,5 @@
+import { MS_PER_DAY } from '@kit/primitives/time';
+import { type Result, fromPromise, isErr, map } from '@kit/result';
 import type {
   ListSubscribersOptions,
   ListSubscriptionsOptions,
@@ -13,9 +15,7 @@ import type {
   SubscriptionChangeResult,
   ViewDateRange,
 } from '@vp/domain';
-import { MS_PER_DAY } from '@vp/domain/time';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import { type Result, fromPromise, isErr, map } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 import { and, asc, desc, eq, gt, gte, lt, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import {

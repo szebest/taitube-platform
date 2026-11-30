@@ -1,4 +1,4 @@
-import { canAccessAdmin } from '@vp/permissions';
+import { canAccessAdmin } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { account } from '@vp/web-testing';
 import { renderToStaticMarkup } from 'react-dom/server';

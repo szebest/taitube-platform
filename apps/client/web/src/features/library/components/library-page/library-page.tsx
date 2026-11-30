@@ -1,7 +1,7 @@
-import { useNavigate, useSearch } from '@tanstack/react-router';
 import { PageHeader, PageHeaderSkeleton, VideoCardSkeleton } from '@vp/components';
-import { useT } from '@vp/intl-react';
-import { Tabs } from '@vp/ui';
+import { useT } from '@kit/intl-react';
+import { Tabs } from '@kit/ui';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { LIBRARY_TABS } from '#app/features/library/utils/library-search';
 import { ClearHistoryDialog } from '../clear-history-dialog/clear-history-dialog';
 import { CommentsList } from '../comments-list/comments-list';

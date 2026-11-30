@@ -1,9 +1,9 @@
+import { SectionError } from '@vp/components';
+import { useT } from '@kit/intl-react';
 import { useQuery } from '@tanstack/react-query';
 import type { Video } from '@vp/api-contracts';
-import { SectionError } from '@vp/components';
-import { ErrorCodes } from '@vp/errors';
-import { useT } from '@vp/intl-react';
-import { canAppealVideo } from '@vp/permissions';
+import { ErrorCodes } from '@vp/error-codes';
+import { canAppealVideo } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { useApi } from '@vp/queries';
 import { videoScreeningQueryOptions } from '#app/features/videos/api/video-screening';

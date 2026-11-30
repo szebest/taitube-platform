@@ -4,7 +4,7 @@ import {
   MAX_CAPTION_FILE_BYTES,
   MAX_CAPTION_TRACKS,
 } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 

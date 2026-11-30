@@ -9,7 +9,7 @@ import {
   listVideoComments,
   updateComment,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, OWNER_ID, problemReply } from '@vp/web-testing';
 import { type HttpHandler, HttpResponse } from 'msw/http';
 import {

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { completeChannelImage, prepareChannelImage } from '@vp/api-contracts';
 import type { ImageCrops } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { SESSION_KEY, UserEventStream } from '@vp/queries';
 import { CHANNEL_ID, apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { streamUserEvents } from '@vp/web-testing/dom';

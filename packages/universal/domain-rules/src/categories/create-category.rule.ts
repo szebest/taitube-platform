@@ -1,11 +1,11 @@
+import { type Result, andThen, err, ok } from '@kit/result';
 import type { Category } from '@vp/domain';
-import { type UserContext, canManageCategory } from '@vp/permissions';
-import { type Result, andThen, err, ok } from '@vp/result';
 import {
   type CategoryFormFailure,
   type CategoryFormInput,
   validateCategoryForm,
-} from '@vp/validation';
+} from '@vp/input-rules';
+import { type UserContext, canManageCategory } from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import { type CategorySlugConflict, categorySlugConflict } from './failures';
 

@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { webhookLimitReached, webhookNotFound } from '../failures';
 
 describe('@vp/domain-rules: webhook failures', () => {

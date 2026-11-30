@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   LikedVideoEntry,
   ReactionCounts,
@@ -5,9 +6,8 @@ import type {
   ReactionType,
   SetReactionResult,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 interface LikedVideoCursor {
   likedAt: Date;

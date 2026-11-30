@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { SEEDED } from '@vp/testing';
+import { ErrorCodes } from '@vp/error-codes';
+import { SEEDED } from '@vp/testing-fixtures';
 import {
   type CategoriesApp,
   buildCategoriesApp,

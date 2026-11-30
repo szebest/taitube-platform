@@ -1,3 +1,4 @@
+import { type Result, ok } from '@kit/result';
 import type {
   PlaybackWatch,
   PlaybackWatchOutcome,
@@ -14,8 +15,7 @@ import {
   type ViewCount,
   mergeHourlyCounts,
 } from '@vp/domain';
-import type { CacheUnavailable } from '@vp/errors';
-import { type Result, ok } from '@vp/result';
+import type { CacheUnavailable } from '@vp/error-codes';
 
 type MutableCount = { -readonly [K in keyof ViewCount]: ViewCount[K] };
 

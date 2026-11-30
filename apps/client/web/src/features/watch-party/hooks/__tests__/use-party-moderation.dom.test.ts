@@ -1,3 +1,4 @@
+import { createQueryClient } from '@kit/query';
 import {
   assignWatchPartyRole,
   banWatchPartyMember,
@@ -5,8 +6,7 @@ import {
   revokeWatchPartyRole,
   transferWatchPartyOwnership,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint, PARTY_ID, PARTY_OWNER_KEY, problemReply } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

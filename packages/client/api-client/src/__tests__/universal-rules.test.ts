@@ -1,6 +1,6 @@
+import { isErr, isOk } from '@kit/result';
 import { decideVideoRead } from '@vp/domain-rules';
-import { isErr, isOk } from '@vp/result';
-import { ALLOWED_CONTENT_TYPES, validateStartUpload } from '@vp/validation';
+import { ALLOWED_CONTENT_TYPES, validateStartUpload } from '@vp/input-rules';
 
 /**
  * The client tier consuming both rule packages for real. `@vp/api-client` is `client`-tier, so

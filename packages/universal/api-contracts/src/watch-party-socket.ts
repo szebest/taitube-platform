@@ -6,8 +6,8 @@ import {
   WATCH_PARTY_REQUEST_KINDS,
   WATCH_PARTY_STATE_REASONS,
 } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { CHAT_MESSAGE_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { CHAT_MESSAGE_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { ProblemSchema } from './problem';

@@ -1,11 +1,11 @@
+import { createLogger } from '@kit/logger';
+import { createMetricsRegistry } from '@kit/observability';
+import type { QueueJob } from '@kit/ports';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories, InMemoryStorageClient } from '@vp/adapters/in-memory';
-import type { QueueJob } from '@vp/core/ports';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { CANONICAL_LADDER, type LadderEntry, type PackageJob } from '@vp/job-contracts';
-import { createLogger } from '@vp/logger';
-import { createMetricsRegistry } from '@vp/observability';
 import { renditionPlaylistKey } from '@vp/storage';
-import { expectErr, expectOk } from '@vp/testing/result';
 import { uuidv7 } from 'uuidv7';
 import { type FlowWorld, OWNER_ID, flowWorld, rungs } from '../../__tests__/flow-harness';
 import { STAGE_SETTINGS } from '../../__tests__/stage-settings';

@@ -1,14 +1,15 @@
+import { createMetricsRegistry } from '@kit/observability';
+import { err } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import {
   InMemoryJobQueue,
   InMemoryMultipartStorage,
   InMemoryRepositories,
   InMemoryStorageClient,
 } from '@vp/adapters/in-memory';
-import { queueUnavailable } from '@vp/errors';
+import { queueUnavailable } from '@vp/error-codes';
 import { ids } from '@vp/job-contracts';
-import { type PipelineMetrics, createMetricsRegistry } from '@vp/observability';
-import { err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
+import { type PipelineMetrics } from '@vp/pipeline-metrics';
 import { uuidv7 } from 'uuidv7';
 import { runReconcileUploads } from '../reconcile-uploads';
 import { hoursAgo, seedVideo } from './housekeeping-harness';

@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { AS, type CommentsApp, type Who, buildCommentsApp } from './comments-app';
 
 describe('comment moderation routes', () => {

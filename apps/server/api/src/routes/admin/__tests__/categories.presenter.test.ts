@@ -1,4 +1,4 @@
-import { ErrorCodes, categorySlugConflict, databaseUnavailable } from '@vp/errors';
+import { ErrorCodes, categorySlugConflict, databaseUnavailable } from '@vp/error-codes';
 import { presentAdminCategoryFailure } from '../categories.presenter';
 
 const instance = '/v1/admin/categories';

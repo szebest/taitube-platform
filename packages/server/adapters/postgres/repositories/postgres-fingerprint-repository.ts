@@ -1,3 +1,4 @@
+import { type Result, fromPromise, ok } from '@kit/result';
 import {
   type AudioTerm,
   type AudioTermHit,
@@ -8,8 +9,7 @@ import {
 } from '@vp/core/repositories';
 import * as schema from '@vp/db';
 import { frameBands, isLowEntropyTerm, lookupBands } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import { type Result, fromPromise, ok } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 import { and, asc, eq, inArray, ne, or } from 'drizzle-orm';
 import type { PostgresDatabase } from './types';
 

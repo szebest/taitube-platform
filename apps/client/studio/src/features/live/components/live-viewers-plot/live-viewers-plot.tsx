@@ -1,6 +1,6 @@
-import type { FormatValue } from '@vp/intl';
-import { useFormat } from '@vp/intl-react';
-import { unwrapOr } from '@vp/result';
+import type { FormatValue } from '@kit/intl';
+import { useFormat } from '@kit/intl-react';
+import { unwrapOr } from '@kit/result';
 import {
   CartesianGrid,
   Line,

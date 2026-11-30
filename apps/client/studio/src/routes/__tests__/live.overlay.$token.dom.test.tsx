@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { getLiveOverlay } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import { OVERLAY_TOKEN, overlayApi } from '#app/features/live/__tests__/live-api.fixture';

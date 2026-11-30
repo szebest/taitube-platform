@@ -1,4 +1,4 @@
-import { captureLog } from '@vp/testing/log-capture';
+import { captureLog } from '@kit/testing/log-capture';
 import { LogContext } from '../log-context';
 import { type LoggerConfig, createLogger } from '../logger';
 
@@ -14,7 +14,7 @@ function loggerTo(format: LoggerConfig['format'], context?: LogContext) {
   return { log, logger };
 }
 
-describe('@vp/logger: createLogger', () => {
+describe('@kit/logger: createLogger', () => {
   it.each([
     ['json', '{"level":"info"', 'probe queued'],
     ['pretty', 'info probe queued videoId=v1', 'videoId=v1'],

@@ -1,8 +1,8 @@
+import { MS_PER_SECOND } from '@kit/primitives/time';
+import { isErr, ok, type Result } from '@kit/result';
 import type { WatchPartyServerFrame } from '@vp/api-contracts';
 import { parseMemberKey, type RosterEntry } from '@vp/domain';
-import { MS_PER_SECOND } from '@vp/domain/time';
-import { canInRoom } from '@vp/permissions';
-import { isErr, ok, type Result } from '@vp/result';
+import { canInRoom } from '@vp/permission-rules';
 import type { PartyCaller } from './party-caller';
 import type { RoomEnvelope } from './watch-party-broadcaster';
 import type { RoomContext } from './watch-party-context';

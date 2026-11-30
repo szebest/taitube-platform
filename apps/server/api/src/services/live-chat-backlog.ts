@@ -1,5 +1,5 @@
-import type { DatabaseUnavailable } from '@vp/errors';
-import { isErr, map, type Result } from '@vp/result';
+import { isErr, map, type Result } from '@kit/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 type ChatResume = 'fresh' | 'replayed' | 'expired';
 

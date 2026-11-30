@@ -1,4 +1,7 @@
-import type { JobQueue, StorageClient } from '@vp/core/ports';
+import { createTraceparent, getActiveTraceparent } from '@kit/observability';
+import type { JobQueue } from '@kit/ports';
+import { type Result, andThen, err, isErr, map, ok } from '@kit/result';
+import type { StorageClient } from '@vp/core/ports';
 import type { ChannelImageRepositoryPort, ChannelRepositoryPort } from '@vp/core/repositories';
 import type { BannerCrops, ChannelImageKind, ChannelImageUpload, CropRect } from '@vp/domain';
 import type { ActingChannel } from '@vp/domain';
@@ -17,12 +20,7 @@ import {
   ErrorCodes,
   type QueueUnavailable,
   type StorageUnavailable,
-} from '@vp/errors';
-import { defaultJobOptions, ids, stagePolicies, type ChannelImageJob } from '@vp/job-contracts';
-import { createTraceparent, getActiveTraceparent } from '@vp/observability';
-import type { UserContext } from '@vp/permissions';
-import { type Result, andThen, err, isErr, map, ok } from '@vp/result';
-import { channelImageUploadKey } from '@vp/storage';
+} from '@vp/error-codes';
 import {
   type ImageDimensions,
   type InvalidField,
@@ -32,7 +30,10 @@ import {
   unsupportedContentType,
   validateChannelImageUploadRequest,
   CHANNEL_IMAGE_CONTENT_TYPES,
-} from '@vp/validation';
+} from '@vp/input-rules';
+import { defaultJobOptions, ids, stagePolicies, type ChannelImageJob } from '@vp/job-contracts';
+import type { UserContext } from '@vp/permission-rules';
+import { channelImageUploadKey } from '@vp/storage';
 import { uuidv7 } from 'uuidv7';
 
 const THUMBNAIL_QUEUE = 'thumbnail';

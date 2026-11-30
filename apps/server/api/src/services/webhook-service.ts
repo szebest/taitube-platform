@@ -1,3 +1,4 @@
+import { andThen, andThenAsync, map, type Result } from '@kit/result';
 import type { CreatedWebhookView, CreateWebhookBody, WebhookListView } from '@vp/api-contracts';
 import type { WebhookRepositoryPort } from '@vp/core/repositories';
 import type { Webhook } from '@vp/domain';
@@ -7,10 +8,9 @@ import {
   decideWebhookRemoval,
   type WebhookNotFound,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { andThen, andThenAsync, map, type Result } from '@vp/result';
-import type { WebhookUrlPolicy } from '@vp/validation';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { WebhookUrlPolicy } from '@vp/input-rules';
+import type { UserContext } from '@vp/permission-rules';
 import { uuidv7 } from 'uuidv7';
 
 export interface WebhookServiceDeps {

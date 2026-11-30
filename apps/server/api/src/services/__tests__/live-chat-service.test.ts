@@ -1,3 +1,5 @@
+import { createLogger } from '@kit/logger';
+import { expectErr, expectOk } from '@kit/testing/result';
 import {
   InMemoryCacheClient,
   InMemoryLiveChatGate,
@@ -5,10 +7,8 @@ import {
 } from '@vp/adapters/in-memory';
 import type { LiveChatServerFrame } from '@vp/api-contracts';
 import { inProcessAppConfig } from '@vp/env-schema';
-import { ErrorCodes } from '@vp/errors';
-import { createLogger } from '@vp/logger';
-import type { UserContext } from '@vp/permissions';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { LiveChatHub } from '../live-chat-hub';
 import { type LiveChatSession, LiveChatService } from '../live-chat-service';
 import { liveWorld, MODERATOR, OWNER, STARTED, STREAM_ID, VIEWER } from './live-harness';

@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import { type FeedResponse, getFeed } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply, videoSummary } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

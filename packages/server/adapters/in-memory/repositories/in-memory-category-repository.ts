@@ -1,3 +1,4 @@
+import { err, map, ok, type Result } from '@kit/result';
 import type { CategoryRepositoryPort } from '@vp/core/repositories';
 import type {
   Category,
@@ -10,8 +11,7 @@ import {
   type CategorySlugConflict,
   categorySlugConflict,
   type DatabaseUnavailable,
-} from '@vp/errors';
-import { err, map, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
 import { uuidv7 } from 'uuidv7';
 import type { InMemoryVideoRepository } from './in-memory-video-repository';
 

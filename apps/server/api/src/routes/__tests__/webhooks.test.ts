@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { buildLibraryApp, type LibraryApp } from '../../__tests__/library-app';
 
 const BODY = { url: 'https://hooks.example.com/in', events: ['video.ready'] };

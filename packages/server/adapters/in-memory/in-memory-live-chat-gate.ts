@@ -1,11 +1,11 @@
+import { ok, type Result } from '@kit/result';
 import type {
   LiveChatAdmission,
   LiveChatAdmissionRules,
   LiveChatGatePort,
   LiveChatTicketGrant,
 } from '@vp/core/ports';
-import type { CacheUnavailable } from '@vp/errors';
-import { ok, type Result } from '@vp/result';
+import type { CacheUnavailable } from '@vp/error-codes';
 
 interface Window {
   count: number;

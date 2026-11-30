@@ -1,6 +1,6 @@
-import type { Theme } from '@vp/design-tokens';
-import { ErrorCodes } from '@vp/errors';
-import { expectErr, expectOk } from '@vp/testing/result';
+import type { Theme } from '@kit/design-tokens';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { sand } from '../../themes/sand';
 import { radiusSharp } from '../../tokens/radius/sharp';
 import { registerTheme } from '../register-theme';
@@ -28,7 +28,7 @@ const cssOf = (host: ReturnType<typeof emptyHost>) =>
     .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
     .join('\n');
 
-describe('@vp/ui: registerTheme', () => {
+describe('@kit/ui: registerTheme', () => {
   it('installs a passing theme as a stylesheet with its ramp steps resolved', () => {
     const host = emptyHost();
 

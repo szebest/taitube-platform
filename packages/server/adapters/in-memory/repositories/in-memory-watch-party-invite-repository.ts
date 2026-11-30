@@ -1,3 +1,4 @@
+import { map, ok, type Result } from '@kit/result';
 import type {
   InviteWrite,
   NewOutboxInput,
@@ -5,8 +6,7 @@ import type {
   WatchPartyInviteRepositoryPort,
 } from '@vp/core/repositories';
 import type { WatchPartyInvite } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { map, ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import type { InMemoryWatchPartyStore } from './in-memory-watch-party-store';
 
 const LISTED: readonly WatchPartyInvite['status'][] = ['pending', 'declined', 'joined'];

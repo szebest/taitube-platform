@@ -1,3 +1,4 @@
+import { type Result, err, isErr, ok } from '@kit/result';
 import type { ChannelRepositoryPort, LiveStreamRepositoryPort } from '@vp/core/repositories';
 import { type LiveStream, streamKeyFromPath } from '@vp/domain';
 import {
@@ -6,9 +7,8 @@ import {
   decideLiveGatewayCall,
   liveIngestRefused,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { announceLiveOutbox, liveOutbox, subscribersOutbox } from '@vp/job-contracts';
-import { type Result, err, isErr, ok } from '@vp/result';
 import { liveMasterKey, livePrefix } from '@vp/storage';
 import { uuidv7 } from 'uuidv7';
 

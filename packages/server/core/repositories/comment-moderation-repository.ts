@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   CommentRemoval,
   CommentThread,
@@ -6,8 +7,7 @@ import type {
   ModerationNotice,
   NewChannelAuditEntry,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import type { CommentLocator } from './comment-repository';
 
 /** A state change of one comment, from the state the decision was made on. */

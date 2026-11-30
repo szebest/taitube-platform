@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { ChannelHandleParamSchema } from './channels';
 import { defineEndpoint } from './endpoint';
 import { FeedFormatSchema, FeedResponseSchema } from './feed';

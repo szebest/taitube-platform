@@ -1,5 +1,5 @@
 import { ApiError } from '@vp/api-client';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { fileIssueOf, hasCode, reasonCopy } from '../caption-failures';
 
 const problem = (errors: unknown[]) => ({

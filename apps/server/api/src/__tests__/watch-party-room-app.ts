@@ -1,9 +1,9 @@
-import { mintToken } from '@vp/dev-token';
+import { mintToken } from '@kit/dev-token';
+import { expectOk } from '@kit/testing/result';
 import type { WatchPartyPermission, WatchPartyVisibility } from '@vp/domain';
 import { DEFAULT_PREFERENCES, type NotificationPreferences } from '@vp/domain/settings';
 import { NOTIFY_PARTY_INVITE } from '@vp/job-contracts';
-import type { UserContext } from '@vp/permissions';
-import { expectOk } from '@vp/testing/result';
+import type { UserContext } from '@vp/permission-rules';
 import type { LightMyRequestResponse } from 'fastify';
 import { uuidv7 } from 'uuidv7';
 import {

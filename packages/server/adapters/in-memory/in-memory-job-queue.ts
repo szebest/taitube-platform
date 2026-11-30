@@ -1,3 +1,4 @@
+import { attemptsFor } from '@kit/errors';
 import {
   JobQueue,
   type JobSchedulerInfo,
@@ -7,15 +8,10 @@ import {
   type QueueJobOptions,
   type QueueWorkerOptions,
   type UpsertJobSchedulerOptions,
-} from '@vp/core/ports';
+} from '@kit/ports';
+import { type Result, err, ok } from '@kit/result';
 import { JOB_PRIORITY } from '@vp/domain';
-import {
-  type QueueUnavailable,
-  attemptsFor,
-  errorCodeRegistry,
-  queueUnavailable,
-} from '@vp/errors';
-import { type Result, err, ok } from '@vp/result';
+import { type QueueUnavailable, errorCodeRegistry, queueUnavailable } from '@vp/error-codes';
 
 export class InMemoryJobQueue extends JobQueue {
   private readonly name: string;

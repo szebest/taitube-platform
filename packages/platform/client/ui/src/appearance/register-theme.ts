@@ -6,9 +6,10 @@ import {
   type ThemeContrastFailure,
   TOKEN_GROUPS,
   themeCss,
-} from '@vp/design-tokens';
-import { ErrorCodes, type Failure, type InputFailure } from '@vp/errors';
-import { andThen, err, map, ok, type Result, tryCatch } from '@vp/result';
+} from '@kit/design-tokens';
+import { type Failure, type InputFailure } from '@kit/errors';
+import { andThen, err, map, ok, type Result, tryCatch } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { ramps } from '../tokens/ref';
 import { appearance } from './registry';
 

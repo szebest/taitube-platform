@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { type Fmp4Fragment, Fmp4FragmentSplitter } from '../fmp4-fragments';
 
 function box(type: string, payload: number[]): Uint8Array {

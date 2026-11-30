@@ -1,6 +1,6 @@
 import { CREATOR_LIBRARY_SORTS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { VIDEO_DESCRIPTION_MAX_LENGTH, VIDEO_TITLE_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { VIDEO_DESCRIPTION_MAX_LENGTH, VIDEO_TITLE_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { CursorSchema, PageLimitSchema } from './pagination';

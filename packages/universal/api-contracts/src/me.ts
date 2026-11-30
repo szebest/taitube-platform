@@ -1,6 +1,6 @@
 import { COUNTRIES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { ROLES } from '@vp/permissions';
+import { ErrorCodes } from '@vp/error-codes';
+import { ROLES } from '@vp/permission-rules';
 import { z } from 'zod';
 import { BannerLinkSchema } from './channel-images';
 import { ChannelLinkSchema, OwnerChannelSchema } from './channels';

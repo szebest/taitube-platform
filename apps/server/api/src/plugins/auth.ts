@@ -1,4 +1,6 @@
 import * as crypto from 'node:crypto';
+import { PermanentError } from '@kit/errors';
+import { type Result, andThen, assertNever, err, isErr, ok } from '@kit/result';
 import {
   CHANNEL_HEADER,
   contracts,
@@ -18,12 +20,10 @@ import type { AppConfig, AuthConfig } from '@vp/env-schema';
 import {
   type CacheUnavailable,
   ErrorCodes,
-  PermanentError,
   type WatchPartyCredentialInvalid,
   watchPartyCredentialInvalid,
-} from '@vp/errors';
-import { type UserContext, parseRole } from '@vp/permissions';
-import { type Result, andThen, assertNever, err, isErr, ok } from '@vp/result';
+} from '@vp/error-codes';
+import { type UserContext, parseRole } from '@vp/permission-rules';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
 import type { ServiceSet } from '../composition/services.module';

@@ -1,3 +1,4 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
   createMemoryHistory,
@@ -8,7 +9,6 @@ import {
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { updateCreatorVideo } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { account, apiServer, mockEndpoint, VIDEO_ID, video } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

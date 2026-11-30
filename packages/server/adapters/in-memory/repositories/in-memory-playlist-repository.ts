@@ -1,3 +1,4 @@
+import { type Result, isErr, ok, unwrapOr } from '@kit/result';
 import type {
   AddPlaylistItemOutcome,
   ListPublicPlaylistsOptions,
@@ -20,9 +21,8 @@ import {
   appendPosition,
   renumberPositions,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { type UserContext, canReadPlaylist } from '@vp/permissions';
-import { type Result, isErr, ok, unwrapOr } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import { type UserContext, canReadPlaylist } from '@vp/permission-rules';
 import { byKeysetDesc, isKeysetBefore } from './keyset';
 import { type VideoLookups, channelCard, watchableVideo } from './watchable-video';
 

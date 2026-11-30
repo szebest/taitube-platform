@@ -1,3 +1,5 @@
+import { MS_PER_SECOND } from '@kit/primitives/time';
+import { type Result, err, ok } from '@kit/result';
 import {
   MultipartStorage,
   type StorageClient,
@@ -7,9 +9,7 @@ import {
   type StoragePresignedPartParams,
   type StorageUploadedPartInfo,
 } from '@vp/core/ports';
-import { MS_PER_SECOND } from '@vp/domain/time';
-import { type StorageUnavailable, storageUnavailable } from '@vp/errors';
-import { type Result, err, ok } from '@vp/result';
+import { type StorageUnavailable, storageUnavailable } from '@vp/error-codes';
 
 interface InFlightPart {
   partNumber: number;

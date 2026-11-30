@@ -1,4 +1,5 @@
-import { ErrorCodes, isInputFailure } from '@vp/errors';
+import { isInputFailure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { invalidCommentContent, invalidReportNote } from '../failures';
 
 describe('@vp/validation: comment failures', () => {

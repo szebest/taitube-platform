@@ -1,3 +1,4 @@
+import { err, isErr, ok, type Result } from '@kit/result';
 import type {
   ChannelRepositoryPort,
   LiveStreamRepositoryPort,
@@ -10,9 +11,8 @@ import {
   liveStreamNotFound,
   type VideoReadRequiresAuth,
 } from '@vp/domain-rules';
-import { type DatabaseUnavailable, ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { err, isErr, ok, type Result } from '@vp/result';
+import { type DatabaseUnavailable, ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export interface LiveAccessDeps {
   liveStreams: LiveStreamRepositoryPort;

@@ -1,3 +1,4 @@
+import { type Result, ok, unwrapOr } from '@kit/result';
 import type {
   ChannelRepositoryPort,
   RisingVideosOptions,
@@ -6,8 +7,7 @@ import type {
   VideoViewRepositoryPort,
 } from '@vp/core/repositories';
 import { RISING, isPublicFeedEligible, rankRising } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { type Result, ok, unwrapOr } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 export interface RisingVideosLookups {
   videosRepo: { getAllVideos(): VideoRecord[] };

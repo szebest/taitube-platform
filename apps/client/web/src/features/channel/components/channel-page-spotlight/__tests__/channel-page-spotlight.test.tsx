@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import type { ChannelSpotlight } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { account, api, CHANNEL_ID, videoSummary } from '@vp/web-testing';
 import { renderPage } from '@vp/web-testing/server';
 import { AppProviders, signedIn } from '#app/__tests__/providers';

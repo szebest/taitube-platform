@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { defineFieldFailures, type FieldFailure } from './failures';
 
 export type InvalidField<D extends object = Record<never, never>> = FieldFailure<

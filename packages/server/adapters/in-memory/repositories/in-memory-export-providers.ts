@@ -1,4 +1,4 @@
-import type { Container } from '@vp/composition';
+import type { Container } from '@kit/composition';
 import type { Clock } from './clock';
 import { InMemoryDataExportRepository } from './in-memory-data-export-repository';
 import { Repo } from './in-memory-repo-tokens';

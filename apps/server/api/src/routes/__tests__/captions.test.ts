@@ -1,7 +1,7 @@
-import { mintToken } from '@vp/dev-token';
+import { mintToken } from '@kit/dev-token';
+import { expectOk } from '@kit/testing/result';
 import { MAX_CAPTION_FILE_BYTES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import type { LightMyRequestResponse } from 'fastify';
 import { type TestApp, bearer, buildTestApp } from '../../__tests__/test-app';
 import {

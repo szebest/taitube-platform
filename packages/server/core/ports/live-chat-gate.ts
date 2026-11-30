@@ -1,6 +1,6 @@
-import type { CacheUnavailable } from '@vp/errors';
-import type { Role } from '@vp/permissions';
-import type { Result } from '@vp/result';
+import type { Result } from '@kit/result';
+import type { CacheUnavailable } from '@vp/error-codes';
+import type { Role } from '@vp/permission-rules';
 
 /** Who a one-time chat token was issued to, and for which stream. */
 export interface LiveChatTicketGrant {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { FlowProducerPort, JobQueue } from '@vp/core/ports';
-import { expectOk } from '@vp/testing/result';
+import type { FlowProducerPort, JobQueue } from '@kit/ports';
+import { expectOk } from '@kit/testing/result';
 
 export interface FlowProducerSubject {
   readonly producer: FlowProducerPort;

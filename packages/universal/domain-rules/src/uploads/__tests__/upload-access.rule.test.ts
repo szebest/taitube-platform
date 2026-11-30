@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { decideUploadAccess } from '../upload-access.rule';
 
 const OWNER: UserContext = { id: 'u-owner', role: 'USER' };

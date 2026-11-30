@@ -1,6 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import { act } from '@testing-library/react';
 import { abortUpload, completeUpload, startUpload } from '@vp/api-contracts';
-import { createQueryClient, myVideosQueryOptions } from '@vp/queries';
+import { myVideosQueryOptions } from '@vp/queries';
 import { api, apiServer, mockEndpoint, VIDEO_ID } from '@vp/web-testing';
 import { heldReply, renderMutation, runMutation } from '@vp/web-testing/dom';
 import axios from 'axios';

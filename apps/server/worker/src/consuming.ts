@@ -1,7 +1,7 @@
-import type { QueueJob } from '@vp/core/ports';
-import type { AnyFailure } from '@vp/errors';
-import { err, type Result } from '@vp/result';
-import { invalidField } from '@vp/validation';
+import type { AnyFailure } from '@kit/errors';
+import type { QueueJob } from '@kit/ports';
+import { err, type Result } from '@kit/result';
+import { invalidField } from '@vp/input-rules';
 import type { ZodType } from 'zod';
 
 /**

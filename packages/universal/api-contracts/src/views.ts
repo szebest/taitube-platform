@@ -1,5 +1,5 @@
-import { SECONDS_PER_DAY } from '@vp/domain/time';
-import { ErrorCodes } from '@vp/errors';
+import { SECONDS_PER_DAY } from '@kit/primitives/time';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { VideoIdParamSchema } from './video-resource';

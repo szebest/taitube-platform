@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   NewPlaylistInput,
   OwnedPlaylist,
@@ -8,9 +9,8 @@ import type {
   PublicPlaylist,
   ReorderSlot,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export type AddPlaylistItemOutcome = 'added' | 'present' | 'playlist-missing' | 'video-missing';
 

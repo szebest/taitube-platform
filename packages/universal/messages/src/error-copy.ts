@@ -1,4 +1,4 @@
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import type { ArgumentFreeKey } from './catalogue';
 
 /**

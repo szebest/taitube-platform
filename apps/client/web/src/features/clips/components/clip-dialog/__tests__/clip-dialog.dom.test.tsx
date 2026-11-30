@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { createClip } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { account, CLIP_ID, clip, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

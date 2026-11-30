@@ -1,6 +1,7 @@
-import type { JobQueue, QueueJob } from '@vp/core/ports';
+import type { JobQueue, QueueJob } from '@kit/ports';
+import { type Result, ignore, isErr, ok, unwrapOr } from '@kit/result';
 import type { Repositories } from '@vp/core/repositories';
-import type { DatabaseUnavailable, ErrorCode } from '@vp/errors';
+import type { DatabaseUnavailable, ErrorCode } from '@vp/error-codes';
 import {
   type NotifyJob,
   type ProbeJob,
@@ -8,7 +9,6 @@ import {
   ids,
   stagePolicies,
 } from '@vp/job-contracts';
-import { type Result, ignore, isErr, ok, unwrapOr } from '@vp/result';
 
 export interface ProbeFailureContext {
   repositories: Repositories;

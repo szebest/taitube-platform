@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { rejectHeldVideo } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { renderScreening, screeningCase } from '#app/features/admin/__tests__/screening.fixture';
 

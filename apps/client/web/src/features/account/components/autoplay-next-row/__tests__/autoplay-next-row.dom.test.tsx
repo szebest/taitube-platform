@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { updatePreferences } from '@vp/api-contracts';
 import { DEFAULT_PREFERENCES } from '@vp/domain/settings';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import type { HttpHandler } from 'msw/http';

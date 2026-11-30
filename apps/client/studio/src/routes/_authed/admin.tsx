@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { canAccessAdmin } from '@vp/permissions';
+import { canAccessAdmin } from '@vp/permission-rules';
 import { viewerOf } from '@vp/queries';
 import { AdminLayout } from '#app/features/admin';
 

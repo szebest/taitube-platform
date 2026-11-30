@@ -1,5 +1,5 @@
 import { ApiError } from '@vp/api-client';
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import { present } from '@vp/queries';
 import { z } from 'zod';
 

@@ -1,3 +1,4 @@
+import { type Result, fromPromise, map } from '@kit/result';
 import {
   type AppealRejectionInput,
   type ApproveHeldVideoInput,
@@ -14,8 +15,7 @@ import {
   ScreeningRepository,
 } from '@vp/core/repositories';
 import * as schema from '@vp/db';
-import { type DatabaseUnavailable, ErrorCodes, databaseUnavailable } from '@vp/errors';
-import { type Result, fromPromise, map } from '@vp/result';
+import { type DatabaseUnavailable, ErrorCodes, databaseUnavailable } from '@vp/error-codes';
 import { and, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm';
 import { decide, flagLatest, latestOf, resolveAppeal, selectCases } from './screening-queries';
 import type { PostgresDatabase } from './types';

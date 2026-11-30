@@ -19,7 +19,7 @@ import {
   revokeChannelInvite,
 } from '@vp/api-contracts';
 import type { ChannelRole } from '@vp/domain';
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import { createActingChannelStore } from '@vp/queries';
 import { channel, mockEndpoint, OWNER_ID, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';

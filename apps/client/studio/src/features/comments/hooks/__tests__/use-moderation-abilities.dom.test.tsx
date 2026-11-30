@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import type { ChannelRole } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { PermissionsProvider } from '@vp/permissions-react';
 import type { PropsWithChildren } from 'react';
 import { useModerationAbilities } from '../use-moderation-abilities';

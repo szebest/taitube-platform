@@ -1,3 +1,4 @@
+import { ok, type Result } from '@kit/result';
 import type {
   NewSystemLine,
   NewWatchPartyMember,
@@ -5,8 +6,7 @@ import type {
   WatchPartyMemberRepositoryPort,
 } from '@vp/core/repositories';
 import type { WatchPartyBan, WatchPartyMember } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import {
   assignmentKey,
   type InMemoryWatchPartyStore,

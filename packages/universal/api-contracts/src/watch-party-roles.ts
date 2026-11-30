@@ -1,6 +1,6 @@
 import { ROLE_EXPIRIES, ROLE_KINDS, WATCH_PARTY_PRESETS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { ROLE_NAME_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { ROLE_NAME_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import {

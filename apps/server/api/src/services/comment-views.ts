@@ -1,6 +1,6 @@
 import type { CommentView, CreatorInboxCommentView } from '@vp/api-contracts';
 import type { CommentThread, CreatorInboxComment } from '@vp/domain';
-import { type UserContext, canModerateComment } from '@vp/permissions';
+import { type UserContext, canModerateComment } from '@vp/permission-rules';
 
 type ModerationView = Pick<CommentView, 'status' | 'moderation'>;
 

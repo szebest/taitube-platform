@@ -1,6 +1,6 @@
+import { assertNever } from '@kit/result';
 import type { LiveChatMessageView, LiveChatMode, LiveChatServerFrame } from '@vp/api-contracts';
-import { type ErrorCode, ErrorCodes, isErrorCode } from '@vp/errors';
-import { assertNever } from '@vp/result';
+import { type ErrorCode, ErrorCodes, isErrorCode } from '@vp/error-codes';
 
 type LiveChatLineState = 'sent' | 'pending' | 'failed' | 'removed';
 

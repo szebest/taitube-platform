@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { JobQueue, QueueJob } from '@vp/core/ports';
-import { expectOk } from '@vp/testing/result';
+import type { JobQueue, QueueJob } from '@kit/ports';
+import { expectOk } from '@kit/testing/result';
 
 export interface JobQueueSubject {
   readonly queue: JobQueue;

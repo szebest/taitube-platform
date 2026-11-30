@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { VIDEO_TITLE_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { VIDEO_TITLE_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { VideoVisibilitySchema } from './video-resource';

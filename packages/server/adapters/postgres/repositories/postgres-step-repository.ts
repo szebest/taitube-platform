@@ -1,3 +1,4 @@
+import { type Result, fromPromise, map } from '@kit/result';
 import {
   type ClaimStepOptions,
   type ClaimStepResult,
@@ -10,8 +11,7 @@ import {
   StepRepository,
 } from '@vp/core/repositories';
 import * as schema from '@vp/db';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import { type Result, fromPromise, map } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import type { PostgresDatabase } from './types';
 

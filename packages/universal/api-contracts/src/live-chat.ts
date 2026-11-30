@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { CHAT_MESSAGE_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { CHAT_MESSAGE_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { LiveChatModeSchema, LiveStreamIdParamSchema } from './live';

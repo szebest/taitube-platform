@@ -1,5 +1,6 @@
-import { asThrowable, errorCodeRegistry } from '@vp/errors';
-import { type Result, err, fromPromise, isErr, ok, tryCatch } from '@vp/result';
+import { asThrowable } from '@kit/errors';
+import { type Result, err, fromPromise, isErr, ok, tryCatch } from '@kit/result';
+import { errorCodeRegistry } from '@vp/error-codes';
 import { z } from 'zod';
 import type { SeedFailure } from './failure';
 import type { SeedPorts } from './ports';

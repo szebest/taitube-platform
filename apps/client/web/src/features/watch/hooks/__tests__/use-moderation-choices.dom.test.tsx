@@ -1,8 +1,8 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { PermissionsProvider } from '@vp/permissions-react';
-import { createQueryClient } from '@vp/queries';
 import { CHANNEL_ID, OWNER_ID } from '@vp/web-testing';
 import type { PropsWithChildren } from 'react';
 import { comment, OTHER_ID, viewerAccount } from '#app/__tests__/comment-fixtures';

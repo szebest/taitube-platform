@@ -1,5 +1,5 @@
-import type { UserContext } from '@vp/permissions';
-import { canUpdateVideo } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
+import { canUpdateVideo } from '@vp/permission-rules';
 import { CaslAuthorizationAdapter } from '../casl-authorization-adapter';
 
 describe('CaslAuthorizationAdapter', () => {

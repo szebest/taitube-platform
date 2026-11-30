@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { removeChannelMember } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { account, mockEndpoint, problemReply } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';
 import { serveLibrary } from '#app/__tests__/library-api.fixture';

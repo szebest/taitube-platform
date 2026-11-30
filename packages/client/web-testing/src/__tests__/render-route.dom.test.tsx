@@ -10,7 +10,7 @@ import {
 import { screen } from '@testing-library/react';
 import { createApiClient } from '@vp/api-client';
 import { getFeed, getVideo } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { HttpResponse } from 'msw/http';
 import { VIDEO_ID, videoSummary } from '../fixtures';
 import { createEndpointMocks, problemReply } from '../mock-endpoint';

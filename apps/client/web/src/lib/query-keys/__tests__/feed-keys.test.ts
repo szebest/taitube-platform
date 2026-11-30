@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { getFeed, getShorts, getSubscriptionFeed } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint, VIDEO_ID, videoSummary } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import {

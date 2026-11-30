@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import type { HomeShelf } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, videoSummary } from '@vp/web-testing';
 import { renderPage } from '@vp/web-testing/server';
 import { AppProvidersWithToasts, signedInWithToasts } from '#app/__tests__/providers';

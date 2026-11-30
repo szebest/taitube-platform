@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { listAdminVideos } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw';
 import { adminVideo, renderModeration } from '#app/features/admin/__tests__/moderation.fixture';

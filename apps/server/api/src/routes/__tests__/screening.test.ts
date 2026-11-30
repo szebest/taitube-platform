@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { ABSENT, closeSharedCommentsApp } from '../../__tests__/comments-app';
 import {
   AS_SCREENING,

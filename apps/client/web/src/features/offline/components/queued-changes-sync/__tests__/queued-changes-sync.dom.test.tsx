@@ -1,6 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, waitFor } from '@testing-library/react';
-import { createQueryClient, videoQueryOptions } from '@vp/queries';
+import { videoQueryOptions } from '@vp/queries';
 import { api, VIDEO_ID } from '@vp/web-testing';
 import { AppProviders } from '#app/__tests__/providers';
 import { SYNC_CHANNEL, type SyncMessage } from '#app/integrations/service-worker/sync-messages';

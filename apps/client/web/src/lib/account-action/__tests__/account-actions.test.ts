@@ -1,4 +1,4 @@
-import { getUserPermissions } from '@vp/permissions';
+import { getUserPermissions } from '@vp/permission-rules';
 import { ACCOUNT_ACTION_RULES, ACCOUNT_ACTIONS } from '../account-actions';
 
 describe('apps/client/web: account actions', () => {

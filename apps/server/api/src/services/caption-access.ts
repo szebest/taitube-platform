@@ -1,3 +1,4 @@
+import { type Result, andThen } from '@kit/result';
 import type { VideoRepository } from '@vp/core/repositories';
 import type { Video } from '@vp/domain';
 import {
@@ -6,9 +7,8 @@ import {
   decideCaptionsManage,
   decideCaptionsRead,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, andThen } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export type CaptionAccessFailure = ReadVideoFailure | DatabaseUnavailable;
 

@@ -1,3 +1,4 @@
+import { andThen, andThenAsync, err, map, ok, type Result } from '@kit/result';
 import type { Repositories } from '@vp/core/repositories';
 import {
   type EffectivePermissions,
@@ -11,13 +12,16 @@ import {
   type WatchPartyRoleRecord,
   type WatchPartyRoom,
 } from '@vp/domain';
-import { type DatabaseUnavailable, type WatchPartyNotFound, watchPartyNotFound } from '@vp/errors';
+import {
+  type DatabaseUnavailable,
+  type WatchPartyNotFound,
+  watchPartyNotFound,
+} from '@vp/error-codes';
 import {
   getWatchPartyPermissions,
   toWatchPartyViewer,
   type WatchPartyAbility,
-} from '@vp/permissions';
-import { andThen, andThenAsync, err, map, ok, type Result } from '@vp/result';
+} from '@vp/permission-rules';
 import { memberKeyOfCaller, type PartyCaller, principalOf } from './party-caller';
 
 /** A room as one caller sees it: their seat, their roles and the ability built from them. */

@@ -1,11 +1,11 @@
+import { ok, type Result } from '@kit/result';
 import type { ListSearchHistoryOptions, SearchHistoryRepositoryPort } from '@vp/core/repositories';
 import {
   type NewSearchHistoryEntry,
   SEARCH_HISTORY_LIMIT,
   type SearchHistoryEntry,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { byKeysetDesc, isKeysetBefore } from './keyset';
 
 const keysetOf = ({ searchedAt, id }: SearchHistoryEntry) => ({ sort: searchedAt, tie: id });

@@ -1,3 +1,4 @@
+import { createQueryClient } from '@kit/query';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   getPlaylist,
@@ -8,7 +9,6 @@ import {
   listSearchHistory,
   listWatchHistory,
 } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint, VIDEO_ID } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { WATCH_LATER_ID, watchLaterPlaylist } from '#app/__tests__/library-fixtures';

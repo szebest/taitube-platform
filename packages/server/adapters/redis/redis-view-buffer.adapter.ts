@@ -1,3 +1,4 @@
+import { type Result, andThen, andThenAsync, err, fromPromise, map, ok } from '@kit/result';
 import type {
   PlaybackWatch,
   PlaybackWatchOutcome,
@@ -7,9 +8,8 @@ import type {
   ViewRecordOutcome,
 } from '@vp/core/ports';
 import { RETENTION_STEP_PERCENT, type ViewBatch } from '@vp/domain';
-import { type CacheUnavailable, cacheUnavailable } from '@vp/errors';
+import { type CacheUnavailable, cacheUnavailable } from '@vp/error-codes';
 import { CacheKeys } from '@vp/events';
-import { type Result, andThen, andThenAsync, err, fromPromise, map, ok } from '@vp/result';
 import type { Redis } from 'ioredis';
 import {
   countsFromBuffer,

@@ -1,12 +1,12 @@
+import { useT } from '@kit/intl-react';
 import { Link, useMatchRoute } from '@tanstack/react-router';
-import { useT } from '@vp/intl-react';
 import {
   canModerateComments,
   canReadAnalytics,
   canReadChannelTeam,
   canUpdateLiveStream,
   canUpdateVideo,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 import { Can } from '@vp/permissions-react';
 import { useAccount } from '@vp/queries';
 import type { ReactNode } from 'react';

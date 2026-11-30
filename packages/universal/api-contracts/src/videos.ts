@@ -1,6 +1,6 @@
-import { ErrorCodes } from '@vp/errors';
-import { Base64UrlCursorCodec } from '@vp/pagination';
-import { VIDEO_DESCRIPTION_MAX_LENGTH, VIDEO_TITLE_BOUNDS } from '@vp/validation';
+import { Base64UrlCursorCodec } from '@kit/pagination';
+import { ErrorCodes } from '@vp/error-codes';
+import { VIDEO_DESCRIPTION_MAX_LENGTH, VIDEO_TITLE_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { CursorSchema, PageLimitSchema } from './pagination';

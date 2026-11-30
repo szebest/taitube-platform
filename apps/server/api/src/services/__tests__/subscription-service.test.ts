@@ -1,3 +1,6 @@
+import { Paginator } from '@kit/pagination';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import {
   InMemoryChannelHandleHistoryRepository,
   InMemoryChannelRepository,
@@ -10,11 +13,8 @@ import {
   InMemoryVideoRepository,
   InMemoryWatchHistoryRepository,
 } from '@vp/adapters/in-memory';
-import { ErrorCodes, cacheUnavailable } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
-import type { UserContext } from '@vp/permissions';
-import { err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes, cacheUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { SubscriptionService } from '../subscription-service';
 import { ViewerProgress } from '../viewer-progress';
 import { TEST_CDN, TEST_SPRITE } from './service-deps';

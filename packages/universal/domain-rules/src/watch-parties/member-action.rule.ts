@@ -1,15 +1,15 @@
+import { andThen, err, ok, type Result } from '@kit/result';
 import type { WatchPartyPermission } from '@vp/domain';
 import {
   type WatchPartyPermissionMissing,
   type WatchPartyRoleEscalation,
   watchPartyRoleEscalation,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import {
   canActOnMember,
   type WatchPartyAbility,
   type WatchPartyMemberSubject,
-} from '@vp/permissions';
-import { andThen, err, ok, type Result } from '@vp/result';
+} from '@vp/permission-rules';
 import { requireRoomPermission } from './permission.rule';
 
 export type MemberAction = 'kick' | 'ban' | 'moderate';

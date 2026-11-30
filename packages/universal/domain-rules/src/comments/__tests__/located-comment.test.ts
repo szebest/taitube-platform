@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { isErr, isOk } from '@vp/result';
+import { isErr, isOk } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { aComment, aVideo } from '../../__tests__/entities';
 import { locateComment } from '../located-comment';
 

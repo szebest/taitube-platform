@@ -1,4 +1,4 @@
-import type { AppAbility, AppAction, AppSubjects, UserContext } from '@vp/permissions';
+import type { AppAbility, AppAction, AppSubjects, UserContext } from '@vp/permission-rules';
 
 export type PermissionCheckFn<P> = (params: P) => boolean;
 

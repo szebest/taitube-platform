@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { VIDEO_ID, api } from '@vp/web-testing';
 import {
   creatorScreening,

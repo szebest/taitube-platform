@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { ProblemSchema, problemResponse } from '../problem';
 
 const problem = {

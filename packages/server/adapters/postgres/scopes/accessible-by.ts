@@ -1,6 +1,6 @@
 import { playlists, videos } from '@vp/db';
 import { PUBLIC_FEED_VISIBILITY } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { type SQL, eq } from 'drizzle-orm';
 import { type Viewer, rulesToSql } from './rules-to-sql';
 import { notDeletedScope } from './soft-delete';

@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { bulkModerateComments } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint } from '@vp/web-testing';
 import { renderMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

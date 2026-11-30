@@ -1,3 +1,4 @@
+import { err, isErr, map, ok, type Result } from '@kit/result';
 import type { PreferencesView, UpdatePreferencesBody } from '@vp/api-contracts';
 import type { UserPreferencesRepositoryPort } from '@vp/core/repositories';
 import {
@@ -8,9 +9,8 @@ import {
   type UpdatePreferencesFailure,
 } from '@vp/domain-rules';
 import { PREFERENCE_SECTIONS, type PreferenceSection } from '@vp/domain/settings';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { err, isErr, map, ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { toPreferencesView } from './preferences-views';
 
 export interface PreferencesServiceDeps {

@@ -1,11 +1,11 @@
+import { VideoCard } from '@vp/components';
+import { Format, useFormat, useT } from '@kit/intl-react';
+import { Button, Icon } from '@kit/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { VideoSummary } from '@vp/api-contracts';
-import { VideoCard } from '@vp/components';
-import { publishedAt } from '@vp/intl';
-import { Format, useFormat, useT } from '@vp/intl-react';
+import { publishedAt } from '@vp/intl-formats';
 import { useAccount, useApi } from '@vp/queries';
-import { Button, Icon } from '@vp/ui';
 import {
   ChannelSpotlight,
   type ChannelSpotlightSource,

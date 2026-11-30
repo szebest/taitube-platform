@@ -1,5 +1,5 @@
 import { type Comment, type NewChannelAuditEntry, commentModerationAudit } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 
 /** Deleting a comment is silent in the log, and the author's own delete is not moderation at all. */
 export function deletionAudit(

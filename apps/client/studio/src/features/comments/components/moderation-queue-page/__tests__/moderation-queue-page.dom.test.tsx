@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { inboxComment } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { heldComment, renderQueue } from '#app/features/comments/__tests__/render-queue';

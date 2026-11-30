@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import type { Account } from '@vp/api-contracts';
-import type { ErrorCode } from '@vp/errors';
+import type { ErrorCode } from '@vp/error-codes';
 import { account } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import type { HttpHandler } from 'msw/http';

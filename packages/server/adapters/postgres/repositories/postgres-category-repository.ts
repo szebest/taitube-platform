@@ -1,3 +1,4 @@
+import { err, fromPromise, map, ok, type Result } from '@kit/result';
 import type { CategoryRepositoryPort } from '@vp/core/repositories';
 import { categories, videos } from '@vp/db';
 import type {
@@ -12,8 +13,7 @@ import {
   categorySlugConflict,
   type DatabaseUnavailable,
   databaseUnavailable,
-} from '@vp/errors';
-import { err, fromPromise, map, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
 import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { isUniqueViolation } from '../pg-errors';

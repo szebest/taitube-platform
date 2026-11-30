@@ -1,6 +1,6 @@
 import { WEBHOOK_EVENTS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { WEBHOOK_URL_MAX_LENGTH } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { WEBHOOK_URL_MAX_LENGTH } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 

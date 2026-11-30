@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { MutationObserver } from '@tanstack/react-query';
 import { getMySpotlight, setMySpotlight } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, CHANNEL_ID, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw';
 import { saveSpotlightMutationOptions, spotlightQueryOptions } from '../channel-spotlight';

@@ -1,6 +1,7 @@
-import { ErrorCodes, type Failure } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, ok } from '@vp/result';
+import { type Failure } from '@kit/errors';
+import { type Result, err, ok } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 type Unauthorized = Failure<typeof ErrorCodes.UNAUTHORIZED, { action: string; subject: string }>;
 

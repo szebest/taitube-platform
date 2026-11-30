@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { listCaptions } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { videoKeys } from '@vp/queries';
 import { VIDEO_ID, apiServer, captionTrack, mockEndpoint, problemReply } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';

@@ -1,7 +1,7 @@
+import { isErr, ok, type Result } from '@kit/result';
 import type { UserEventRepository } from '@vp/core/repositories';
 import { type CommentThread, commentCreated, commentHeld, type NewCommentInput } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { isErr, ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 interface Announcement {
   created: CommentThread;

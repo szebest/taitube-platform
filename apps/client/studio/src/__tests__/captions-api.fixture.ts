@@ -10,7 +10,7 @@ import {
   updateCaptionSettings,
   uploadCaptionTrack,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { captionTrack, mockEndpoint, problemReply, transcript } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 

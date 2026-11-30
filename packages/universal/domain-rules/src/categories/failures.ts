@@ -1,6 +1,7 @@
-import { ErrorCodes, type Failure } from '@vp/errors';
+import { type Failure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 
-export { type CategorySlugConflict, categorySlugConflict } from '@vp/errors';
+export { type CategorySlugConflict, categorySlugConflict } from '@vp/error-codes';
 
 export type CategoryNotFound = Failure<typeof ErrorCodes.CATEGORY_NOT_FOUND, { idOrSlug: string }>;
 

@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   PublicFeedCursor,
   PublicFeedFilter,
@@ -8,9 +9,8 @@ import type {
   VideoTransitionTarget,
   VideoVisibility,
 } from '@vp/domain';
-import type { DatabaseUnavailable, ErrorCode } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable, ErrorCode } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import type { VideoEventRecord } from './event-repository';
 import type { NewOutboxInput } from './outbox-repository';
 import type { RenditionRecord } from './rendition-repository';

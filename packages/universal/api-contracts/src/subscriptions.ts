@@ -1,5 +1,5 @@
 import { NOTIFICATION_LEVELS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { ChannelIdParamSchema } from './channels';
 import { defineEndpoint } from './endpoint';

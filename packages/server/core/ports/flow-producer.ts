@@ -1,5 +1,5 @@
-import type { QueueUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { Result } from '@kit/result';
+import type { QueueUnavailable } from '@vp/error-codes';
 import type { HealthCheckable } from './health-checkable';
 import type { QueueJobOptions } from './job-queue';
 

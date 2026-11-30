@@ -1,3 +1,4 @@
+import { type Result, fromPromise, map } from '@kit/result';
 import type { ListLikedVideosOptions, VideoReactionRepositoryPort } from '@vp/core/repositories';
 import * as schema from '@vp/db';
 import { reactionDelta } from '@vp/domain';
@@ -8,9 +9,8 @@ import type {
   ReactionType,
   SetReactionResult,
 } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, fromPromise, map } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { drizzleWhere, keysetBefore, msTimestamp, watchableVideoScope } from '../scopes/index';

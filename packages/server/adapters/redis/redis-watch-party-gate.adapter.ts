@@ -1,3 +1,4 @@
+import { andThenAsync, fromPromise, isErr, map, ok, parseJson, type Result } from '@kit/result';
 import type {
   BudgetRule,
   GateAdmission,
@@ -5,10 +6,9 @@ import type {
   WatchPartyGatePort,
   WatchPartyTicketGrant,
 } from '@vp/core/ports';
-import { type CacheUnavailable, cacheUnavailable } from '@vp/errors';
+import { type CacheUnavailable, cacheUnavailable } from '@vp/error-codes';
 import { CacheKeys } from '@vp/events';
-import { ROLES } from '@vp/permissions';
-import { andThenAsync, fromPromise, isErr, map, ok, parseJson, type Result } from '@vp/result';
+import { ROLES } from '@vp/permission-rules';
 import type { Redis } from 'ioredis';
 import { z } from 'zod';
 import { PartyPrincipalSchema } from './party-principal-schema';

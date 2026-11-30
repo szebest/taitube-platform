@@ -1,4 +1,5 @@
-import { createMetricsRegistry, createWatchPartyMetrics } from '@vp/observability';
+import { createMetricsRegistry } from '@kit/observability';
+import { createWatchPartyMetrics } from '@vp/pipeline-metrics';
 import { addToTally, emptyTally, publishTally } from '../watch-party-sweep-gauges';
 import { reading } from './watch-party-test-deps';
 

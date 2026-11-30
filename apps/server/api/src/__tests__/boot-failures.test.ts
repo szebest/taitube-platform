@@ -1,18 +1,18 @@
-import { InMemoryCacheClient, InMemoryJobQueue } from '@vp/adapters/in-memory';
 import type {
   JobSchedulerTemplate,
   PatternMessageListener,
   UpsertJobSchedulerOptions,
-} from '@vp/core/ports';
+} from '@kit/ports';
+import { type Result, err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { InMemoryCacheClient, InMemoryJobQueue } from '@vp/adapters/in-memory';
 import {
   type CacheUnavailable,
   ErrorCodes,
   type QueueUnavailable,
   cacheUnavailable,
   queueUnavailable,
-} from '@vp/errors';
-import { type Result, err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+} from '@vp/error-codes';
 import { buildTestApp, inMemoryQueues } from './test-app';
 
 class UnsubscribableCache extends InMemoryCacheClient {

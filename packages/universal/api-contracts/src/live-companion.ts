@@ -1,5 +1,5 @@
 import { LIVE_CHAT_SLOW_MODE_MAX_SECONDS, LIVE_STREAM_STATUSES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { LiveChatModeSchema } from './live';

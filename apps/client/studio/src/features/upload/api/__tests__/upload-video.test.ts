@@ -5,7 +5,7 @@ import {
   issueUploadParts,
   startUpload,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { api, apiServer, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import axios from 'axios';
 import { HttpResponse } from 'msw/http';

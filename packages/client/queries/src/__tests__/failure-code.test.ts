@@ -1,5 +1,5 @@
 import { ApiError } from '@vp/api-client';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { failureCode } from '../failure-code';
 
 describe('@vp/queries: failureCode', () => {

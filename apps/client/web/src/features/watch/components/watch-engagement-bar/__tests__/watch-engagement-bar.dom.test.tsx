@@ -1,3 +1,4 @@
+import { writeCookie } from '@kit/ui';
 import { screen } from '@testing-library/react';
 import {
   type ContractResult,
@@ -5,8 +6,7 @@ import {
   setReaction,
   subscribeToChannel,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { writeCookie } from '@vp/ui';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   account,
   CHANNEL_ID,

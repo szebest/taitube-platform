@@ -1,3 +1,4 @@
+import { type Result, andThenAsync, err, isErr, map, ok } from '@kit/result';
 import type { ChannelSpotlight, ChannelSpotlightSettings } from '@vp/api-contracts';
 import type {
   ChannelAuditRepositoryPort,
@@ -22,10 +23,9 @@ import {
   decideSpotlightVideo,
   isSpotlightable,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, andThenAsync, err, isErr, map, ok } from '@vp/result';
-import { type InvalidField, invalidField } from '@vp/validation';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import { type InvalidField, invalidField } from '@vp/input-rules';
+import type { UserContext } from '@vp/permission-rules';
 import type { ChannelIdentityService } from './channel-identity-service';
 import type { VideoService, VideoSummaryView } from './video-service';
 

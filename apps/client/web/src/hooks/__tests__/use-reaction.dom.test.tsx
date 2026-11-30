@@ -1,3 +1,5 @@
+import { createQueryClient } from '@kit/query';
+import { ToastProvider } from '@kit/ui';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
   createMemoryHistory,
@@ -10,9 +12,7 @@ import {
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { getMyReaction, setReaction } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
-import { ToastProvider } from '@vp/ui';
+import { ErrorCodes } from '@vp/error-codes';
 import { account, apiServer, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import type { ComponentType, PropsWithChildren } from 'react';

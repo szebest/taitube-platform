@@ -1,5 +1,5 @@
 import { ApiError } from '@vp/api-client';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { commentRefusal } from '../comment-refusal';
 
 function refused(code: string, errors?: unknown[], retryAfterMs?: number) {

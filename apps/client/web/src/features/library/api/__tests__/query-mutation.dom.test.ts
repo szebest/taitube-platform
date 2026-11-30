@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { useMutation } from '@tanstack/react-query';
 import { clearSearchHistory } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

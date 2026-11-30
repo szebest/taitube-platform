@@ -1,3 +1,5 @@
+import type { Logger } from '@kit/logger';
+import { type Result, err, isErr, map, ok, unwrapOr } from '@kit/result';
 import { type StreamResume, UserEventFrameSchema } from '@vp/api-contracts';
 import type {
   EventRepository,
@@ -13,11 +15,9 @@ import type {
 import { VIDEO_LIFECYCLE_EDGES } from '@vp/domain';
 import { type ReadVideoFailure, decideVideoRead, publicReadFailure } from '@vp/domain-rules';
 import type { CdnBase } from '@vp/env-schema';
-import type { CacheUnavailable, DatabaseUnavailable } from '@vp/errors';
+import type { CacheUnavailable, DatabaseUnavailable } from '@vp/error-codes';
 import { userChannel, videoChannel } from '@vp/events';
-import type { Logger } from '@vp/logger';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, isErr, map, ok, unwrapOr } from '@vp/result';
+import type { UserContext } from '@vp/permission-rules';
 import type { SseFrame, SseLogRead } from './sse-connection';
 import { helloFrame, userFrame } from './sse-frames';
 import { playbackUrl } from './video-views';

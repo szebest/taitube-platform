@@ -1,5 +1,5 @@
 import { FEATURED_SOURCES, FEATURED_VIDEOS_MAX } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { ChannelHandleParamSchema } from './channels';
 import { defineEndpoint } from './endpoint';

@@ -8,6 +8,8 @@ import {
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { MS_PER_SECOND } from '@kit/primitives/time';
+import { type Result, err, fromPromise, map, ok } from '@kit/result';
 import {
   MultipartStorage,
   type StorageCompletePartInput,
@@ -16,9 +18,7 @@ import {
   type StoragePresignedPartParams,
   type StorageUploadedPartInfo,
 } from '@vp/core/ports';
-import { MS_PER_SECOND } from '@vp/domain/time';
-import { type StorageUnavailable, storageUnavailable } from '@vp/errors';
-import { type Result, err, fromPromise, map, ok } from '@vp/result';
+import { type StorageUnavailable, storageUnavailable } from '@vp/error-codes';
 import { isNotFound } from './s3-config';
 import { S3StorageClient, type S3StorageClientConfig } from './s3-storage-client';
 

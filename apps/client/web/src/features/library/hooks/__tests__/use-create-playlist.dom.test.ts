@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { addPlaylistItem, createPlaylist } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { apiServer, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { playlistDetail, uuid } from '#app/__tests__/library-fixtures';

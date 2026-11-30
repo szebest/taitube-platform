@@ -7,7 +7,7 @@ import {
   SECONDS_PER_DAY,
   SECONDS_PER_HOUR,
   SECONDS_PER_MINUTE,
-} from '@vp/domain/time';
+} from '@kit/primitives/time';
 
 describe('packages/domain: time units', () => {
   it.each([

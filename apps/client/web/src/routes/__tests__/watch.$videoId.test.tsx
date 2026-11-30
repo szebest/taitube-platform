@@ -1,6 +1,6 @@
 import { hashKey } from '@tanstack/react-query';
 import { getChannel, getRelatedVideos, getVideo } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { videoQueryOptions } from '@vp/queries';
 import {
   api,

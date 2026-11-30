@@ -1,3 +1,4 @@
+import { fromPromise, map, ok, type Result } from '@kit/result';
 import type {
   CreateExportOutcome,
   DataExportListQuery,
@@ -14,9 +15,8 @@ import {
   type NewChannelAuditEntry,
   type NewDataExport,
 } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
 import { exportOutbox } from '@vp/job-contracts';
-import { fromPromise, map, ok, type Result } from '@vp/result';
 import { and, asc, desc, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm';
 import { keysetBefore, msTimestamp } from '../scopes/index';
 import { appendChannelAudit } from './channel-audit-writes';

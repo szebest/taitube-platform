@@ -1,11 +1,11 @@
+import { getDevJwks, mintToken } from '@kit/dev-token';
+import { err } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import { DevTokenVerifier } from '@vp/adapters/auth';
 import { InMemoryPartyGuestSessions, InMemoryRepositories } from '@vp/adapters/in-memory';
 import { CHANNEL_HEADER } from '@vp/api-contracts';
-import { getDevJwks, mintToken } from '@vp/dev-token';
 import { type AuthConfig, inProcessAppConfig } from '@vp/env-schema';
-import { databaseUnavailable } from '@vp/errors';
-import { err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
+import { databaseUnavailable } from '@vp/error-codes';
 import fastify, { type FastifyInstance } from 'fastify';
 import { channelServiceDeps } from '../../services/__tests__/service-deps';
 import { ChannelService } from '../../services/channel-service';

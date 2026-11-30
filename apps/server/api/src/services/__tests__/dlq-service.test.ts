@@ -1,10 +1,11 @@
+import { type AnyFailure } from '@kit/errors';
+import { Paginator } from '@kit/pagination';
+import type { JobQueue } from '@kit/ports';
+import type { Result } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryJobQueue, InMemoryRepositories } from '@vp/adapters/in-memory';
-import type { JobQueue } from '@vp/core/ports';
-import { type AnyFailure, ErrorCodes } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
-import type { UserContext } from '@vp/permissions';
-import type { Result } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { DlqService } from '../dlq-service';
 
 const ADMIN: UserContext = { id: '00000000-0000-7000-8000-000000000003', role: 'ADMIN' };

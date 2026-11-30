@@ -1,6 +1,6 @@
-import { ErrorCodes } from '@vp/errors';
-import { err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
+import { err } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { ACCENT_GROUNDS, deriveAccent, groundsInsideAccentBand } from '../accent';
 import { toOklch } from '../color/oklch';
 import { compositeOver, parseGround } from '../color/rgb';

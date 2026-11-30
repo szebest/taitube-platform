@@ -1,10 +1,11 @@
+import { type Failure } from '@kit/errors';
+import { err, isErr, ok, type Result } from '@kit/result';
 import type { WatchPartyTicketGrant } from '@vp/core/ports';
 import { admissionLimit, effectiveCapacity, memberKeyOf, type MemberKind } from '@vp/domain';
 import {
   type CacheUnavailable,
   type DatabaseUnavailable,
   ErrorCodes,
-  type Failure,
   type WatchPartyBanned,
   type WatchPartyClosed,
   type WatchPartyFull,
@@ -15,8 +16,7 @@ import {
   watchPartyFull,
   watchPartyNotFound,
   watchPartyTicketInvalid,
-} from '@vp/errors';
-import { err, isErr, ok, type Result } from '@vp/result';
+} from '@vp/error-codes';
 import { uuidv7 } from 'uuidv7';
 import type { PatternHub } from '../pattern-hub';
 import type { PartyCaller } from './party-caller';

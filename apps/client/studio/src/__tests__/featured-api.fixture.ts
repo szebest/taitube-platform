@@ -5,7 +5,7 @@ import {
   setChannelFeatured,
   type VideoSummary,
 } from '@vp/api-contracts';
-import type { ErrorCodes } from '@vp/errors';
+import type { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { creatorVideo, videoIdOf } from './creator-video.fixture';

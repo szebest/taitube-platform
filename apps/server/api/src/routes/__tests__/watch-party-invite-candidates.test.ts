@@ -1,6 +1,6 @@
-import { MS_PER_DAY, MS_PER_HOUR } from '@vp/domain/time';
-import { ErrorCodes } from '@vp/errors';
-import { expectOk } from '@vp/testing/result';
+import { MS_PER_DAY, MS_PER_HOUR } from '@kit/primitives/time';
+import { expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   type Account,
   buildRoomApp,

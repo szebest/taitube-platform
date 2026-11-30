@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { getChannel, getOwnRestriction, listMyCommentRemovals } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { CHANNEL_ID, channel, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import { type HttpHandler, HttpResponse } from 'msw/http';

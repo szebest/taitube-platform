@@ -1,3 +1,4 @@
+import { type Result, isErr, ok } from '@kit/result';
 import type {
   ChannelRepositoryPort,
   ListLikedVideosOptions,
@@ -13,9 +14,8 @@ import type {
   SetReactionResult,
   VideoReaction,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, isErr, ok } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { uuidv7 } from 'uuidv7';
 import { byKeysetDesc, isKeysetBefore } from './keyset';
 import { keepWatchable } from './watchable-video';

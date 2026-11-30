@@ -1,5 +1,5 @@
 import { DLQ_STATUSES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { CursorSchema, OptionalPageLimitSchema } from './pagination';

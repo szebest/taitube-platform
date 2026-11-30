@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { createApiClient } from '@vp/api-client';
 import { createWatchPartySocketTicket } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   apiServer,
   LOCAL_API_BASE_URL,

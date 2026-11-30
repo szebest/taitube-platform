@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   ChannelViewTotals,
   DailyViews,
@@ -9,8 +10,7 @@ import type {
   ViewDateRange,
   ViewHourRange,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 /**
  * `applyBatch` is effectively-once per batch id: the counters, the daily and hourly rows, the retention steps

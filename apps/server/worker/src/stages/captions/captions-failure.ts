@@ -1,9 +1,10 @@
-import type { QueueJob } from '@vp/core/ports';
+import { errorCodeOf } from '@kit/errors';
+import type { QueueJob } from '@kit/ports';
+import { type Result, isErr, ok } from '@kit/result';
 import type { Repositories } from '@vp/core/repositories';
-import { type DatabaseUnavailable, errorCodeOf, errorCodeRegistry } from '@vp/errors';
+import { type DatabaseUnavailable, errorCodeRegistry } from '@vp/error-codes';
 import { CaptionsJob } from '@vp/job-contracts';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, isErr, ok } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 
 /**
  * A run the failure handler parked marks its track `failed`, and the creator can retry it. Only the

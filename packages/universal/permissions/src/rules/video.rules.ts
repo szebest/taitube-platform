@@ -1,5 +1,5 @@
 import type { AbilityBuilder } from '@casl/ability';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { type AppAbility, type UserContext, isSignedInRole } from '../types/index';
 import { ownersWith } from './memberships';
 

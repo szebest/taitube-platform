@@ -1,4 +1,5 @@
-import { ErrorCodes, type Failure } from '@vp/errors';
+import { type Failure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 
 export type UploadNotOpen = Failure<
   typeof ErrorCodes.UPLOAD_NOT_OPEN,

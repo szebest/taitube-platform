@@ -1,3 +1,4 @@
+import { type Result, isErr, ok } from '@kit/result';
 import {
   type AppealRejectionInput,
   type ApproveHeldVideoInput,
@@ -21,8 +22,7 @@ import {
   isScreeningCaseOpen,
   mergeFlag,
 } from '@vp/domain';
-import { type DatabaseUnavailable, ErrorCodes } from '@vp/errors';
-import { type Result, isErr, ok } from '@vp/result';
+import { type DatabaseUnavailable, ErrorCodes } from '@vp/error-codes';
 
 export interface ScreeningDependencies {
   videos: Pick<VideoRepository, 'findById' | 'transition'>;

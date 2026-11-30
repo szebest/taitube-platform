@@ -1,6 +1,6 @@
 import { getRequestIP } from '@tanstack/react-start/server';
 import { CHANNEL_HEADER, PROBLEM_CONTENT_TYPE, problemDetails } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { API_PROXY_PATH, UNAUTHORIZED } from './api-client';
 import type { SessionConfig } from './session-config';
 import { clearSessionCookie, readSessionToken, writeSessionCookie } from './session-cookie';

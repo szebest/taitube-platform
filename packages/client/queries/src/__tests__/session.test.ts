@@ -1,5 +1,5 @@
 import { getAccount } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   LOCAL_API_BASE_URL,
   account,

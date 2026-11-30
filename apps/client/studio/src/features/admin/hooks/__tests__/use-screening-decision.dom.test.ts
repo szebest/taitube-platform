@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { approveHeldVideo, dismissScreeningFlags, rejectHeldVideo } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

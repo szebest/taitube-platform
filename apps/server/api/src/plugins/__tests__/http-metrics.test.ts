@@ -1,4 +1,4 @@
-import { createMetricsRegistry } from '@vp/observability';
+import { createMetricsRegistry } from '@kit/observability';
 import fastify from 'fastify';
 import { registerHttpMetricsPlugin } from '../http-metrics';
 

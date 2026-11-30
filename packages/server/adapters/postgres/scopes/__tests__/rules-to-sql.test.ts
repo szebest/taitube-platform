@@ -1,5 +1,5 @@
 import { videos } from '@vp/db';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { rulesToSql } from '../rules-to-sql';
 import { sqlParams, sqlText } from './sql-text';
 

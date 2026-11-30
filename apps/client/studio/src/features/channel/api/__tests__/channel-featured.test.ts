@@ -1,3 +1,4 @@
+import { createQueryClient } from '@kit/query';
 import { MutationObserver } from '@tanstack/react-query';
 import { ApiError } from '@vp/api-client';
 import {
@@ -6,8 +7,7 @@ import {
   listCreatorVideos,
   setChannelFeatured,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   api,
   apiServer,

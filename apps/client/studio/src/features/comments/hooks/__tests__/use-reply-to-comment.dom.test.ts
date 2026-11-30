@@ -1,5 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { createComment } from '@vp/api-contracts';
-import { createQueryClient, creatorCommentKeys } from '@vp/queries';
+import { creatorCommentKeys } from '@vp/queries';
 import {
   apiServer,
   COMMENT_ID,

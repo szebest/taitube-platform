@@ -1,6 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import { createClip } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { clipKeys, createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
+import { clipKeys } from '@vp/queries';
 import { apiServer, clip, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

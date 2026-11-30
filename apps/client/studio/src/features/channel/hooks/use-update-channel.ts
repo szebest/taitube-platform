@@ -2,7 +2,7 @@ import { mutationOptions, useMutation } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { type ApiClient, ApiError } from '@vp/api-client';
 import type { ContractBody, updateMyChannel } from '@vp/api-contracts';
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import { SESSION_KEY, type Session, useApi } from '@vp/queries';
 import { actingChannelKeys } from '#app/features/channel/api/acting-channel';
 import { useActiveChannel } from '#app/hooks/use-active-channel';

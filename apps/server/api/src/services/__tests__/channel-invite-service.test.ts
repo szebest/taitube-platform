@@ -1,10 +1,11 @@
+import { type AnyFailure } from '@kit/errors';
+import { Paginator } from '@kit/pagination';
+import type { Result } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
 import { type ActingChannel, CHANNEL_INVITE_TTL_DAYS } from '@vp/domain';
-import { type AnyFailure, ErrorCodes } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
-import type { UserContext } from '@vp/permissions';
-import type { Result } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { ChannelInviteService } from '../channel-invite-service';
 
 const OWNER: UserContext = { id: '00000000-0000-7000-8000-0000000017a1', role: 'USER' };

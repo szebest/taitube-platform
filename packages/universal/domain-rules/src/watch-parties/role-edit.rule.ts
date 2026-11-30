@@ -1,3 +1,4 @@
+import { andThen, err, ok, type Result } from '@kit/result';
 import {
   GUEST_CEILING,
   MAX_CUSTOM_ROLES,
@@ -14,10 +15,9 @@ import {
   watchPartyRoleEscalation,
   watchPartyRoleLimit,
   watchPartyRoleProtected,
-} from '@vp/errors';
-import { canGrantPermission, canTouchRole, type WatchPartyAbility } from '@vp/permissions';
-import { andThen, err, ok, type Result } from '@vp/result';
-import { type InvalidField, invalidField } from '@vp/validation';
+} from '@vp/error-codes';
+import { type InvalidField, invalidField } from '@vp/input-rules';
+import { canGrantPermission, canTouchRole, type WatchPartyAbility } from '@vp/permission-rules';
 import { requireRoomPermission } from './permission.rule';
 
 type InvalidRolePosition = InvalidField<{ min: number; max: number }>;

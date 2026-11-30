@@ -1,14 +1,14 @@
-import type { JobQueue, QueueJobCounts } from '@vp/core/ports';
+import type { JobQueue, QueueJobCounts } from '@kit/ports';
+import { type Result, all, err, isErr, map, ok } from '@kit/result';
 import {
   type AuthorizationFailure,
   type ReplayQueueUnknown,
   decideAdminAccess,
   replayQueueUnknown,
 } from '@vp/domain-rules';
-import type { QueueUnavailable } from '@vp/errors';
+import type { QueueUnavailable } from '@vp/error-codes';
 import { QUEUES } from '@vp/job-contracts';
-import type { UserContext } from '@vp/permissions';
-import { type Result, all, err, isErr, map, ok } from '@vp/result';
+import type { UserContext } from '@vp/permission-rules';
 
 export interface QueueServiceDeps {
   queues: Map<string, JobQueue>;

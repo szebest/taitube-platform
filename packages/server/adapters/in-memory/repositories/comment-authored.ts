@@ -1,6 +1,6 @@
 import type { ListAuthoredCommentsOptions } from '@vp/core/repositories';
 import type { AuthoredComment } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { compareKeys, newestAfter, rowKey } from './comment-order';
 import { toAuthoredCommentOf } from './comment-projections';
 import type { StoredComment } from './comment-visibility';

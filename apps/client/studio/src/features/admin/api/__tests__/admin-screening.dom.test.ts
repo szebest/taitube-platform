@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { listScreeningCases } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { screeningCase } from '#app/features/admin/__tests__/screening.fixture';

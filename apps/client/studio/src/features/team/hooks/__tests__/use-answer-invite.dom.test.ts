@@ -1,4 +1,4 @@
-import { createQueryClient } from '@vp/queries';
+import { createQueryClient } from '@kit/query';
 import { apiServer } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { AppProviders } from '#app/__tests__/providers';

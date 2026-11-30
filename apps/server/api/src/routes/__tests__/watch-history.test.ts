@@ -1,6 +1,6 @@
-import { MS_PER_HOUR } from '@vp/domain/time';
-import { ErrorCodes, cacheUnavailable } from '@vp/errors';
-import { err } from '@vp/result';
+import { MS_PER_HOUR } from '@kit/primitives/time';
+import { err } from '@kit/result';
+import { ErrorCodes, cacheUnavailable } from '@vp/error-codes';
 import {
   ABSENT,
   type LibraryApp,

@@ -1,4 +1,4 @@
-import { andThen, map, ok, type Result } from '@vp/result';
+import { andThen, map, ok, type Result } from '@kit/result';
 import {
   type InvalidCapacity,
   type InvalidRoomName,
@@ -8,7 +8,7 @@ import {
   validateRoomName,
   validateRoomPassword,
   validateSchedule,
-} from '@vp/validation';
+} from '@vp/input-rules';
 
 export interface RoomInput {
   readonly name?: string;

@@ -1,3 +1,4 @@
+import { err, isErr, ok, type Result } from '@kit/result';
 import type {
   ChannelRepositoryPort,
   PlaylistRepositoryPort,
@@ -5,9 +6,8 @@ import type {
 } from '@vp/core/repositories';
 import type { Channel } from '@vp/domain';
 import { type ChannelNotFound, channelNotFound } from '@vp/domain-rules';
-import { type DatabaseUnavailable, ErrorCodes, type HandleTaken } from '@vp/errors';
-import { err, isErr, ok, type Result } from '@vp/result';
-import { handleCandidates } from '@vp/validation';
+import { type DatabaseUnavailable, ErrorCodes, type HandleTaken } from '@vp/error-codes';
+import { handleCandidates } from '@vp/input-rules';
 import { uuidv7 } from 'uuidv7';
 
 const UUID_REGEX = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;

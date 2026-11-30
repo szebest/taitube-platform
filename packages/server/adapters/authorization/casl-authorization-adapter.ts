@@ -5,7 +5,7 @@ import {
   type AppSubjects,
   type UserContext,
   getUserPermissions,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 
 export class CaslAuthorizationAdapter extends AuthorizationPort {
   private readonly ability: AppAbility;

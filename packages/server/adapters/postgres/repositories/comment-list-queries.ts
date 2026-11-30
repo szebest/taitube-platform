@@ -1,7 +1,7 @@
 import type { ListAuthoredCommentsOptions, ListCreatorInboxOptions } from '@vp/core/repositories';
 import * as schema from '@vp/db';
 import type { AuthoredComment } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { eq, ne } from 'drizzle-orm';
 import { drizzleWhere, notDeletedScope, watchableVideoScope } from '../scopes/index';
 import { creatorInboxColumns, creatorInboxFilterScope } from './comment-inbox-query';

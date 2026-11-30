@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { SddEndpointContract } from './sdd-endpoint-contract';
 
 const { VALIDATION_FAILED, UNAUTHORIZED, LIVE_STREAM_NOT_FOUND } = ErrorCodes;

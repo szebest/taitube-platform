@@ -1,10 +1,11 @@
-import type { Container } from '@vp/composition';
-import type { JobQueue, TokenVerifier } from '@vp/core/ports';
-import { getDevJwks } from '@vp/dev-token';
+import type { Container } from '@kit/composition';
+import { getDevJwks } from '@kit/dev-token';
+import { createMetricsRegistry } from '@kit/observability';
+import type { JobQueue } from '@kit/ports';
+import { assertNever } from '@kit/result';
+import type { TokenVerifier } from '@vp/core/ports';
 import type { AppConfig, AuthConfig } from '@vp/env-schema';
 import { QUEUES } from '@vp/job-contracts';
-import { createMetricsRegistry } from '@vp/observability';
-import { assertNever } from '@vp/result';
 import { DevTokenVerifier } from '../auth/dev-token-verifier';
 import { JwksTokenVerifier } from '../auth/jwks-token-verifier';
 import { CaslAuthorizationAdapter } from '../authorization/casl-authorization-adapter';

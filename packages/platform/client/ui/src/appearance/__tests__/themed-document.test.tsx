@@ -1,5 +1,5 @@
+import { expectOk } from '@kit/testing/result';
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
-import { expectOk } from '@vp/testing/result';
 import { serverRender } from '@vp/web-testing/server';
 import type { ReactNode } from 'react';
 import { nocturne } from '../../themes/nocturne';
@@ -34,7 +34,7 @@ const renderDocument = (
 const htmlTag = (html: string) =>
   html.slice(html.indexOf('<html'), html.indexOf('>', html.indexOf('<html')) + 1);
 
-describe('@vp/ui: ThemedDocument', () => {
+describe('@kit/ui: ThemedDocument', () => {
   it('server-renders the theme, mode, contrast and every token group from the cookie on <html>', async () => {
     const { html } = await renderDocument({
       theme: 'nocturne',

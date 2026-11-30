@@ -1,6 +1,6 @@
 import { LIVE_STREAM_STATUSES, VIDEO_VISIBILITIES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { LIVE_STREAM_DETAILS_BOUNDS } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { LIVE_STREAM_DETAILS_BOUNDS } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { LiveChatModeSchema } from './live';

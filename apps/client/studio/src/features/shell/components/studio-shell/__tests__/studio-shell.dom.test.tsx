@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { getCommentSettings, listCreatorComments } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { account, apiServer, comment, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { axeViolations, renderRoute, streamUserEvents } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

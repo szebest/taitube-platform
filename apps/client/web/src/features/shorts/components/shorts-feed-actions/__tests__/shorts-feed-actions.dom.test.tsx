@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { type ContractResult, getMyReaction, setReaction } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { account, mockEndpoint, problemReply } from '@vp/web-testing';
 import { heldReply } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

@@ -1,5 +1,5 @@
-import { unrenderable } from '@vp/intl';
-import { andThen, err, map } from '@vp/result';
+import { unrenderable } from '@kit/intl';
+import { andThen, err, map } from '@kit/result';
 import { type EntryOf, defineKind, isRecord } from '../kind';
 
 const COUNT = '{?}';

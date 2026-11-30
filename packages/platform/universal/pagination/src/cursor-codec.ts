@@ -1,5 +1,6 @@
-import { ErrorCodes, type InputFailure } from '@vp/errors';
-import { type Result, err, ok, tryCatch } from '@vp/result';
+import { type InputFailure } from '@kit/errors';
+import { type Result, err, ok, tryCatch } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 
 /**
  * The keyset a cursor carries: the sort key and tiebreaker of the last row on

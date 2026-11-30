@@ -1,6 +1,11 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import type { QueueJob, StorageClient } from '@vp/core/ports';
+import { isInputFailure } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import { getHeaderMapping } from '@kit/object-storage';
+import type { QueueJob } from '@kit/ports';
+import { type Result, err, fromPromise, isErr, ok } from '@kit/result';
+import type { StorageClient } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
 import type { ChannelImageUpload, ImageCrops } from '@vp/domain';
 import { decideImageCrops, type DecideImageCropsFailure } from '@vp/domain-rules';
@@ -11,16 +16,13 @@ import {
   type MediaFailure,
   RETRY_CLASS,
   type StorageUnavailable,
-  isInputFailure,
   mediaFailure,
   mediaFailureFrom,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import { type MediaTools, defaultChannelImageVariant, planChannelImageVariants } from '@vp/ffmpeg';
 import type { ChannelImageJob } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, err, fromPromise, isErr, ok } from '@vp/result';
-import { channelImageUploadKey, channelImageVariantKey, getHeaderMapping } from '@vp/storage';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
+import { channelImageUploadKey, channelImageVariantKey } from '@vp/storage';
 import { createScratchDir, removeScratchDir } from './scratch-dir';
 
 const STAGE = 'channel-image';

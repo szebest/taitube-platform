@@ -1,6 +1,6 @@
+import { type Result, ok } from '@kit/result';
 import type { SubscriptionCachePort } from '@vp/core/ports';
-import type { CacheUnavailable } from '@vp/errors';
-import { type Result, ok } from '@vp/result';
+import type { CacheUnavailable } from '@vp/error-codes';
 
 export class InMemorySubscriptionCache implements SubscriptionCachePort {
   private readonly userSubscriptions = new Map<string, Set<string>>();

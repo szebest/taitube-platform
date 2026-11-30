@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
-import { createQueryClient } from '@vp/queries';
 import type { PropsWithChildren } from 'react';
 import { homeKeys } from '#app/lib/query-keys/home-keys';
 import { usePickWindow } from '../use-pick-window';

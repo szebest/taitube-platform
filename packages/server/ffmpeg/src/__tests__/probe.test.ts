@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { runFfprobe } from '../probe';
 import { PROBE_LIMITS } from './encoder-settings';
 

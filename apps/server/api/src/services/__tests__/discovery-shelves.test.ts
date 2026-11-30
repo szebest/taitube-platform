@@ -1,13 +1,13 @@
+import { Singleflight } from '@kit/concurrency';
+import { Paginator } from '@kit/pagination';
+import { expectOk } from '@kit/testing/result';
 import {
   InMemoryCacheClient,
   InMemoryRepositories,
   InMemorySearchSuggestionIndex,
 } from '@vp/adapters/in-memory';
-import { Singleflight } from '@vp/concurrency';
 import { RISING, SEARCH_SUGGESTIONS } from '@vp/domain';
-import { Paginator } from '@vp/pagination';
-import type { UserContext } from '@vp/permissions';
-import { expectOk } from '@vp/testing/result';
+import type { UserContext } from '@vp/permission-rules';
 import { DiscoveryShelves } from '../discovery-shelves';
 import { HistoryPause } from '../history-pause';
 import { SearchService } from '../search-service';

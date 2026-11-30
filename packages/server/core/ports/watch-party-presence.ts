@@ -1,5 +1,5 @@
-import type { CacheUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { Result } from '@kit/result';
+import type { CacheUnavailable } from '@vp/error-codes';
 
 export interface PresenceAdmissionRequest {
   /** From `admissionLimit`: `null` admits at any count (the owner). */

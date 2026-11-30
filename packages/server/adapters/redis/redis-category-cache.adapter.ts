@@ -1,8 +1,9 @@
-import type { CacheClient, CategoryCachePort } from '@vp/core/ports';
+import type { CacheClient } from '@kit/ports';
+import { type Result, ignore, isErr, isOk, map, ok, tryCatch, unwrapOr } from '@kit/result';
+import type { CategoryCachePort } from '@vp/core/ports';
 import type { Category } from '@vp/domain';
-import type { CacheUnavailable } from '@vp/errors';
+import type { CacheUnavailable } from '@vp/error-codes';
 import { CacheKeys } from '@vp/events';
-import { type Result, ignore, isErr, isOk, map, ok, tryCatch, unwrapOr } from '@vp/result';
 
 interface CachedCategories {
   categories: Array<Category & { createdAt: string; updatedAt: string }>;

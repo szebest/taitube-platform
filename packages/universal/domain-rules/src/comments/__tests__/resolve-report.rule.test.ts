@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { isErr, isOk } from '@vp/result';
+import { isErr, isOk } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { ADMIN, MODERATOR, OWNER, aCommentReport } from '../../__tests__/entities';
 import { decideReportResolve } from '../resolve-report.rule';
 

@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { getCurrentPick, getHome } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { api, apiServer, fallbackPick, mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { currentPickQueryOptions, homeKeys, homeQueryOptions } from '../home-keys';

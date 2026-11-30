@@ -1,5 +1,6 @@
-import type { QueueJob } from '@vp/core/ports';
-import { classifyError, errorCodeRegistry } from '@vp/errors';
+import { classifyError } from '@kit/errors';
+import type { QueueJob } from '@kit/ports';
+import { errorCodeRegistry } from '@vp/error-codes';
 import { type Job, UnrecoverableError } from 'bullmq';
 import { toQueueJob } from './job-mapping';
 

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ImageCrops } from '@vp/domain';
+import type { ChannelImageKind } from '@vp/input-rules';
 import { SESSION_KEY, useApi, useUserEvent } from '@vp/queries';
-import type { ChannelImageKind } from '@vp/validation';
 import { useState } from 'react';
 import { uploadChannelImage } from '../api/upload-channel-image';
 

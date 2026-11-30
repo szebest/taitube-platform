@@ -7,7 +7,7 @@ import {
   listCategories,
   startUpload,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { VIDEO_ID, apiServer, mockEndpoint, problemReply, video } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import axios from 'axios';

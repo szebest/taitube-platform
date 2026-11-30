@@ -1,5 +1,5 @@
 import { CLIP_MAX_MS, CLIP_MIN_MS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { KeysetQuerySchema } from './pagination';

@@ -1,5 +1,6 @@
-import { type PipelineMetrics, createMetricsRegistry } from '@vp/observability';
-import { expectOk } from '@vp/testing/result';
+import { createMetricsRegistry } from '@kit/observability';
+import { expectOk } from '@kit/testing/result';
+import { type PipelineMetrics } from '@vp/pipeline-metrics';
 import { InMemoryMultipartStorage } from '../../in-memory/in-memory-multipart-storage';
 import { InMemoryStorageClient } from '../../in-memory/in-memory-storage-client';
 import { MeteredMultipartStorage } from '../metered-multipart-storage';

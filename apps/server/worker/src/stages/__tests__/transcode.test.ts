@@ -1,13 +1,13 @@
 import * as fs from 'node:fs/promises';
+import { createLogger } from '@kit/logger';
+import type { QueueJob } from '@kit/ports';
+import { err, ok } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import { InMemoryRepositories, InMemoryStorageClient } from '@vp/adapters/in-memory';
-import type { QueueJob } from '@vp/core/ports';
-import { ErrorCodes, databaseUnavailable } from '@vp/errors';
+import { ErrorCodes, databaseUnavailable } from '@vp/error-codes';
 import type { MediaTools } from '@vp/ffmpeg';
 import type { TranscodeJob } from '@vp/job-contracts';
-import { createLogger } from '@vp/logger';
-import { err, ok } from '@vp/result';
 import { chunkKey, chunkPrefix } from '@vp/storage';
-import { expectOk } from '@vp/testing/result';
 import { uuidv7 } from 'uuidv7';
 import { encodeSegments } from '../../__tests__/flow-harness';
 import { STAGE_SETTINGS, transcodeDeps } from '../../__tests__/stage-settings';

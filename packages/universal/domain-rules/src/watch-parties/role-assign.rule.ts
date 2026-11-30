@@ -1,16 +1,16 @@
+import { andThen, err, ok, type Result } from '@kit/result';
 import { IMPLICIT_ROLE_KEYS, type RoomRole, type WatchPartyPermission } from '@vp/domain';
 import {
   type WatchPartyPermissionMissing,
   type WatchPartyRoleEscalation,
   watchPartyRoleEscalation,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import {
   canActOnMember,
   canTouchRole,
   type WatchPartyAbility,
   type WatchPartyMemberSubject,
-} from '@vp/permissions';
-import { andThen, err, ok, type Result } from '@vp/result';
+} from '@vp/permission-rules';
 import { requireRoomPermission } from './permission.rule';
 
 export interface RoleAssignInput {

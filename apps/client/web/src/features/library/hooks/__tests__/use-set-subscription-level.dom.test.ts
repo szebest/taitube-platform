@@ -1,7 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import type { QueryClient } from '@tanstack/react-query';
 import { type ContractResult, updateSubscriptionLevel } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   api,
   apiServer,

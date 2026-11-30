@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { updateCommentSettings } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { PermissionsProvider } from '@vp/permissions-react';
 import { apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { AppProviders } from '#app/__tests__/providers';

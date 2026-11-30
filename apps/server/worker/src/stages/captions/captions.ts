@@ -1,15 +1,11 @@
-import type { QueueJob } from '@vp/core/ports';
+import { CAPTIONS_TRACK_HEADERS } from '@kit/object-storage';
+import type { QueueJob } from '@kit/ports';
+import { MS_PER_SECOND } from '@kit/primitives/time';
+import { type Result, assertNever, ignore, isErr, ok } from '@kit/result';
 import type { CaptionRecord } from '@vp/core/repositories';
-import { MS_PER_SECOND } from '@vp/domain/time';
-import { type DatabaseUnavailable, ErrorCodes, type StorageUnavailable } from '@vp/errors';
+import { type DatabaseUnavailable, ErrorCodes, type StorageUnavailable } from '@vp/error-codes';
 import type { CaptionsJob } from '@vp/job-contracts';
-import { type Result, assertNever, ignore, isErr, ok } from '@vp/result';
-import {
-  CAPTIONS_TRACK_HEADERS,
-  captionsChunkKey,
-  captionsFileKey,
-  captionsTmpPrefix,
-} from '@vp/storage';
+import { captionsChunkKey, captionsFileKey, captionsTmpPrefix } from '@vp/storage';
 import {
   type WindowTranscript,
   majorityLanguage,

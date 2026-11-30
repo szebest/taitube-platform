@@ -1,5 +1,5 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { EmptyLibraryIllustration, EmptyState, VideoCard } from '@vp/components';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Queue, QueueSkeleton } from '..';
 import type { QueueModesState } from '../queue';

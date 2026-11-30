@@ -1,10 +1,10 @@
+import { MS_PER_SECOND } from '@kit/primitives/time';
+import { type Result, ignore, isErr, ok } from '@kit/result';
 import type { PlaybackEvent } from '@vp/api-contracts';
 import type { ViewBufferPort } from '@vp/core/ports';
 import { retentionPercentOf, viewBucketsOf } from '@vp/domain';
-import { MS_PER_SECOND } from '@vp/domain/time';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, ignore, isErr, ok } from '@vp/result';
-import { type ViewLimits, requiredWatchSeconds } from '@vp/validation';
+import { type ViewLimits, requiredWatchSeconds } from '@vp/input-rules';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 
 export interface PlaybackTelemetryServiceDeps {
   viewBuffer: ViewBufferPort;

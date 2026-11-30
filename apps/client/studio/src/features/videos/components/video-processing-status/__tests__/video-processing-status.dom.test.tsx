@@ -1,9 +1,10 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type Video, getVideo } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient, videoQueryOptions } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
+import { videoQueryOptions } from '@vp/queries';
 import { VIDEO_ID, api, apiServer, mockEndpoint, problemReply, video } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { AppProviders } from '#app/__tests__/providers';

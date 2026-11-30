@@ -1,3 +1,4 @@
+import { type Result, err, ignore, isErr, ok } from '@kit/result';
 import type { CommentView } from '@vp/api-contracts';
 import type { CommentSlowModePort } from '@vp/core/ports';
 import type { ChannelMemberRepositoryPort, CommentRepositoryPort } from '@vp/core/repositories';
@@ -19,10 +20,9 @@ import {
   decideCommentCreate,
   evaluateCommentGate,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, ignore, isErr, ok } from '@vp/result';
-import { looksLikeQuestion } from '@vp/validation';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import { looksLikeQuestion } from '@vp/input-rules';
+import type { UserContext } from '@vp/permission-rules';
 import { uuidv7 } from 'uuidv7';
 import { type CommentGateLookups, loadCommentGate } from './comment-gate-context';
 import { type CommentLookupDeps, type PublicReadFailure, readableVideo } from './comment-lookup';

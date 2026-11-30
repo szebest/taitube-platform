@@ -1,5 +1,5 @@
 import { getLiveStream } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { LIVE_STREAM_ID, liveStream, mockEndpoint, problemReply } from '@vp/web-testing';
 import { serverRender } from '@vp/web-testing/server';
 import { HttpResponse } from 'msw/http';

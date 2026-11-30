@@ -1,5 +1,5 @@
 import { getVideo, listCategories, updateCreatorVideo, type Video } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { VIDEO_ID, apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { serveCaptions } from '#app/__tests__/captions-api.fixture';

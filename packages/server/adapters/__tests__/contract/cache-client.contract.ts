@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { CacheClient } from '@vp/core/ports';
-import { expectOk } from '@vp/testing/result';
+import type { CacheClient } from '@kit/ports';
+import { expectOk } from '@kit/testing/result';
 
 export interface CacheClientSubject {
   readonly cache: CacheClient;

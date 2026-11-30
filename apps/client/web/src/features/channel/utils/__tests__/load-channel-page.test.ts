@@ -1,6 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import { getChannel, getChannelFeatured, getChannelSpotlight } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient, GUEST } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
+import { GUEST } from '@vp/queries';
 import {
   account,
   api,

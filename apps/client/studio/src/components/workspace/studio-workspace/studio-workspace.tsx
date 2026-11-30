@@ -7,7 +7,7 @@ import {
   Skeleton,
   useMediaQuery,
   useUiCopy,
-} from '@vp/ui';
+} from '@kit/ui';
 import { type ComponentPropsWithRef, type ReactNode, useId, useState } from 'react';
 import { StudioWorkspaceContext, useStudioWorkspace } from './studio-workspace.context';
 import { studioWorkspaceStyles } from './studio-workspace.variants';

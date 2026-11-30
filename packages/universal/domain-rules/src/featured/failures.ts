@@ -1,5 +1,5 @@
 import type { VideoVisibility } from '@vp/domain';
-import { type InvalidField, invalidField } from '@vp/validation';
+import { type InvalidField, invalidField } from '@vp/input-rules';
 
 export type FeaturedVideoNotPublic = InvalidField<{
   readonly videoId: string;

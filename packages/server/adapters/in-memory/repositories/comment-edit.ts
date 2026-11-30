@@ -1,7 +1,7 @@
+import { isErr, ok, type Result, unwrapOr } from '@kit/result';
 import type { UserEventRepository, VideoRepository } from '@vp/core/repositories';
 import type { CommentEditWrite, CommentThread } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { isErr, ok, type Result, unwrapOr } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { announceHeld } from './comment-announce';
 import { isVisibleTo, type PublicScopeContext } from './comment-public-scope';
 import type { StoredComment } from './comment-visibility';

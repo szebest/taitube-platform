@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { deleteComment } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { apiServer, mockEndpoint, VIDEO_ID } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

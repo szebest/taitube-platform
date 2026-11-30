@@ -1,12 +1,12 @@
+import { expectErr, expectOk } from '@kit/testing/result';
 import {
   InMemoryJobQueue,
   InMemoryRepositories,
   InMemoryStorageClient,
 } from '@vp/adapters/in-memory';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { ids } from '@vp/job-contracts';
-import type { UserContext } from '@vp/permissions';
-import { expectErr, expectOk } from '@vp/testing/result';
+import type { UserContext } from '@vp/permission-rules';
 import type { UploadContext } from '../upload-context';
 import { UploadService } from '../upload-service';
 import { ownerActing, uploadContext } from './service-deps';

@@ -14,7 +14,7 @@ import {
   unpinComment,
 } from '@vp/api-contracts';
 import { DEFAULT_DISCLOSURE } from '@vp/domain';
-import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { type ErrorCode, ErrorCodes } from '@vp/error-codes';
 import { comment, type EndpointResolver, mockEndpoint, problemReply } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

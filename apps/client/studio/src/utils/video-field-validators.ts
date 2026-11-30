@@ -1,6 +1,6 @@
-import { validateWith } from '@vp/forms';
-import { ok } from '@vp/result';
-import { ALLOWED_CONTENT_TYPES, validateContentType, validateVideoMetadata } from '@vp/validation';
+import { validateWith } from '@kit/forms';
+import { ok } from '@kit/result';
+import { ALLOWED_CONTENT_TYPES, validateContentType, validateVideoMetadata } from '@vp/input-rules';
 
 export const VIDEO_FILE_ACCEPT = {
   'video/mp4': ['.mp4'],

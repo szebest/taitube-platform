@@ -1,16 +1,16 @@
 import * as os from 'node:os';
+import { createLogger } from '@kit/logger';
+import type { QueueJob } from '@kit/ports';
+import { err, ok } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import {
   InMemoryRepositories,
   InMemoryStorageClient,
   InMemoryWebhookDispatcher,
 } from '@vp/adapters/in-memory';
-import type { QueueJob } from '@vp/core/ports';
 import type { CommentExportRow, DataExportFormat, DataExportKind } from '@vp/domain';
-import { ErrorCodes, databaseUnavailable } from '@vp/errors';
+import { ErrorCodes, databaseUnavailable } from '@vp/error-codes';
 import type { ExportJob } from '@vp/job-contracts';
-import { createLogger } from '@vp/logger';
-import { err, ok } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
 import { uuidv7 } from 'uuidv7';
 import { type ExportProcessorDeps, createExportProcessor } from '../export-stage';
 

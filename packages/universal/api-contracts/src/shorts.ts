@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { FeedResponseSchema } from './feed';

@@ -5,7 +5,7 @@ import {
   kickWatchPartyMember,
   type WatchPartyRoleView,
 } from '@vp/api-contracts';
-import type { WatchPartyViewer } from '@vp/permissions';
+import type { WatchPartyViewer } from '@vp/permission-rules';
 import type { PartyChatLine, WatchPartyState } from '@vp/queries';
 import { apiServer, mockEndpoint, PARTY_OWNER_KEY, PARTY_VIEWER_KEY } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';

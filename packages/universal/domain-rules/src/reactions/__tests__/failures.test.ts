@@ -1,4 +1,5 @@
-import { ErrorCodes, isInputFailure } from '@vp/errors';
+import { isInputFailure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { reactionForbidden } from '../failures';
 
 describe('@vp/domain-rules: reaction failures', () => {

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { type CurrentPickView, getCurrentPick } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   type EndpointResolver,
   fallbackPick,

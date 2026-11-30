@@ -1,3 +1,4 @@
+import { isErr, map, ok, type Result } from '@kit/result';
 import {
   memberKeyOf,
   type RosterPreviewMember,
@@ -9,9 +10,8 @@ import {
   type WatchPartyRoom,
 } from '@vp/domain';
 import type { UserPreferences } from '@vp/domain/settings';
-import type { DatabaseUnavailable } from '@vp/errors';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { partyInviteOutbox } from '@vp/job-contracts';
-import { isErr, map, ok, type Result } from '@vp/result';
 import type { WatchPartyDeps } from './watch-party-deps';
 import {
   acceptsPartyInvite,

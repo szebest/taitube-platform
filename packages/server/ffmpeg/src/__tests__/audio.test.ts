@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { buildAudioArgs, runFfmpegAudio } from '../audio';
 
 const S2 = path.resolve(__dirname, '../../../../../tests/fixtures/s2.mp4');

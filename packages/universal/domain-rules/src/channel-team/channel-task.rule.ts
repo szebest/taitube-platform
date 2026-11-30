@@ -1,3 +1,4 @@
+import { type Result, assertNever, map } from '@kit/result';
 import type { ActingChannel } from '@vp/domain';
 import {
   type UserContext,
@@ -11,8 +12,7 @@ import {
   canUpdateCommentSettings,
   canUpdateChannel,
   canUpdateVideo,
-} from '@vp/permissions';
-import { type Result, assertNever, map } from '@vp/result';
+} from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 
 type ChannelTask =

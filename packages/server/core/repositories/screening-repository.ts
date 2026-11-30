@@ -1,11 +1,11 @@
+import type { Result } from '@kit/result';
 import type {
   ScreeningAppeal,
   ScreeningFinding,
   ScreeningOutcome,
   VideoScreening,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import type { NewOutboxInput } from './outbox-repository';
 
 export type ScreeningRecord = VideoScreening;

@@ -1,12 +1,9 @@
-import type { JobQueue, QueueJob } from '@vp/core/ports';
+import { attemptsFor, classifyError, errorCodeOf } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import type { JobQueue, QueueJob } from '@kit/ports';
+import { isErr, unwrapOr } from '@kit/result';
 import type { Repositories } from '@vp/core/repositories';
-import {
-  attemptsFor,
-  classifyError,
-  errorCodeOf,
-  errorCodeRegistry,
-  isErrorCode,
-} from '@vp/errors';
+import { errorCodeRegistry, isErrorCode } from '@vp/error-codes';
 import {
   CaptionsJob,
   DlqJob,
@@ -16,9 +13,7 @@ import {
   ids,
   stagePolicies,
 } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import type { PipelineMetrics } from '@vp/observability';
-import { isErr, unwrapOr } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import { uuidv7 } from 'uuidv7';
 import { failCaptionsRun } from './stages/captions/captions-failure';
 import { stepRenditionOf } from './stages/captions/captions-run';

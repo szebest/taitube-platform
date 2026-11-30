@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { MutationObserver } from '@tanstack/react-query';
-import { createQueryClient } from '@vp/queries';
 import { api } from '@vp/web-testing';
 import { videoIdOf } from '#app/__tests__/creator-video.fixture';
 import { serveManagement } from '#app/__tests__/library-api.fixture';

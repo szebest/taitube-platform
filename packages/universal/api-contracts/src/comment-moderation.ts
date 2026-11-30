@@ -1,5 +1,5 @@
 import { COMMENT_MODERATION_REASONS, DISCLOSURES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { CommentIdParamSchema, CommentSchema } from './comments';
 import { defineEndpoint } from './endpoint';

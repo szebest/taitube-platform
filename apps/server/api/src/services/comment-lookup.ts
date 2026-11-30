@@ -1,9 +1,9 @@
+import { type Result, err, isErr, map, ok } from '@kit/result';
 import type { CommentRepositoryPort, CommentViewer, VideoRepository } from '@vp/core/repositories';
 import type { Comment, Video } from '@vp/domain';
 import { decideVideoRead, publicReadFailure } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, isErr, map, ok } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export interface CommentLookupDeps {
   comments: CommentRepositoryPort;

@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { type LibraryApp, buildLibraryApp, OWNER } from '../../__tests__/library-app';
 
 const entryId = (n: number) => `00000000-0000-7000-8000-00000000e1${String(n).padStart(2, '0')}`;

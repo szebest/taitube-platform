@@ -1,5 +1,5 @@
 import { getWatchParty } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, PARTY_ID, partyPreview, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { serverRender } from '@vp/web-testing/server';
 import { HttpResponse } from 'msw/http';

@@ -1,5 +1,5 @@
-import type { AppAction, AppSubjects, UserContext } from '@vp/permissions';
-import { assertNever } from '@vp/result';
+import { assertNever } from '@kit/result';
+import type { AppAction, AppSubjects, UserContext } from '@vp/permission-rules';
 import type { ReactNode } from 'react';
 import { type PermissionsContextValue, usePermissions } from './permissions-provider';
 import { allows, type CanHelper } from './use-can';

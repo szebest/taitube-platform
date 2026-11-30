@@ -6,7 +6,7 @@ import {
   listCreatorComments,
 } from '@vp/api-contracts';
 import { DEFAULT_DISCLOSURE } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { inboxComment, mockEndpoint, problemReply } from '@vp/web-testing';
 import { renderRoute } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

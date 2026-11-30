@@ -1,11 +1,11 @@
+import { err, ok, type Result } from '@kit/result';
 import {
   PREFERENCE_SECTIONS,
   type Preferences,
   type PreferencesPatch,
   type UserPreferences,
 } from '@vp/domain/settings';
-import { err, ok, type Result } from '@vp/result';
-import { type InvalidField, invalidField } from '@vp/validation';
+import { type InvalidField, invalidField } from '@vp/input-rules';
 import { type PreferencesConflict, preferencesConflict } from './failures';
 import { mergePreferences } from './merge-preferences';
 import { isSettingValue } from './setting-checks';

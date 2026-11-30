@@ -1,6 +1,6 @@
-import { ErrorCodes } from '@vp/errors';
-import type { Result } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import type { Result } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   FRAME_KEY,
   HELD_ID,

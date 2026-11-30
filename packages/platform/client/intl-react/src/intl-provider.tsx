@@ -1,5 +1,6 @@
-import { createIntl, createIntlCache } from '@vp/intl';
-import { type Catalogues, createTranslator, en } from '@vp/messages';
+import { type Catalogues, createTranslator } from '@kit/i18n';
+import { createIntl, createIntlCache } from '@kit/intl';
+import { en } from '@vp/shared-messages';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { currentInstant, readBrowserEnvironment } from './browser-environment';
 import { IntlContext } from './intl-context';

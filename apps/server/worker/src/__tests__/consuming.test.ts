@@ -1,6 +1,6 @@
-import { ErrorCodes } from '@vp/errors';
-import { ok } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ok } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { consuming } from '../consuming';
 

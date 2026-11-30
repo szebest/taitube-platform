@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { DisclosureDefaults } from '@vp/domain';
-import { canReadCommentSettings } from '@vp/permissions';
+import { canReadCommentSettings } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { commentSettingsQueryOptions, useApi } from '@vp/queries';
 import { useModerationChannel } from './use-moderation-channel';

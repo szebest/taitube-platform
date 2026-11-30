@@ -1,3 +1,4 @@
+import { type Result, fromPromise, isErr, map } from '@kit/result';
 import type {
   ListRecommendationFeedbackOptions,
   RecommendationFeedbackRepositoryPort,
@@ -11,9 +12,8 @@ import {
   type RecommendationFeedback,
   type RecommendationFeedbackEntry,
 } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, fromPromise, isErr, map } from '@vp/result';
+import { type DatabaseUnavailable, databaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { toFeedback } from '../mappers/index';

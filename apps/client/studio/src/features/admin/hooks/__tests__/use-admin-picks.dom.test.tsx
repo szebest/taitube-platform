@@ -1,7 +1,8 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { listAdminPicks } from '@vp/api-contracts';
-import { ApiProvider, createQueryClient } from '@vp/queries';
+import { ApiProvider } from '@vp/queries';
 import { api, apiServer, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import type { PropsWithChildren } from 'react';

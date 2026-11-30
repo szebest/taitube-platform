@@ -3,11 +3,12 @@ import {
   type ShutdownOutcome,
   exitOnSignals,
   shutdownOnce,
-} from '@vp/composition';
+} from '@kit/composition';
+import { asThrowable } from '@kit/errors';
+import type { Tracing } from '@kit/observability';
+import { assertNever, fromPromise, ignore, isErr } from '@kit/result';
 import type { AppConfig } from '@vp/env-schema';
-import { asThrowable, errorCodeRegistry } from '@vp/errors';
-import type { Tracing } from '@vp/observability';
-import { assertNever, fromPromise, ignore, isErr } from '@vp/result';
+import { errorCodeRegistry } from '@vp/error-codes';
 import type { ComposedApp } from './app';
 import { Services } from './composition/services.module';
 

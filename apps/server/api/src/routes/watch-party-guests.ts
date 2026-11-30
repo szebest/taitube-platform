@@ -1,11 +1,11 @@
+import { isErr, ok } from '@kit/result';
 import {
   joinWatchPartyAsGuest,
   PARTY_CREDENTIAL_HEADER,
   PARTY_GUEST_COOKIE,
   upgradeWatchPartySeat,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { isErr, ok } from '@vp/result';
+import { ErrorCodes } from '@vp/error-codes';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { contractSchema } from './contract-schema';

@@ -1,4 +1,4 @@
-import { en, LOCALE_DETAILS, SUPPORTED_LOCALES } from '@vp/messages';
+import { en, LOCALE_DETAILS, SUPPORTED_LOCALES } from '@vp/shared-messages';
 
 /**
  * A key `en` has and a translation lacks shows English in the middle of the page; a key a

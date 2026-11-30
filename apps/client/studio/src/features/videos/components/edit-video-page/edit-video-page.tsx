@@ -1,7 +1,7 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
 import { PageHeader } from '@vp/components';
-import { useT } from '@vp/intl-react';
-import { canManageCaptions } from '@vp/permissions';
+import { useT } from '@kit/intl-react';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { canManageCaptions } from '@vp/permission-rules';
 import { Can } from '@vp/permissions-react';
 import { useApi, videoQueryOptions } from '@vp/queries';
 import type { ReactNode } from 'react';

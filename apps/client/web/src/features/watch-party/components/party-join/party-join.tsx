@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import type { WatchPartyPreviewView } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { failureCode } from '@vp/queries';
 import { PartyJoinPanel, type PartyPasswordError } from '#app/components/party/party-join-panel';
 import { useJoinParty } from '#app/features/watch-party/hooks/use-join-party';

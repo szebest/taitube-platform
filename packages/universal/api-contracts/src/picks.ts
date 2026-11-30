@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { PICK_NOTE_MAX_LENGTH } from '@vp/validation';
+import { ErrorCodes } from '@vp/error-codes';
+import { PICK_NOTE_MAX_LENGTH } from '@vp/input-rules';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 import { VideoSummarySchema } from './video-resource';

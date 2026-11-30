@@ -9,8 +9,8 @@ import type {
   QueueWorker,
   Status,
 } from '@bull-board/api/typings/app';
-import type { JobQueue, QueueJobCounts } from '@vp/core/ports';
-import { type Result, isErr, unwrapOr } from '@vp/result';
+import type { JobQueue, QueueJobCounts } from '@kit/ports';
+import { type Result, isErr, unwrapOr } from '@kit/result';
 
 const IDLE_COUNTS: QueueJobCounts = {
   active: 0,

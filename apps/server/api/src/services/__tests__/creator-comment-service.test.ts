@@ -1,8 +1,8 @@
+import { Paginator } from '@kit/pagination';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { ErrorCodes } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
-import type { UserContext } from '@vp/permissions';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { CreatorCommentService } from '../creator-comment-service';
 import { ownerActing } from './service-deps';
 

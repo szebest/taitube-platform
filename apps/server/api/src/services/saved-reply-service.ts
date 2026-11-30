@@ -1,3 +1,4 @@
+import { type Result, andThen, err, isErr, map, ok } from '@kit/result';
 import type { SavedReplyView } from '@vp/api-contracts';
 import type { SavedReplyDraft, SavedReplyRepositoryPort } from '@vp/core/repositories';
 import { type ActingChannel, SAVED_REPLY_LIMITS, type SavedReply } from '@vp/domain';
@@ -9,9 +10,8 @@ import {
   savedReplyLimit,
   savedReplyNotFound,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, andThen, err, isErr, map, ok } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export interface SavedReplyServiceDeps {
   replies: SavedReplyRepositoryPort;

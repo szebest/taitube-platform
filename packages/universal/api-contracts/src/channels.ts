@@ -1,5 +1,5 @@
 import { LINK_PLATFORMS } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { BannerLinkSchema, CropRectSchema } from './channel-images';
 import { defineEndpoint } from './endpoint';

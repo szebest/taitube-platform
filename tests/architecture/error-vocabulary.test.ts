@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import ts from 'typescript';
 import { parseSource } from './parsed-sources';
 import { productionSources, read, trackedFiles } from './repo-files';

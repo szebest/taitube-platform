@@ -1,3 +1,4 @@
+import { ok, type Result } from '@kit/result';
 import type {
   NewSystemLine,
   OwnerTransfer,
@@ -13,8 +14,7 @@ import {
   type WatchPartyCloseReason,
   type WatchPartyRoom,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import {
   assignmentKey,
   type InMemoryWatchPartyStore,

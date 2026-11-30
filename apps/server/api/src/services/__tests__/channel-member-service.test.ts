@@ -1,8 +1,8 @@
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
 import type { ActingChannel, ActingRole, ChannelRole } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { seedTeamMember } from '../../__tests__/test-app';
 import { ChannelMemberService } from '../channel-member-service';
 

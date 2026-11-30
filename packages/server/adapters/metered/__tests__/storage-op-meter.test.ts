@@ -1,6 +1,6 @@
-import { storageUnavailable } from '@vp/errors';
-import { createMetricsRegistry } from '@vp/observability';
-import { err, ok } from '@vp/result';
+import { createMetricsRegistry } from '@kit/observability';
+import { err, ok } from '@kit/result';
+import { storageUnavailable } from '@vp/error-codes';
 import { meterStorageOp } from '../storage-op-meter';
 
 describe('@vp/adapters: meterStorageOp', () => {

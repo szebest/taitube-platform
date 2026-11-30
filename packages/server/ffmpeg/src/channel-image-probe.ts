@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
-import { ErrorCodes, PermanentError, TransientError } from '@vp/errors';
-import { tryCatch } from '@vp/result';
+import { PermanentError, TransientError } from '@kit/errors';
+import { tryCatch } from '@kit/result';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   type ChannelImageProbe,
   type RawImageProbe,

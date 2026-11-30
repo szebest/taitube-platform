@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { getChannel, getChannelFeatured, getChannelSpotlight } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, CHANNEL_ID, channel, mockEndpoint, videoSummary } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import {

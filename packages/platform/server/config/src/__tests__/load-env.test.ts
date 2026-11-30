@@ -1,5 +1,5 @@
-import { PRODUCTION_ENV } from '@vp/testing/env';
-import { expectErr } from '@vp/testing/result';
+import { expectErr } from '@kit/testing/result';
+import { PRODUCTION_ENV } from '@vp/testing-fixtures/env';
 import { loadEnv, parseEnv } from '../load-env';
 
 const LOCAL_ENV = { DATABASE_URL: 'postgres://localhost:5432/vp' };

@@ -1,7 +1,8 @@
+import { ensureFound } from '@kit/query';
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 import type { ApiClient } from '@vp/api-client';
-import { ensureFound, prefetched, type Session } from '@vp/queries';
+import { prefetched, type Session } from '@vp/queries';
 import {
   channelQueryOptions,
   channelSpotlightQueryOptions,

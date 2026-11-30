@@ -1,7 +1,7 @@
-import { type JobQueue, QUEUE_JOB_STATES, type QueueJob } from '@vp/core/ports';
-import { MS_PER_SECOND } from '@vp/domain/time';
-import type { PipelineMetrics } from '@vp/observability';
-import { isOk } from '@vp/result';
+import { type JobQueue, QUEUE_JOB_STATES, type QueueJob } from '@kit/ports';
+import { MS_PER_SECOND } from '@kit/primitives/time';
+import { isOk } from '@kit/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 
 /** A pipeline job has a priority, so BullMQ keeps it in `prioritized`; both hold jobs not started. */
 const NOT_STARTED = ['waiting', 'prioritized'];

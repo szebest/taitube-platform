@@ -1,7 +1,8 @@
-import { ErrorCodes, type Failure } from '@vp/errors';
-import { type InvalidField, invalidField } from '@vp/validation';
+import { type Failure } from '@kit/errors';
+import { ErrorCodes } from '@vp/error-codes';
+import { type InvalidField, invalidField } from '@vp/input-rules';
 
-export { type PickWindowOverlap, pickWindowOverlap } from '@vp/errors';
+export { type PickWindowOverlap, pickWindowOverlap } from '@vp/error-codes';
 
 export type PickNotFound = Failure<typeof ErrorCodes.PICK_NOT_FOUND, { pickId: string }>;
 

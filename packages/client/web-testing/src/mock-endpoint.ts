@@ -7,7 +7,7 @@ import {
   problemDetails,
   problemStatus,
 } from '@vp/api-contracts';
-import type { ErrorCode } from '@vp/errors';
+import type { ErrorCode } from '@vp/error-codes';
 import type { DefaultBodyType, PathParams } from 'msw';
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver } from 'msw/http';
 import type { z } from 'zod';

@@ -8,9 +8,9 @@ import {
   type QueueJobOptions,
   type QueueWorkerOptions,
   type UpsertJobSchedulerOptions,
-} from '@vp/core/ports';
-import { type QueueUnavailable, queueUnavailable } from '@vp/errors';
-import { type Result, assertNever, fromPromise, map, tryCatch } from '@vp/result';
+} from '@kit/ports';
+import { type Result, assertNever, fromPromise, map, tryCatch } from '@kit/result';
+import { type QueueUnavailable, queueUnavailable } from '@vp/error-codes';
 import {
   type ConnectionOptions,
   type Job,

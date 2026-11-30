@@ -1,5 +1,5 @@
 import { PLAYLIST_KINDS, PLAYLIST_VISIBILITIES } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { ChannelCardSchema } from './channels';
 import { defineEndpoint } from './endpoint';

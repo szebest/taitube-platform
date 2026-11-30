@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { joinWatchParty } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, PARTY_ID, partyMembership, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { renderPartyRoute } from '#app/features/watch-party/__tests__/render-party-route';

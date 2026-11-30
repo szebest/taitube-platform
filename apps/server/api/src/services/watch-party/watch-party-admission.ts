@@ -1,3 +1,4 @@
+import { map, type Result } from '@kit/result';
 import {
   admissionLimit,
   effectiveCapacity,
@@ -5,8 +6,7 @@ import {
   type WatchPartyRoom,
 } from '@vp/domain';
 import type { WatchPartyJoinInput } from '@vp/domain-rules';
-import type { CacheUnavailable } from '@vp/errors';
-import { map, type Result } from '@vp/result';
+import type { CacheUnavailable } from '@vp/error-codes';
 import type { RoomContext } from './watch-party-context';
 import type { WatchPartyDeps } from './watch-party-deps';
 

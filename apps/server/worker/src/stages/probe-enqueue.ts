@@ -1,8 +1,10 @@
-import type { FlowProducerPort, JobQueue, QueueJob } from '@vp/core/ports';
+import type { Logger } from '@kit/logger';
+import type { FlowProducerPort, JobQueue, QueueJob } from '@kit/ports';
+import { type Result, isErr, ok } from '@kit/result';
 import type { NewOutboxInput, Repositories } from '@vp/core/repositories';
 import { autoCaptionsEnabled } from '@vp/domain';
 import type { CaptionsConfig, ScreeningConfig } from '@vp/env-schema';
-import type { DatabaseUnavailable, QueueUnavailable } from '@vp/errors';
+import type { DatabaseUnavailable, QueueUnavailable } from '@vp/error-codes';
 import type { ProbeMetadata } from '@vp/ffmpeg';
 import {
   captionsFlow,
@@ -16,8 +18,6 @@ import {
   ids,
   stagePolicies,
 } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import { type Result, isErr, ok } from '@vp/result';
 import { uuidv7 } from 'uuidv7';
 
 export interface EnqueueFollowUpsParams {

@@ -1,8 +1,8 @@
+import { isErr, map, ok, type Result } from '@kit/result';
 import type { WatchPartyServerFrame } from '@vp/api-contracts';
 import { type RosterEntry, rosterFor } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { canInRoom } from '@vp/permissions';
-import { isErr, map, ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import { canInRoom } from '@vp/permission-rules';
 import { readRoomChat } from './watch-party-chat';
 import type { RoomContext } from './watch-party-context';
 import type { WatchPartyDeps } from './watch-party-deps';

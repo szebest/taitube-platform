@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { CacheClient, LivePresencePort } from '@vp/core/ports';
-import type { CacheUnavailable } from '@vp/errors';
+import type { Logger } from '@kit/logger';
+import type { CacheClient } from '@kit/ports';
+import { isErr, type Result } from '@kit/result';
+import type { LivePresencePort } from '@vp/core/ports';
+import type { CacheUnavailable } from '@vp/error-codes';
 import { publishVideoEvent } from '@vp/events';
-import type { Logger } from '@vp/logger';
-import { isErr, type Result } from '@vp/result';
 
 export interface LiveViewerTrackerDeps {
   presence: LivePresencePort;

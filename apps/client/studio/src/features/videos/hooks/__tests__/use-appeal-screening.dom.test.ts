@@ -1,5 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { appealScreening } from '@vp/api-contracts';
-import { createQueryClient, videoQueryOptions } from '@vp/queries';
+import { videoQueryOptions } from '@vp/queries';
 import { VIDEO_ID, api, apiServer, mockEndpoint, problemReply, video } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { AppProviders } from '#app/__tests__/providers';

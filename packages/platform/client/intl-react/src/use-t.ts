@@ -1,4 +1,4 @@
-import type { Translator } from '@vp/messages';
+import type { Translator } from '@kit/i18n';
 import { useIntlBindings } from './intl-context';
 
 export function useT(): Translator {

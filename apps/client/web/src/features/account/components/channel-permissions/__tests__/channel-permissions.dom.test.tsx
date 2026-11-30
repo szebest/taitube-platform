@@ -1,9 +1,9 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { listMyMemberships } from '@vp/api-contracts';
-import { canModerateComment } from '@vp/permissions';
+import { canModerateComment } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
-import { createQueryClient } from '@vp/queries';
 import { apiServer, mockEndpoint, OWNER_ID } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import type { ComponentType, PropsWithChildren } from 'react';

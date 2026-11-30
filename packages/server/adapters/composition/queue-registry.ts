@@ -1,6 +1,6 @@
-import type { JobQueue } from '@vp/core/ports';
-import type { QueueUnavailable } from '@vp/errors';
-import { type Result, all, map } from '@vp/result';
+import type { JobQueue } from '@kit/ports';
+import { type Result, all, map } from '@kit/result';
+import type { QueueUnavailable } from '@vp/error-codes';
 
 export interface QueueRegistry {
   get(name: string): JobQueue;

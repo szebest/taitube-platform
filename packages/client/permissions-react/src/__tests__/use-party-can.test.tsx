@@ -1,4 +1,4 @@
-import type { WatchPartyViewer } from '@vp/permissions';
+import type { WatchPartyViewer } from '@vp/permission-rules';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PartyPermissionsProvider } from '../party-permissions-provider';
 import { type PartyGate, usePartyCan } from '../use-party-can';

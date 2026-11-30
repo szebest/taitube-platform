@@ -3,7 +3,7 @@ import {
   CHANNEL_INVITE_STATUSES,
   CHANNEL_INVITE_TTL_DAYS,
 } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { AuditPageSchema, ChannelRoleSchema, ProfileSchema } from './channel-audit';
 import { defineEndpoint } from './endpoint';

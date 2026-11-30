@@ -1,8 +1,8 @@
+import { Paginator } from '@kit/pagination';
+import { ok } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import type { VideoScreening } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
-import { ok } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { decodeScreeningCaseCursor, screeningCaseCursorPayload } from '../screening-cursor';
 
 const paginator = new Paginator();

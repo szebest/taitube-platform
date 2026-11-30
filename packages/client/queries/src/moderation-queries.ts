@@ -1,3 +1,4 @@
+import { fromPromise } from '@kit/result';
 import {
   infiniteQueryOptions,
   mutationOptions,
@@ -11,8 +12,7 @@ import type {
   CommentSettingsView,
   RestrictionActionBody,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { fromPromise } from '@vp/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { useApi } from './api-provider';
 import { commentListKeys, creatorCommentKeys } from './comment-queries';
 import { failureCode } from './failure-code';

@@ -1,4 +1,5 @@
-import type { CircuitBreaker } from '@vp/concurrency';
+import type { CircuitBreaker } from '@kit/concurrency';
+import { type Result, isOk, map, ok } from '@kit/result';
 import type {
   PlaybackWatch,
   PlaybackWatchOutcome,
@@ -8,9 +9,8 @@ import type {
   ViewRecordOutcome,
 } from '@vp/core/ports';
 import type { ViewBatch } from '@vp/domain';
-import type { CacheUnavailable } from '@vp/errors';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, isOk, map, ok } from '@vp/result';
+import type { CacheUnavailable } from '@vp/error-codes';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import { HeldViews } from './held-views';
 
 export interface FallbackViewBufferConfig {

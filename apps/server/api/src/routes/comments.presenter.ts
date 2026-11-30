@@ -1,6 +1,6 @@
 import { type Problem, problemFor } from '@vp/api-contracts';
 import type { CommentsBanned } from '@vp/domain-rules';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { CreateCommentServiceFailure } from '../services/comment-create';
 
 /**

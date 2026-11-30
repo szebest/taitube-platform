@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { MODERATOR } from '../../__tests__/entities';
 import { decideRoleAssign, decideRoleRevoke, type RoleAssignInput } from '../role-assign.rule';
 import { type Holder, memberAt, roleOf, seatOf } from './room-fixtures';

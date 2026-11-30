@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { completeChannelImage, prepareChannelImage, updateMyChannel } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { CHANNEL_ID, apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { streamUserEvents } from '@vp/web-testing/dom';
 import axios from 'axios';

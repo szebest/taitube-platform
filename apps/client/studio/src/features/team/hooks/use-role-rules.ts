@@ -4,7 +4,7 @@ import {
   canInviteChannelMember,
   canRemoveChannelMember,
   canRevokeChannelInvite,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 import { usePermissions } from '@vp/permissions-react';
 import { useActiveChannel } from '#app/hooks/use-active-channel';
 

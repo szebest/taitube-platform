@@ -1,8 +1,8 @@
+import { MS_PER_DAY } from '@kit/primitives/time';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories, InMemoryStorageClient } from '@vp/adapters/in-memory';
-import { MS_PER_DAY } from '@vp/domain/time';
-import { storageUnavailable } from '@vp/errors';
-import { err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { storageUnavailable } from '@vp/error-codes';
 import { uuidv7 } from 'uuidv7';
 import { runPurgeExports } from '../purge-exports';
 

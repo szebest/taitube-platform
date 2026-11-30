@@ -97,7 +97,7 @@ function main(args: readonly string[]): number {
 
   const { changed, problems } = runCodemod({
     root: ROOT,
-    moves,
+    moves: args.includes('--paths-only') ? {} : moves,
     dirMoves,
     files,
     write: !args.includes('--dry-run'),

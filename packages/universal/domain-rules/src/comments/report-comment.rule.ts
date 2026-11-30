@@ -1,7 +1,7 @@
+import { type Result, andThen, map } from '@kit/result';
 import type { Comment, CommentReportReason, Video } from '@vp/domain';
-import { type UserContext, canReportComment } from '@vp/permissions';
-import { type Result, andThen, map } from '@vp/result';
-import { type InvalidReportNote, validateReportNote } from '@vp/validation';
+import { type InvalidReportNote, validateReportNote } from '@vp/input-rules';
+import { type UserContext, canReportComment } from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import { type ReadVideoFailure, decideVideoRead } from '../videos/index';
 import type { CommentNotFound } from './failures';

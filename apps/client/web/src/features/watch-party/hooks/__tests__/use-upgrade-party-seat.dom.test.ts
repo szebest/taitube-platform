@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { upgradeWatchPartySeat } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint, PARTY_ID, partyMembership, problemReply } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

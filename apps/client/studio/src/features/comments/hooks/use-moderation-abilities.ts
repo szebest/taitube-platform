@@ -1,4 +1,4 @@
-import { canModerateComment, canRestrictChannelUser } from '@vp/permissions';
+import { canModerateComment, canRestrictChannelUser } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { useModerationChannel } from './use-moderation-channel';
 

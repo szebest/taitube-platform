@@ -1,5 +1,5 @@
-import { MS_PER_MINUTE } from '@vp/domain/time';
-import { ErrorCodes } from '@vp/errors';
+import { MS_PER_MINUTE } from '@kit/primitives/time';
+import { ErrorCodes } from '@vp/error-codes';
 import { z } from 'zod';
 import { defineEndpoint } from './endpoint';
 

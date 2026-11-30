@@ -1,11 +1,11 @@
+import type { Result } from '@kit/result';
 import type {
   NewNotificationInput,
   Notification,
   NotificationFilter,
   NotificationReadScope,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 export interface ListNotificationsOptions {
   filter: NotificationFilter;

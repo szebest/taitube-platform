@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import { canUpdatePlaylist } from '@vp/permissions';
+import { canUpdatePlaylist } from '@vp/permission-rules';
 import { useCan } from '@vp/permissions-react';
 import { useApi } from '@vp/queries';
 import { playlistQueryOptions } from '#app/lib/query-keys/library-keys';

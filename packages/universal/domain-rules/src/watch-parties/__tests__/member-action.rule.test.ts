@@ -1,4 +1,4 @@
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { decideMemberAction, decideOwnerTransfer, type MemberAction } from '../member-action.rule';
 import { type Holder, memberAt, seatOf } from './room-fixtures';
 

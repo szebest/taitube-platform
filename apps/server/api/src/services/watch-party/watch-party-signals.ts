@@ -1,3 +1,4 @@
+import { isErr, ok, type Result } from '@kit/result';
 import type { WatchPartyClientFrame, WatchPartyServerFrame } from '@vp/api-contracts';
 import { effectivePermissions, parseMemberKey, type WatchPartyPermission } from '@vp/domain';
 import { requireRoomPermission } from '@vp/domain-rules';
@@ -7,14 +8,13 @@ import type {
   WatchPartyClosed,
   WatchPartyNotFound,
   WatchPartyPermissionMissing,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import {
   canInRoom,
   getWatchPartyPermissions,
   toWatchPartyViewer,
   type WatchPartyAbility,
-} from '@vp/permissions';
-import { isErr, ok, type Result } from '@vp/result';
+} from '@vp/permission-rules';
 import type { PartyCaller } from './party-caller';
 import type { RoomBatcher } from './room-batcher';
 import { consumeBudget, type RateLimited } from './watch-party-budgets';

@@ -1,7 +1,9 @@
+import type { AnyFailure } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import type { JobQueue, QueueJob } from '@kit/ports';
+import { type Result, assertNever, ok } from '@kit/result';
 import type {
-  JobQueue,
   MultipartStorage,
-  QueueJob,
   ReactionCachePort,
   StorageClient,
   ViewBufferPort,
@@ -15,11 +17,8 @@ import {
   SEARCH_HISTORY_RETENTION_DAYS,
 } from '@vp/domain';
 import type { AppConfig } from '@vp/env-schema';
-import type { AnyFailure } from '@vp/errors';
 import type { HousekeepingJob, QueueName } from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, assertNever, ok } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import { runExpireRaw } from './expire-raw';
 import { runFlushVideoViews } from './flush-video-views';
 import { runPurgeChannelAudit } from './purge-channel-audit';

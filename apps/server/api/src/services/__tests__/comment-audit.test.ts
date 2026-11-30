@@ -1,5 +1,5 @@
 import type { Comment } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { deletionAudit, pinAudit } from '../comment-audit';
 
 const ACTOR: UserContext = { id: 'moderator-1', role: 'USER' };

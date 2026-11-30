@@ -1,5 +1,5 @@
-import type { IntlBinding } from '@vp/intl';
-import type { Translator } from '@vp/messages';
+import type { Translator } from '@kit/i18n';
+import type { IntlBinding } from '@kit/intl';
 import { createContext, useContext } from 'react';
 
 export interface IntlBindings {

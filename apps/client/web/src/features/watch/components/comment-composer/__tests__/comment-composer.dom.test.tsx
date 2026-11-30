@@ -7,7 +7,7 @@ import {
   problemDetails,
   subscribeToChannel,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { CHANNEL_ID, comment, mockEndpoint, OWNER_ID, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { AUTHOR_ID, membershipOn, OTHER_ID, viewerAccount } from '#app/__tests__/comment-fixtures';

@@ -1,3 +1,4 @@
+import { type Result, err, ignore, isErr, ok } from '@kit/result';
 import type { CommentActionBody, ModerationResultView } from '@vp/api-contracts';
 import type { CommentCachePort } from '@vp/core/ports';
 import type {
@@ -21,9 +22,8 @@ import {
   decideCommentModeration,
   moderationNotApplicable,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, err, ignore, isErr, ok } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 import { type CommentLookupDeps, commentWithVideo } from './comment-lookup';
 import { toCommentView } from './comment-views';
 

@@ -1,5 +1,5 @@
+import { tryCatch, unwrapOr } from '@kit/result';
 import { getGlobalStartContext } from '@tanstack/react-start';
-import { tryCatch, unwrapOr } from '@vp/result';
 
 /** The one session cookie both client apps read, set and cleared by their servers alone. */
 export const SESSION_COOKIE = 'vp.session';

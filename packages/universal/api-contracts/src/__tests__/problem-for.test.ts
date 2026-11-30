@@ -1,4 +1,4 @@
-import { ErrorCodes, databaseUnavailable } from '@vp/errors';
+import { ErrorCodes, databaseUnavailable } from '@vp/error-codes';
 import { problemFor } from '../problem-for';
 
 const tooLarge = {

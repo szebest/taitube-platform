@@ -1,5 +1,6 @@
-import type { QueueJob } from '@vp/core/ports';
-import { ErrorCodes, PermanentError, TransientError } from '@vp/errors';
+import { PermanentError, TransientError } from '@kit/errors';
+import type { QueueJob } from '@kit/ports';
+import { ErrorCodes } from '@vp/error-codes';
 import { UnrecoverableError } from 'bullmq';
 import { bullMqProcessor } from '../bullmq-processor';
 import { fakeJob } from './fake-queue';

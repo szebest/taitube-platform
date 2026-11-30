@@ -1,6 +1,6 @@
+import { dt } from '@kit/i18n';
+import type { IntlBinding } from '@kit/intl';
 import { act, type RenderOptions, render, renderHook } from '@testing-library/react';
-import type { IntlBinding } from '@vp/intl';
-import { dt } from '@vp/messages';
 import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { Format } from '../format';
@@ -50,7 +50,7 @@ function renderIntlHook<Result>(hook: () => Result, props: ProviderProps = FIXED
   });
 }
 
-describe('@vp/intl-react: IntlProvider', () => {
+describe('@kit/intl-react: IntlProvider', () => {
   it('builds its bindings once per locale, not once per render', () => {
     const seen: IntlBinding[] = [];
     const probe = (key: number) => <Probe seen={seen} key={key} />;

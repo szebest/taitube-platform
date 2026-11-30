@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { type CommentView, createComment, listVideoComments } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { AUTHOR_ID, comment, viewerAccount } from '#app/__tests__/comment-fixtures';

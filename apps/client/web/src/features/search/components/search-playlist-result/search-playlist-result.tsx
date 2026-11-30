@@ -1,6 +1,6 @@
-import { Link } from '@tanstack/react-router';
 import { VideoCard } from '@vp/components';
-import { useT } from '@vp/intl-react';
+import { useT } from '@kit/intl-react';
+import { Link } from '@tanstack/react-router';
 import type { PlaylistHit } from '#app/features/search/utils/search-hits';
 import { MatchedText } from '../matched-text/matched-text';
 

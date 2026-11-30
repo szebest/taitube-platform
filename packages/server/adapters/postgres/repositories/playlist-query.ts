@@ -7,7 +7,7 @@ import {
   type PositionWrite,
   type Video,
 } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { asc, count, desc, eq, getTableColumns, isNotNull, sql } from 'drizzle-orm';
 import { drizzleWhere, keysetBefore, msTimestamp, watchableVideoScope } from '../scopes/index';
 import { type ChannelCardRow, channelCardColumns, toChannelCard } from './channel-card-query';

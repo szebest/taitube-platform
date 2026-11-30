@@ -1,3 +1,4 @@
+import { type Result, isErr, ok } from '@kit/result';
 import type { ChannelAnalytics, VideoAnalytics, VideoRetention } from '@vp/api-contracts';
 import type {
   SubscriptionRepositoryPort,
@@ -23,9 +24,8 @@ import {
   decideChannelTask,
   decideVideoAnalyticsRead,
 } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import { type Result, isErr, ok } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 export interface AnalyticsServiceDeps {
   videos: VideoRepository;

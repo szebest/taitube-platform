@@ -1,5 +1,5 @@
 import { inProcessAppConfig } from '@vp/env-schema';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import type { FastifyInstance } from 'fastify';
 import { type FakeS3, startFakeS3 } from './fake-s3';
 import { TOKENS, buildTestApp } from './test-app';

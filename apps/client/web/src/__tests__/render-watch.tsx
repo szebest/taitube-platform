@@ -10,7 +10,7 @@ import {
   type PlaylistView,
   type Video,
 } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   CHANNEL_ID,
   channel,

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { WatchPartyViewer } from '@vp/permissions';
+import type { WatchPartyViewer } from '@vp/permission-rules';
 import type { PartyRequest, WatchPartyState } from '@vp/queries';
 import { PARTY_OWNER_KEY } from '@vp/web-testing';
 import { partyState } from '#app/features/watch-party/__tests__/party-state';

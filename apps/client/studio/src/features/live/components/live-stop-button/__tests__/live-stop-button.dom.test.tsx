@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { stopMyLiveStream } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { LIVE_STREAM_ID, mockEndpoint, problemReply } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';
 import { liveApi, liveNow } from '#app/features/live/__tests__/live-api.fixture';

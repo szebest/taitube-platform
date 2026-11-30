@@ -1,3 +1,4 @@
+import type { Result } from '@kit/result';
 import type {
   AuthoredComment,
   Comment,
@@ -11,9 +12,8 @@ import type {
   NewCommentInput,
   NewCommentRemoval,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import type { UserContext } from '@vp/permissions';
-import type { Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
+import type { UserContext } from '@vp/permission-rules';
 
 /** Every key either sort orders by; `newest` reads all but `likeCount`. */
 export interface CommentThreadCursor {

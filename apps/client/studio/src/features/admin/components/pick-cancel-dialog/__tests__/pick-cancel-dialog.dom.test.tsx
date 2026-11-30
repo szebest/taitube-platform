@@ -1,8 +1,8 @@
+import { createQueryClient } from '@kit/query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { cancelPick } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { apiServer, mockEndpoint, problemReply } from '@vp/web-testing';
 import type { HttpHandler } from 'msw';
 import { HttpResponse } from 'msw/http';

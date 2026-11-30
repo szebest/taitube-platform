@@ -1,5 +1,6 @@
-import { FALLBACK_LOCALE } from '@vp/intl';
-import { type Catalogues, LOCALE_DETAILS, type SupportedLocale } from '@vp/messages';
+import { type Catalogues } from '@kit/i18n';
+import { FALLBACK_LOCALE } from '@kit/intl';
+import { LOCALE_DETAILS, type SupportedLocale } from '@vp/shared-messages';
 
 export interface ActiveLocale {
   readonly locale: SupportedLocale;

@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { CHANNEL_ROLE_NAMES, type ChannelRole } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { PermissionsProvider } from '@vp/permissions-react';
 import type { PropsWithChildren } from 'react';
 import { ActiveChannelContext, type ActiveChannel } from '#app/hooks/use-active-channel';

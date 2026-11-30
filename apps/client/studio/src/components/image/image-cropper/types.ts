@@ -1,5 +1,5 @@
 import type { BannerTarget } from '@vp/domain';
-import type { ChannelImageKind } from '@vp/validation';
+import type { ChannelImageKind } from '@vp/input-rules';
 
 export type ImageCropperKind = ChannelImageKind;
 export type ImageCropperTarget = 'avatar' | BannerTarget;

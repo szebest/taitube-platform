@@ -1,4 +1,4 @@
-import { ErrorCodes, type MediaFailure, mediaFailure } from '@vp/errors';
+import { ErrorCodes, type MediaFailure, mediaFailure } from '@vp/error-codes';
 
 const STAGE = 'captions';
 

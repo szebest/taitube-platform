@@ -1,7 +1,7 @@
+import { type Result, andThen, err, map } from '@kit/result';
 import type { EditorPick, Video } from '@vp/domain';
-import { type UserContext, canManagePick } from '@vp/permissions';
-import { type Result, andThen, err, map } from '@vp/result';
-import { type InvalidPickNote, validatePickNote } from '@vp/validation';
+import { type InvalidPickNote, validatePickNote } from '@vp/input-rules';
+import { type UserContext, canManagePick } from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import {
   type InvalidPickWindow,

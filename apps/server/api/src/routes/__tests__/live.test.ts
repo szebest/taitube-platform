@@ -1,5 +1,5 @@
-import { mintToken } from '@vp/dev-token';
-import { expectOk } from '@vp/testing/result';
+import { mintToken } from '@kit/dev-token';
+import { expectOk } from '@kit/testing/result';
 import { type TestApp, bearer, buildTestApp } from '../../__tests__/test-app';
 
 const OWNER_ID = '11111111-1111-7111-8111-111111111111';

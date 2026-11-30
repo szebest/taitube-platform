@@ -5,7 +5,7 @@ import {
   type AppSubjects,
   type UserContext,
   getUserPermissions,
-} from '@vp/permissions';
+} from '@vp/permission-rules';
 
 /** @internal */
 export class PermissiveAuthorizationAdapter extends AuthorizationPort {

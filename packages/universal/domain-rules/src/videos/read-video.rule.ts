@@ -1,7 +1,7 @@
+import { type Result, err, ok } from '@kit/result';
 import type { Video } from '@vp/domain';
-import { ErrorCodes } from '@vp/errors';
-import { type UserContext, canReadVideo } from '@vp/permissions';
-import { type Result, err, ok } from '@vp/result';
+import { ErrorCodes } from '@vp/error-codes';
+import { type UserContext, canReadVideo } from '@vp/permission-rules';
 import {
   type ReadVideoFailure,
   type VideoForbidden,

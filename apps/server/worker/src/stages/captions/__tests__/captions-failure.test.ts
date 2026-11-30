@@ -1,5 +1,6 @@
-import { ErrorCodes, PermanentError } from '@vp/errors';
-import { expectOk } from '@vp/testing/result';
+import { PermanentError } from '@kit/errors';
+import { expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { failCaptionsRun } from '../captions-failure';
 import { captionsWorld } from './captions-harness';
 

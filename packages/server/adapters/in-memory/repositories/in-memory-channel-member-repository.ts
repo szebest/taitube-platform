@@ -1,3 +1,4 @@
+import { andThenAsync, isErr, map, ok, type Result } from '@kit/result';
 import type {
   ChannelMemberRepositoryPort,
   ChannelRoleChange,
@@ -10,8 +11,7 @@ import {
   type NewChannelAuditEntry,
   roleHas,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { andThenAsync, isErr, map, ok, type Result } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import type { InMemoryChannelAuditRepository } from './in-memory-channel-audit-repository';
 import type { InMemoryChannelInviteRepository } from './in-memory-channel-invite-repository';
 import type { InMemoryChannelRepository } from './in-memory-channel-repository';

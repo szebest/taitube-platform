@@ -1,4 +1,4 @@
-import type { AppAction, AppSubjects } from '@vp/permissions';
+import type { AppAction, AppSubjects } from '@vp/permission-rules';
 
 export const ACCOUNT_ACTIONS = [
   'like',

@@ -1,3 +1,4 @@
+import { err, fromPromise, ok, type Result } from '@kit/result';
 import {
   type StudioMetadataOutcome,
   type TakeDownVideoOptions,
@@ -13,9 +14,8 @@ import {
   databaseUnavailable,
   type VersionConflict,
   versionConflict,
-} from '@vp/errors';
+} from '@vp/error-codes';
 import { visibilityNotificationJobs } from '@vp/job-contracts';
-import { err, fromPromise, ok, type Result } from '@vp/result';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import {
   containsScope,

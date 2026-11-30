@@ -1,4 +1,4 @@
-import { canUpdateVideo } from '@vp/permissions';
+import { canUpdateVideo } from '@vp/permission-rules';
 import { Can } from '@vp/permissions-react';
 import { useAccount } from '@vp/queries';
 import { UploadToolbarButton } from '#app/features/upload';

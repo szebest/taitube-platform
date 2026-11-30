@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { openMyLiveStream } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, LIVE_VIDEO_ID, mockEndpoint, problemReply } from '@vp/web-testing';
 import {
   axeViolations,

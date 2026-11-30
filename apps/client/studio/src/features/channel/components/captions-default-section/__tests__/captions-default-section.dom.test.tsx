@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { setChannelAutoCaptions } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { mockEndpoint, problemReply } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { renderCustomization } from '#app/features/channel/__tests__/render-customization';

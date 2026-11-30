@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { createApiClient } from '@vp/api-client';
 import { createLiveChatTicket } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import {
   account,
   apiServer,

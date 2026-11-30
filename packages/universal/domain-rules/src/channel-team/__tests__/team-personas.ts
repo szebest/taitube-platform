@@ -1,5 +1,5 @@
 import type { ActingChannel, ActingRole, ChannelMembership, ChannelRole } from '@vp/domain';
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 
 export const OWNER_ID = 'owner-1';
 export const CHANNEL_ID = 'chan-1';

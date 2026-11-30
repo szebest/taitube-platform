@@ -1,5 +1,5 @@
-import { ErrorCodes } from '@vp/errors';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { ErrorCodes } from '@vp/error-codes';
 import { decideWebhookRemoval } from '../remove-webhook.rule';
 
 describe('@vp/domain-rules: decideWebhookRemoval', () => {

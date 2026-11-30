@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@vp/errors';
+import type { ErrorCode } from '@vp/error-codes';
 import { z } from 'zod';
 
 const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;

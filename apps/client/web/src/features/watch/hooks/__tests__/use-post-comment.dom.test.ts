@@ -1,7 +1,7 @@
+import { createQueryClient } from '@kit/query';
 import { onlineManager } from '@tanstack/react-query';
 import { createComment } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
-import { createQueryClient } from '@vp/queries';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { runMutation } from '@vp/web-testing/dom';
 import { HttpResponse } from 'msw/http';

@@ -1,5 +1,5 @@
+import { createQueryClient } from '@kit/query';
 import { listCommentReports } from '@vp/api-contracts';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { commentReport } from '#app/features/admin/__tests__/moderation.fixture';

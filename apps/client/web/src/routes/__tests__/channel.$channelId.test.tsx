@@ -1,5 +1,5 @@
 import { getChannel } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { CHANNEL_ID, mockEndpoint, problemReply } from '@vp/web-testing';
 import { serverRender } from '@vp/web-testing/server';
 import { headOf, jsonLdOf } from '#app/__tests__/head-tags';

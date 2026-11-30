@@ -1,6 +1,6 @@
-import { databaseUnavailable } from '@vp/errors';
-import { err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
+import { databaseUnavailable } from '@vp/error-codes';
 import { audioIndexTerms } from '../audio-terms';
 import {
   type FingerprintMatchSettings,

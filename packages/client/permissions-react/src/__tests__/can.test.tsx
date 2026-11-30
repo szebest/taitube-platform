@@ -1,4 +1,4 @@
-import { canReactVideo, type UserContext } from '@vp/permissions';
+import { canReactVideo, type UserContext } from '@vp/permission-rules';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Can, type CanProps } from '../can';
 import { PermissionsProvider } from '../permissions-provider';

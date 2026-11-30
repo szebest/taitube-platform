@@ -1,5 +1,6 @@
-import { asThrowable, errorCodeRegistry } from '@vp/errors';
-import { fromPromise, isErr } from '@vp/result';
+import { asThrowable } from '@kit/errors';
+import { fromPromise, isErr } from '@kit/result';
+import { errorCodeRegistry } from '@vp/error-codes';
 import type { SeedStepReport } from '../types';
 import type { Scenario, ScenarioContext, StepOutcome } from './scenario';
 

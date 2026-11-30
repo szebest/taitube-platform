@@ -1,3 +1,4 @@
+import { type Result, ok, unwrapOr } from '@kit/result';
 import {
   type NewUploadInput,
   type UploadRecord,
@@ -7,8 +8,7 @@ import {
 } from '@vp/core/repositories';
 import type { UploadStatus } from '@vp/domain';
 import { uploadSourcesInto } from '@vp/domain-rules';
-import type { DatabaseUnavailable } from '@vp/errors';
-import { type Result, ok, unwrapOr } from '@vp/result';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 
 export interface InMemoryUploadRepositoryOptions {
   videosRepo?: VideoRepository;

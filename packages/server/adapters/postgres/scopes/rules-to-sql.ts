@@ -1,6 +1,6 @@
 import { rulesToAST } from '@casl/ability/extra';
-import type { AppAbility, AppAction, AppSubjects, UserContext } from '@vp/permissions';
-import { getUserPermissions } from '@vp/permissions';
+import type { AppAbility, AppAction, AppSubjects, UserContext } from '@vp/permission-rules';
+import { getUserPermissions } from '@vp/permission-rules';
 import { type SQL, sql } from 'drizzle-orm';
 import type { PgTableWithColumns, TableConfig } from 'drizzle-orm/pg-core';
 import { z } from 'zod';

@@ -1,3 +1,4 @@
+import { type Result, andThen, assertNever, err, map } from '@kit/result';
 import {
   type ActingChannel,
   DATA_EXPORT_KINDS,
@@ -9,8 +10,7 @@ import {
   type UserContext,
   canDeleteChannelExport,
   canReadChannelExport,
-} from '@vp/permissions';
-import { type Result, andThen, assertNever, err, map } from '@vp/result';
+} from '@vp/permission-rules';
 import { type AuthorizationFailure, authorize } from '../authorize';
 import { type ExportNotFound, exportNotFound } from './failures';
 

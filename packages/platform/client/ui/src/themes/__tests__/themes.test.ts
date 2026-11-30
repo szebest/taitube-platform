@@ -5,8 +5,8 @@ import {
   parseTheme,
   resolveTheme,
   type Theme,
-} from '@vp/design-tokens';
-import { expectOk } from '@vp/testing/result';
+} from '@kit/design-tokens';
+import { expectOk } from '@kit/testing/result';
 import { ramps } from '../../tokens/ref';
 
 const folders = readdirSync(new URL('..', import.meta.url), { withFileTypes: true })
@@ -20,7 +20,7 @@ const resolvedTheme = async (folder: string) => {
   return expectOk(resolveTheme(expectOk(parseTheme(theme)), ramps));
 };
 
-describe('@vp/ui: the themes', () => {
+describe('@kit/ui: the themes', () => {
   it.each(folders)(
     '%s exports one theme that parses, resolves and is the folder it sits in',
     async (folder) => {

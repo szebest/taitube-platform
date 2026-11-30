@@ -1,6 +1,6 @@
+import { createQueryClient } from '@kit/query';
 import { listCreatorComments } from '@vp/api-contracts';
 import { creatorCommentKeys } from '@vp/queries';
-import { createQueryClient } from '@vp/queries';
 import { api, apiServer, inboxComment, mockEndpoint } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
 import { authorCommentsQueryOptions } from '../author-queries';

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { getVideoRetention } from '@vp/api-contracts';
-import { ErrorCodes } from '@vp/errors';
+import { ErrorCodes } from '@vp/error-codes';
 import { apiServer, mockEndpoint, problemReply, VIDEO_ID } from '@vp/web-testing';
 import { axeViolations } from '@vp/web-testing/dom';
 import { serveAnalytics } from '#app/features/analytics/__tests__/analytics-api.fixture';

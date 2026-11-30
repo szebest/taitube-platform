@@ -1,3 +1,4 @@
+import { isErr, map, ok, type Result } from '@kit/result';
 import type {
   CreateExportOutcome,
   DataExportListQuery,
@@ -16,9 +17,8 @@ import {
   type NewChannelAuditEntry,
   type NewDataExport,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
+import type { DatabaseUnavailable } from '@vp/error-codes';
 import { exportOutbox } from '@vp/job-contracts';
-import { isErr, map, ok, type Result } from '@vp/result';
 import type { Clock } from './clock';
 import type { InMemoryChannelAuditRepository } from './in-memory-channel-audit-repository';
 import { byKeysetDesc, isKeysetBefore } from './keyset';

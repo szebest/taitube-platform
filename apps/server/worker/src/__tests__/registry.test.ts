@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createLogger } from '@kit/logger';
+import { createMetricsRegistry } from '@kit/observability';
+import type { QueueJob } from '@kit/ports';
+import { ok } from '@kit/result';
+import { expectOk } from '@kit/testing/result';
 import {
   InMemoryCacheClient,
   InMemoryFrameClassifier,
@@ -13,15 +18,10 @@ import {
   InMemoryWebhookDispatcher,
 } from '@vp/adapters/in-memory';
 import { RedisReactionCacheAdapter } from '@vp/adapters/redis/redis-reaction-cache.adapter';
-import type { QueueJob } from '@vp/core/ports';
 import { AppEnvSchema, inProcessAppConfig } from '@vp/env-schema';
 import { mediaTools } from '@vp/ffmpeg';
 import { fingerprintTools } from '@vp/fingerprint';
 import { QUEUES } from '@vp/job-contracts';
-import { createLogger } from '@vp/logger';
-import { createMetricsRegistry } from '@vp/observability';
-import { ok } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
 import { speechTools } from '@vp/whisper';
 import { everyInterval } from '../heartbeat';
 import { STAGE_REGISTRY, type StageDefinition } from '../registry';

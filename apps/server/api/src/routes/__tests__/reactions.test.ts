@@ -1,5 +1,5 @@
-import { mintToken } from '@vp/dev-token';
-import { ErrorCodes } from '@vp/errors';
+import { mintToken } from '@kit/dev-token';
+import { ErrorCodes } from '@vp/error-codes';
 import type { FastifyInstance } from 'fastify';
 import { bearer, buildTestApp, seedVideo } from '../../__tests__/test-app';
 

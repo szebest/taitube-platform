@@ -1,4 +1,4 @@
-import type { UserContext } from '@vp/permissions';
+import type { UserContext } from '@vp/permission-rules';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PermissionsProvider, usePermissions } from '../permissions-provider';
 
