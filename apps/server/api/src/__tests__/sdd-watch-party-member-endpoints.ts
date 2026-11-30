@@ -252,4 +252,33 @@ export const SDD_WATCH_PARTY_MEMBER_ENDPOINTS: SddEndpointContract[] = [
     ],
     hasPathParams: true,
   },
+  {
+    path: '/v1/watch-parties/{id}/voice/token',
+    method: 'post',
+    expectedStatuses: [201, 400, 401, 403, 404, 409, 503],
+    expectedErrorCodes: [
+      ErrorCodes.VALIDATION_FAILED,
+      ErrorCodes.UNAUTHORIZED,
+      ErrorCodes.WATCH_PARTY_PERMISSION_MISSING,
+      ErrorCodes.WATCH_PARTY_NOT_FOUND,
+      ErrorCodes.WATCH_PARTY_VOICE_SPEAKERS_FULL,
+      ErrorCodes.WATCH_PARTY_CLOSED,
+      ErrorCodes.WATCH_PARTY_VOICE_UNAVAILABLE,
+    ],
+    hasPathParams: true,
+    hasBody: true,
+  },
+  {
+    path: '/v1/watch-parties/{id}/voice/members/{memberKey}/remove',
+    method: 'post',
+    expectedStatuses: [204, 401, 403, 404, 503],
+    expectedErrorCodes: [
+      ErrorCodes.UNAUTHORIZED,
+      ErrorCodes.WATCH_PARTY_PERMISSION_MISSING,
+      ErrorCodes.WATCH_PARTY_ROLE_ESCALATION,
+      ErrorCodes.WATCH_PARTY_NOT_FOUND,
+      ErrorCodes.WATCH_PARTY_VOICE_UNAVAILABLE,
+    ],
+    hasPathParams: true,
+  },
 ];
