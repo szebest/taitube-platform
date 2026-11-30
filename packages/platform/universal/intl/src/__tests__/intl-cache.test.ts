@@ -117,7 +117,6 @@ describe('@kit/intl: the Intl cache', () => {
       name: 'Probe',
       create,
       supportedLocalesOf: (locales: string[]) => Intl.NumberFormat.supportedLocalesOf(locales),
-      is: (value: unknown): value is Intl.NumberFormat => value instanceof Intl.NumberFormat,
     };
 
     const first = cache.get(descriptor, 'de', { useGrouping: false });
@@ -125,6 +124,21 @@ describe('@kit/intl: the Intl cache', () => {
 
     expect(first.ok && again.ok && first.value === again.value).toBe(true);
     expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('builds from constructors whose instances are not instanceof them, as a test clock leaves Intl', () => {
+    const Wrapped = Object.assign(
+      function wrapped(locale: string, options?: Intl.DateTimeFormatOptions) {
+        return new Intl.DateTimeFormat(locale, options);
+      },
+      { supportedLocalesOf: Intl.DateTimeFormat.supportedLocalesOf }
+    );
+    const cache = createIntlCache({
+      ...Intl,
+      DateTimeFormat: Wrapped as unknown as typeof Intl.DateTimeFormat,
+    });
+
+    expect(cache.dateTimeFormat('en', { year: 'numeric' }).ok).toBe(true);
   });
 
   it('knows the currencies the engine can render, and nothing it cannot', () => {

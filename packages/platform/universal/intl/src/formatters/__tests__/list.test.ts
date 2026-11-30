@@ -109,4 +109,17 @@ describe('@kit/intl: list', () => {
       },
     });
   });
+
+  it.each(['en', 'pl', 'de'] as const)('keeps full the list max 0 renders in %s', (locale) => {
+    const detail = runParts(
+      list,
+      LETTERS.slice(0, 5),
+      { max: 2, more: MORE.en },
+      createIntl(contextFor(locale)).context
+    );
+
+    expect(detail.ok && detail.value.full).toBe(
+      render(locale, { max: 0 }, LETTERS.slice(0, 5))
+    );
+  });
 });

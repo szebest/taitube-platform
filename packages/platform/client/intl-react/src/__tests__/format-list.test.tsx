@@ -19,26 +19,30 @@ const renderWithIntl = (props: Partial<FormatListProps> = {}) => render(list(pro
 
 describe('@kit/intl-react: FormatList', () => {
   it.each([
-    { name: 'collapses past max', props: {}, text: 'Action, Comedy, and 2 more' },
+    { name: 'collapses past max', props: {}, text: 'Action, Comedy, and 2 more', triggers: 1 },
     {
       name: 'shows all without max',
       props: { options: {} },
       text: 'Action, Comedy, Drama, and Horror',
+      triggers: 0,
     },
     {
       name: 'drops the tooltip when told to',
       props: { moreTooltip: false as const },
       text: 'Action, Comedy, and 2 more',
+      triggers: 0,
     },
     {
       name: 'renders the fallback when it cannot format',
       props: { value: [{ type: 'date', value: 'yesterday' }], fallback: '-' },
       text: '-',
+      triggers: 0,
     },
-  ] as const)('$name', ({ props, text }) => {
+  ] as const)('$name', ({ props, text, triggers }) => {
     const { container } = renderWithIntl(props);
 
     expect(container.textContent).toBe(text);
+    expect(container.querySelectorAll('button')).toHaveLength(triggers);
   });
 
   it.each([

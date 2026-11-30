@@ -1,4 +1,4 @@
-import { type Result, andThen, err, ok, tryCatch } from '@kit/result';
+import { type Result, andThen, err, tryCatch } from '@kit/result';
 import {
   type DurationFormatLike,
   type DurationFormatOptions,
@@ -35,14 +35,13 @@ export interface IntlEnvironment {
 
 /**
  * How to build one kind of `Intl` object: a kind needing a constructor the cache has no
- * accessor for passes its own to `get`. `is` recognises what `create` built.
+ * accessor for passes its own to `get`.
  * @public
  */
 export interface IntlDescriptor<T, Options extends object> {
   readonly name: string;
   create(locale: string, options: Options): T;
   supportedLocalesOf(locales: string[]): string[];
-  is(value: unknown): value is T;
 }
 
 /**
@@ -85,7 +84,6 @@ function describe<T, Options extends object>(
     name,
     create: (locale, options) => new Native(locale, options),
     supportedLocalesOf: (locales) => Native.supportedLocalesOf(locales),
-    is: (value): value is T => value instanceof Native,
   };
 }
 
@@ -167,13 +165,9 @@ class MemoisedIntl implements IntlCache {
     locale: string,
     options: Options
   ): Built<T> {
-    const memo = this.memos.get(descriptor) ?? new BoundedMemo<unknown>();
+    const memo = (this.memos.get(descriptor) as BoundedMemo<T> | undefined) ?? new BoundedMemo<T>();
     this.memos.set(descriptor, memo);
-    const built = memo.get(locale, options, () => construct(descriptor, locale, options));
-    if (!built.ok) return built;
-    return descriptor.is(built.value)
-      ? ok(built.value)
-      : err(unrenderable(descriptor.name, 'a second descriptor shares this one'));
+    return memo.get(locale, options, () => construct(descriptor, locale, options));
   }
 
   numberFormat(locale: string, options: Intl.NumberFormatOptions = {}) {

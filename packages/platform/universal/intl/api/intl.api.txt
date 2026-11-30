@@ -89,7 +89,6 @@ export interface IntlDescriptor<T, Options extends object> {
     readonly name: string;
     create(locale: string, options: Options): T;
     supportedLocalesOf(locales: string[]): string[];
-    is(value: unknown): value is T;
 }
 export interface IntlEnvironment {
     readonly NumberFormat: typeof Intl.NumberFormat;

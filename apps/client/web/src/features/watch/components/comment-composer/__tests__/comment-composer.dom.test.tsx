@@ -147,7 +147,7 @@ describe('apps/client/web: CommentComposer', () => {
 
   it('names the day a too-new account can comment', async () => {
     await writeComment([
-      refusing(ErrorCodes.COMMENTS_ACCOUNT_TOO_NEW, [{ opensAt: '2026-11-12' }]),
+      refusing(ErrorCodes.COMMENTS_ACCOUNT_TOO_NEW, [{ opensAt: '2026-11-12T12:00:00.000Z' }]),
     ]);
 
     expect(
