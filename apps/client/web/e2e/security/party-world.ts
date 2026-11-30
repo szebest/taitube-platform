@@ -100,8 +100,12 @@ export async function seedParty(clients: PartyClients, stack: Stack): Promise<Pa
     dj: await keyOf(seats.dj),
     member: await keyOf(seats.member),
   };
-  const assign = (memberKey: string, roleId: string) =>
-    creator.put(`${base}/members/${memberKey}/roles/${roleId}`, { data: {} }).then(json);
+  const assign = async (memberKey: string, roleId: string) => {
+    const response = await creator.put(`${base}/members/${memberKey}/roles/${roleId}`, {
+      data: {},
+    });
+    if (!response.ok()) throw new Error(`${response.url()} answered ${response.status()}`);
+  };
   await assign(key.organizer, organizer.id);
   for (const [seat, builtIn] of Object.entries(SEAT_ROLES)) {
     await assign(key[seat as keyof typeof SEAT_ROLES], role[builtIn]);

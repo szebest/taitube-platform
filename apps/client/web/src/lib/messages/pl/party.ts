@@ -208,7 +208,7 @@ export const party = {
   controlMarkUndo: dt('Cofnij dla: {name}'),
   controlsEmpty: dt('Nic nie jest ukryte ani wyciszone wszędzie'),
   controlsMember: dt('Uczestnik {key}'),
-  controlsRemove: dt('Usuń ustawienia dla {key}'),
+  controlsRemove: dt('Cofnij ustawienia dla {key}'),
   controlsRemoveFailed: dt('Nie udało się usunąć ustawień'),
   controlsLoadFailed: dt('Nie udało się wczytać ustawień seansów'),
   ...partyShare,

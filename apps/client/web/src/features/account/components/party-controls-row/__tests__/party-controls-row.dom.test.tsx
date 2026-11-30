@@ -55,7 +55,7 @@ describe('apps/client/web: the party controls page', () => {
 
     const row = await screen.findByRole('group', { name: 'Everywhere controls' });
     await userEvent.click(
-      await within(row).findByRole('button', { name: `Remove the controls for ${TARGET}` })
+      await within(row).findByRole('button', { name: `Undo the controls for ${TARGET}` })
     );
 
     await vi.waitFor(() =>

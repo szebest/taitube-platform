@@ -199,7 +199,7 @@ export const party = {
   controlMarkUndo: dt('Undo for {name}'),
   controlsEmpty: dt('Nothing is hidden or muted everywhere'),
   controlsMember: dt('Member {key}'),
-  controlsRemove: dt('Remove the controls for {key}'),
+  controlsRemove: dt('Undo the controls for {key}'),
   controlsRemoveFailed: dt('Could not remove those controls'),
   controlsLoadFailed: dt('Could not load your party controls'),
   ...partyShare,

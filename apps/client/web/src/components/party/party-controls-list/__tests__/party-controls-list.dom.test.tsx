@@ -15,9 +15,7 @@ describe('apps/client/web: PartyControlsList', () => {
       </AppProviders>
     );
 
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Remove the controls for user:bruno' })
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Undo the controls for user:bruno' }));
 
     expect(onRemove).toHaveBeenCalledOnce();
     expect(screen.getByText('Member user:ana')).toBeInTheDocument();

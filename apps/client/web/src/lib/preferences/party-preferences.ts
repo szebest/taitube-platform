@@ -34,4 +34,5 @@ export function writePartyPreferences(preferences: PartyPreferences): void {
   writeCookie(PARTY_COOKIE, JSON.stringify(preferences), { maxAge: ONE_YEAR_S });
 }
 
+/** @internal */
 export const partyCookieName = PARTY_COOKIE;
