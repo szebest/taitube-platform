@@ -35,11 +35,12 @@ export interface PartyDiscoveryFiltersProps {
 /** Every filter is a search param, changed in place: the URL is the view, so a copied link opens the same one. */
 export function PartyDiscoveryFilters({ filters }: PartyDiscoveryFiltersProps) {
   const navigate = route.useNavigate();
+  const current = route.useSearch();
   const { tOr } = useT();
   const [text, setText] = useState(filters.q ?? '');
 
   const change = (patch: Partial<DiscoverySearch>) =>
-    navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true });
+    navigate({ search: { ...current, ...patch }, replace: true });
 
   const search = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
