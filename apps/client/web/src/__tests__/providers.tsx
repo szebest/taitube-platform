@@ -12,6 +12,7 @@ import {
   getUnreadNotificationCount,
   listMyIdentities,
   listMyMemberships,
+  listMyWatchParties,
   recordMySignIn,
 } from '@vp/api-contracts';
 import { APPEARANCE_COOKIES } from '@vp/domain/settings';
@@ -105,13 +106,17 @@ export function signInBrowser(
         playback: null,
         privacy: null,
         notifications: null,
+        party: null,
         version: 0,
         updatedAt: null,
       })
     ),
     mockEndpoint(getUnreadNotificationCount, () => HttpResponse.json({ unreadCount: 0 })),
     mockEndpoint(listMyMemberships, () => HttpResponse.json({ items: memberships })),
-    mockEndpoint(listMyIdentities, () => HttpResponse.json(identities()))
+    mockEndpoint(listMyIdentities, () => HttpResponse.json(identities())),
+    mockEndpoint(listMyWatchParties, () =>
+      HttpResponse.json({ owning: [], joined: [], interested: [] })
+    )
   );
   return mockEndpoint(getAccount, () => HttpResponse.json(viewer));
 }

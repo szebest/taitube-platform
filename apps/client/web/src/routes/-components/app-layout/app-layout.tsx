@@ -12,6 +12,7 @@ import {
   WhenSwitcherOpened,
 } from '@vp/queries';
 import { Suspense, useState } from 'react';
+import { LazyWatchTogetherModal } from '#app/components/party/watch-together';
 import { webComposition } from '#app/composition/registry';
 import {
   AccountMenu,
@@ -82,6 +83,9 @@ export function AppLayout() {
                                           <AppCommandPalette />
                                           <UrlModal.WhenOpened id="save-to-playlist">
                                             <LazySaveToPlaylistDialog />
+                                          </UrlModal.WhenOpened>
+                                          <UrlModal.WhenOpened id="watch-together">
+                                            <LazyWatchTogetherModal />
                                           </UrlModal.WhenOpened>
                                           <UrlModal.WhenOpened id="sign-in">
                                             <LazySignInDialog />

@@ -4,6 +4,11 @@ import { useCan } from '@vp/permissions-react';
 import { useT } from '#app/lib/messages';
 import { APPEARANCE_MODES, type CommandAction, PLANNED_PAGES } from '../utils/command-actions';
 
+const PAGE_LABELS = {
+  history: 'search.openHistory',
+  parties: 'search.browseParties',
+} as const;
+
 /** Every action the palette can run: a theme and a mode each, the pages whose route exists, and the studio for a creator. */
 export function useCommandActions(): CommandAction[] {
   const router = useRouter();
@@ -26,12 +31,17 @@ export function useCommandActions(): CommandAction[] {
       kind: 'page',
       id,
       path,
-      label: tOr('search.openHistory', {}, ''),
+      label: tOr(PAGE_LABELS[id], {}, ''),
     })
   );
   const studio: CommandAction[] = canUpload
     ? [{ kind: 'studio', label: tOr('search.uploadVideo', {}, '') }]
     : [];
 
-  return [...themes, ...modes, ...pages, ...studio];
+  const party: CommandAction[] = [
+    { kind: 'party-start', label: tOr('search.startParty', {}, '') },
+    { kind: 'party-join', label: tOr('search.joinParty', {}, '') },
+  ];
+
+  return [...themes, ...modes, ...pages, ...studio, ...party];
 }

@@ -19,6 +19,7 @@ import {
   type WatchPartyVideoNotShareable,
   watchPartyLimitReached,
 } from '@vp/errors';
+import { partyReminderOutboxes } from '@vp/job-contracts';
 import { canCreateWatchParty, type UserContext } from '@vp/permissions';
 import {
   type InvalidField,
@@ -33,6 +34,7 @@ import { resolvePeople } from './watch-party-names';
 import { toNewSeat } from './watch-party-principals';
 import { checkRoomInput, type InvalidRoomInput } from './watch-party-room-input';
 import { presentRoom } from './watch-party-room-views';
+import { refreshSearchText } from './watch-party-search-text';
 import { resolveSource } from './watch-party-sources';
 
 export type CreateFailure =
@@ -76,18 +78,28 @@ async function hostedChannelId(
 async function reusableRoom(
   { repositories, now }: CreateDeps,
   ownerKey: string,
-  firstVideoId: string | null
+  wanted: readonly { videoId: string; startMs: number }[]
 ): Promise<Result<WatchPartyRoom | null, DatabaseUnavailable>> {
-  if (firstVideoId === null) return ok(null);
+  const [first] = wanted;
+  if (first === undefined) return ok(null);
   const open = await repositories.watchPartyRooms.listOpenOwnedBy(ownerKey);
   return andThenAsync(open, async (rooms) => {
     const since = now().getTime() - REUSE_WINDOW_MS;
     for (const room of rooms) {
-      if (room.phase !== 'lobby' || room.currentVideoId !== firstVideoId) continue;
+      if (room.phase !== 'lobby' || room.currentVideoId !== first.videoId) continue;
       if (room.createdAt.getTime() < since) continue;
       const seated = await repositories.watchPartyMembers.listSeated(room.id);
       if (isErr(seated)) return seated;
-      if (seated.value.every((seat) => seat.memberKey === ownerKey)) return ok(room);
+      if (!seated.value.every((seat) => seat.memberKey === ownerKey)) continue;
+      const queued = await repositories.watchPartyQueue.list(room.id);
+      if (isErr(queued)) return queued;
+      const same =
+        queued.value.items.length === wanted.length &&
+        queued.value.items.every(
+          (item, index) =>
+            item.videoId === wanted[index]?.videoId && item.startMs === wanted[index]?.startMs
+        );
+      if (same) return ok(room);
     }
     return ok(null);
   });
@@ -145,7 +157,7 @@ function settingsOf(
     language: body.language ?? quick.language,
     accent: body.accent ?? quick.accent,
     scheduledFor: checked.scheduledFor,
-    autoStart: body.autoStart ?? quick.autoStart,
+    autoStart: body.autoStart ?? checked.scheduledFor !== null,
   };
 }
 
@@ -181,7 +193,7 @@ export async function createRoom(
   if (isErr(asChannelId)) return asChannelId;
 
   if (body.reuse === true) {
-    const reusable = await reusableRoom(deps, ownerKey, first?.videoId ?? null);
+    const reusable = await reusableRoom(deps, ownerKey, queue.value.items);
     if (isErr(reusable)) return reusable;
     if (reusable.value !== null) return presentRoom(deps, reusable.value);
   }
@@ -223,9 +235,15 @@ export async function createRoom(
       ipHash: null,
     }),
     queue: queue.value.items,
+    reminders:
+      input.scheduledFor === null || input.scheduledFor === undefined
+        ? []
+        : partyReminderOutboxes(roomId, input.scheduledFor, at),
   });
   if (isErr(created)) return created;
 
   logger.info({ roomId, ownerKey }, 'watch party created');
+  await refreshSearchText(deps, created.value);
+  await deps.discovery.opened(created.value);
   return presentRoom(deps, created.value);
 }

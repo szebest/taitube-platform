@@ -87,6 +87,9 @@ export const WATCH_PARTY_INVITE_LINK_TTLS = ['1h', '24h', '7d'] as const;
 export type WatchPartyInviteLinkTtl = (typeof WATCH_PARTY_INVITE_LINK_TTLS)[number];
 
 /** The fixed reaction palette: a reaction names one of these, never free text. */
+/** Where the panel sits, or whether it shows at all: the viewer's pick, not the room's. */
+export const PARTY_ROOM_LAYOUTS = ['side', 'below', 'theater', 'focus'] as const;
+
 export const WATCH_PARTY_REACTIONS = ['😂', '😮', '😍', '👏', '🔥', '😢', '😱', '🎉'] as const;
 
 export const WATCH_PARTY_LIMITS = {
@@ -98,6 +101,9 @@ export const WATCH_PARTY_LIMITS = {
   skipVotePercent: { min: 1, max: 100, default: 50 },
   capacityMin: 2,
 } as const;
+
+/** How long past its scheduled time a room may wait for someone to start it before it closes as not started. */
+export const WATCH_PARTY_START_GRACE_MS = MS_PER_HOUR;
 
 /** How long a room with nobody present stays open; `null` keeps a persistent room until closed by hand. */
 export const IDLE_CLOSE_MS: Readonly<Record<WatchPartyIdleClose, number | null>> = {

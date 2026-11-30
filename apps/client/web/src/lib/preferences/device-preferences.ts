@@ -4,7 +4,7 @@ import { PLAYBACK_SETTINGS, type PlaybackPreferences } from '@vp/domain/settings
 import { z } from 'zod';
 import { COOKIE_MIGRATIONS, migrate, STORAGE_MIGRATIONS, type Stored } from './migrations';
 
-function withFallback<T extends z.ZodType>(schema: T, fallback: z.output<T>) {
+export function withFallback<T extends z.ZodType>(schema: T, fallback: z.output<T>) {
   return z
     .unknown()
     .optional()

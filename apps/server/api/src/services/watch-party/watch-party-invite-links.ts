@@ -1,15 +1,17 @@
-import { andThenAsync, err, map, ok } from '@kit/result';
+import { andThenAsync, err, map, ok, type Result } from '@kit/result';
 import {
   INVITE_LINK_TTL_MS,
+  isOpenWatchParty,
   type WatchPartyInviteLink,
   type WatchPartyInviteLinkTtl,
 } from '@vp/domain';
 import { requireRoomPermission } from '@vp/domain-rules';
-import { watchPartyClosed, watchPartyNotFound } from '@vp/errors';
+import { type WatchPartyClosed, watchPartyClosed, watchPartyNotFound } from '@vp/errors';
 import type { PartyCaller } from './party-caller';
+import type { RoomContext } from './watch-party-context';
 import type { WatchPartyDeps } from './watch-party-deps';
+import { actingInRoom } from './watch-party-member-targets';
 import { logChange } from './watch-party-moderation-effects';
-import { actingAsMember } from './watch-party-seated-actions';
 
 export interface InviteLinkInput {
   readonly ttl: WatchPartyInviteLinkTtl;
@@ -33,6 +35,10 @@ function toInviteLinkView(link: WatchPartyInviteLink) {
   };
 }
 
+function openRoom({ room }: RoomContext): Result<void, WatchPartyClosed> {
+  return isOpenWatchParty(room) ? ok(undefined) : err(watchPartyClosed(room.id));
+}
+
 /** A link's token leaves here once, in this answer; only its hash is stored. */
 export function createInviteLink(
   deps: LinkDeps,
@@ -40,11 +46,8 @@ export function createInviteLink(
   caller: PartyCaller,
   { ttl, maxUses }: InviteLinkInput
 ) {
-  return actingAsMember(
-    deps.context,
-    roomId,
-    caller,
-    (context, memberKey) =>
+  return actingInRoom(deps.context, roomId, caller, (context, memberKey) =>
+    andThenAsync(openRoom(context), () =>
       andThenAsync(requireRoomPermission(context.ability, 'members.invite'), async () => {
         const now = deps.now();
         const token = deps.secrets.newToken();
@@ -68,13 +71,13 @@ export function createInviteLink(
             expiresAt: link.expiresAt.toISOString(),
           };
         });
-      }),
-    watchPartyClosed
+      })
+    )
   );
 }
 
 export function listInviteLinks(deps: LinkDeps, roomId: string, caller: PartyCaller) {
-  return actingAsMember(deps.context, roomId, caller, (context) =>
+  return actingInRoom(deps.context, roomId, caller, (context) =>
     andThenAsync(requireRoomPermission(context.ability, 'members.invite'), async () => {
       const links = await deps.repositories.watchPartyInviteLinks.list(roomId);
       return map(links, (found) => ({ items: found.map(toInviteLinkView) }));
@@ -88,7 +91,7 @@ export function revokeInviteLink(
   caller: PartyCaller,
   linkId: string
 ) {
-  return actingAsMember(deps.context, roomId, caller, (context, memberKey) =>
+  return actingInRoom(deps.context, roomId, caller, (context, memberKey) =>
     andThenAsync(requireRoomPermission(context.ability, 'members.invite'), async () => {
       const revoked = await deps.repositories.watchPartyInviteLinks.revoke(
         roomId,

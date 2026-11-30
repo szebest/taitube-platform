@@ -5,18 +5,16 @@ import {
   kickWatchPartyMember,
   type WatchPartyRoleView,
 } from '@vp/api-contracts';
-import type { WatchPartyViewer } from '@vp/permissions';
-import type { PartyChatLine, WatchPartyState } from '@vp/queries';
+import type { WatchPartyState } from '@vp/queries';
 import { apiServer, mockEndpoint, PARTY_OWNER_KEY, PARTY_VIEWER_KEY } from '@vp/web-testing';
 import { HttpResponse } from 'msw/http';
-import { PartyRoom, type PartyRoomTab } from '#app/components/party/party-room';
 import { partyState } from '#app/features/watch-party/__tests__/party-state';
-import { partyViewer, renderParty } from '#app/features/watch-party/__tests__/render-party';
-import { PartyPanel } from '../party-panel';
+import { partyViewer } from '#app/features/watch-party/__tests__/render-party';
+import { BRUNO_KEY, LINE, renderPanel, withBruno } from './render-panel';
 
 const MODERATOR_ROLE_ID = '0190c3a0-5e1d-7000-8000-000000009401';
-const BRUNO_KEY = 'user:0190c3a0-5e1d-7000-8000-000000009103';
 const MUTED_ROLE_ID = '0190c3a0-5e1d-7000-8000-000000009402';
+const VOICE_MUTED_ROLE_ID = '0190c3a0-5e1d-7000-8000-000000009403';
 
 const ROLE = (overrides: Partial<WatchPartyRoleView>): WatchPartyRoleView => ({
   id: MODERATOR_ROLE_ID,
@@ -31,73 +29,11 @@ const ROLE = (overrides: Partial<WatchPartyRoleView>): WatchPartyRoleView => ({
   ...overrides,
 });
 
-const LINE = (overrides: Partial<PartyChatLine> = {}): PartyChatLine => ({
-  id: '0190c3a0-5e1d-7000-8000-000000009501',
-  author: { memberKey: PARTY_OWNER_KEY, name: 'Ana', avatarUrl: null },
-  source: 'app',
-  kind: 'text',
-  body: 'Starting in a minute',
-  system: null,
-  videoId: null,
-  positionMs: null,
-  pinned: false,
-  createdAt: '2026-11-05T10:00:00.000Z',
-  ...overrides,
-});
-
-function withBruno(): Partial<WatchPartyState> {
-  const { roster } = partyState();
-
-  return {
-    roster: [
-      ...roster,
-      {
-        memberKey: BRUNO_KEY,
-        kind: 'user',
-        source: 'app',
-        name: 'Bruno',
-        avatarUrl: null,
-        roleIds: [],
-        ready: false,
-        sync: 'in_sync',
-        voice: 'off',
-        away: false,
-      },
-    ],
-  };
-}
-
-function renderPanel(
-  state: Partial<WatchPartyState> = {},
-  {
-    tab = 'chat',
-    viewer = partyViewer(['chat.post']),
-  }: { tab?: PartyRoomTab; viewer?: WatchPartyViewer } = {}
-) {
-  const send = vi.fn(() => true);
-  const onSignIn = vi.fn();
-  renderParty(
-    <PartyRoom.Root>
-      <PartyPanel
-        roomId="room-1"
-        socket={{
-          state: partyState(state),
-          serverNow: () => 0,
-          send,
-          dismissRequest: () => undefined,
-        }}
-        tab={tab}
-        onTabChange={vi.fn()}
-        onSignIn={onSignIn}
-      />
-    </PartyRoom.Root>,
-    viewer
-  );
-
-  return { send, onSignIn };
-}
-
 describe('apps/client/web: PartyPanel', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   it('shows the chat lines, with the author role badges in their colours, and the system lines apart', () => {
     const moderator = ROLE({});
     const state = partyState();
@@ -234,6 +170,40 @@ describe('apps/client/web: PartyPanel', () => {
     await vi.waitFor(() =>
       expect(assigned).toEqual([{ roleId: MUTED_ROLE_ID, body: { expiresIn: '10m' } }])
     );
+  });
+
+  it('mutes a member in voice with the voice-muted role, never the chat-muted one', async () => {
+    const chatMuted = ROLE({
+      id: MUTED_ROLE_ID,
+      key: 'chat_muted',
+      kind: 'restrict',
+      colour: null,
+      position: 520,
+    });
+    const voiceMuted = ROLE({
+      id: VOICE_MUTED_ROLE_ID,
+      key: 'voice_muted',
+      kind: 'restrict',
+      colour: null,
+      position: 510,
+    });
+    const assigned: unknown[] = [];
+    apiServer.use(
+      mockEndpoint(assignWatchPartyRole, ({ params }) => {
+        assigned.push(params.roleId);
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+    renderPanel(
+      { ...withBruno(), roles: [chatMuted, voiceMuted] },
+      { tab: 'people', voice: true, viewer: partyViewer(['voice.moderate'], { topPosition: 50 }) }
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Options for Bruno' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Mute in voice' }));
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+
+    await vi.waitFor(() => expect(assigned).toEqual([VOICE_MUTED_ROLE_ID]));
   });
 
   it('lists the queue, naming who added each item, and says when it is empty', () => {

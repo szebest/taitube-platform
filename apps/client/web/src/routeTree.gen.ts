@@ -28,6 +28,7 @@ import { Route as FeedTrendingRouteImport } from './routes/feed.trending';
 import { Route as FeedsVideosDotxmlRouteImport } from './routes/feeds.videos[.]xml';
 import { Route as LiveIndexRouteImport } from './routes/live.index';
 import { Route as LiveStreamIdRouteImport } from './routes/live.$streamId';
+import { Route as PartiesIndexRouteImport } from './routes/parties.index';
 import { Route as PartiesRoomIdRouteImport } from './routes/parties.$roomId';
 import { Route as PostIdRouteImport } from './routes/post.$id';
 import { Route as SettingsIndexRouteImport } from './routes/settings/index';
@@ -35,6 +36,7 @@ import { Route as SettingsAccessibilityRouteImport } from './routes/settings/acc
 import { Route as SettingsAccountsRouteImport } from './routes/settings/accounts';
 import { Route as SettingsLanguageRouteImport } from './routes/settings/language';
 import { Route as SettingsNotificationsRouteImport } from './routes/settings/notifications';
+import { Route as SettingsPartyControlsRouteImport } from './routes/settings/party-controls';
 import { Route as SettingsPlaybackRouteImport } from './routes/settings/playback';
 import { Route as SettingsPrivacyRouteImport } from './routes/settings/privacy';
 import { Route as ShortsVideoIdRouteImport } from './routes/shorts.$videoId';
@@ -145,6 +147,11 @@ const LiveStreamIdRoute = LiveStreamIdRouteImport.update({
   path: '/live/$streamId',
   getParentRoute: () => rootRouteImport,
 } as any);
+const PartiesIndexRoute = PartiesIndexRouteImport.update({
+  id: '/parties/',
+  path: '/parties/',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const PartiesRoomIdRoute = PartiesRoomIdRouteImport.update({
   id: '/parties/$roomId',
   path: '/parties/$roomId',
@@ -178,6 +185,11 @@ const SettingsLanguageRoute = SettingsLanguageRouteImport.update({
 const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsPartyControlsRoute = SettingsPartyControlsRouteImport.update({
+  id: '/party-controls',
+  path: '/party-controls',
   getParentRoute: () => SettingsRoute,
 } as any);
 const SettingsPlaybackRoute = SettingsPlaybackRouteImport.update({
@@ -284,11 +296,13 @@ export interface FileRoutesByFullPath {
   '/settings/accounts': typeof SettingsAccountsRoute;
   '/settings/language': typeof SettingsLanguageRoute;
   '/settings/notifications': typeof SettingsNotificationsRoute;
+  '/settings/party-controls': typeof SettingsPartyControlsRoute;
   '/settings/playback': typeof SettingsPlaybackRoute;
   '/settings/privacy': typeof SettingsPrivacyRoute;
   '/shorts/$videoId': typeof ShortsVideoIdRoute;
   '/watch/$videoId': typeof WatchVideoIdRoute;
   '/live/': typeof LiveIndexRoute;
+  '/parties/': typeof PartiesIndexRoute;
   '/settings/': typeof SettingsIndexRoute;
   '/upload/': typeof UploadIndexRoute;
   '/feed/history': typeof AuthedFeedHistoryRoute;
@@ -325,11 +339,13 @@ export interface FileRoutesByTo {
   '/settings/accounts': typeof SettingsAccountsRoute;
   '/settings/language': typeof SettingsLanguageRoute;
   '/settings/notifications': typeof SettingsNotificationsRoute;
+  '/settings/party-controls': typeof SettingsPartyControlsRoute;
   '/settings/playback': typeof SettingsPlaybackRoute;
   '/settings/privacy': typeof SettingsPrivacyRoute;
   '/shorts/$videoId': typeof ShortsVideoIdRoute;
   '/watch/$videoId': typeof WatchVideoIdRoute;
   '/live': typeof LiveIndexRoute;
+  '/parties': typeof PartiesIndexRoute;
   '/settings': typeof SettingsIndexRoute;
   '/upload': typeof UploadIndexRoute;
   '/feed/history': typeof AuthedFeedHistoryRoute;
@@ -369,11 +385,13 @@ export interface FileRoutesById {
   '/settings/accounts': typeof SettingsAccountsRoute;
   '/settings/language': typeof SettingsLanguageRoute;
   '/settings/notifications': typeof SettingsNotificationsRoute;
+  '/settings/party-controls': typeof SettingsPartyControlsRoute;
   '/settings/playback': typeof SettingsPlaybackRoute;
   '/settings/privacy': typeof SettingsPrivacyRoute;
   '/shorts/$videoId': typeof ShortsVideoIdRoute;
   '/watch/$videoId': typeof WatchVideoIdRoute;
   '/live/': typeof LiveIndexRoute;
+  '/parties/': typeof PartiesIndexRoute;
   '/settings/': typeof SettingsIndexRoute;
   '/upload/': typeof UploadIndexRoute;
   '/_authed/feed/history': typeof AuthedFeedHistoryRoute;
@@ -413,11 +431,13 @@ export interface FileRouteTypes {
     | '/settings/accounts'
     | '/settings/language'
     | '/settings/notifications'
+    | '/settings/party-controls'
     | '/settings/playback'
     | '/settings/privacy'
     | '/shorts/$videoId'
     | '/watch/$videoId'
     | '/live/'
+    | '/parties/'
     | '/settings/'
     | '/upload/'
     | '/feed/history'
@@ -454,11 +474,13 @@ export interface FileRouteTypes {
     | '/settings/accounts'
     | '/settings/language'
     | '/settings/notifications'
+    | '/settings/party-controls'
     | '/settings/playback'
     | '/settings/privacy'
     | '/shorts/$videoId'
     | '/watch/$videoId'
     | '/live'
+    | '/parties'
     | '/settings'
     | '/upload'
     | '/feed/history'
@@ -497,11 +519,13 @@ export interface FileRouteTypes {
     | '/settings/accounts'
     | '/settings/language'
     | '/settings/notifications'
+    | '/settings/party-controls'
     | '/settings/playback'
     | '/settings/privacy'
     | '/shorts/$videoId'
     | '/watch/$videoId'
     | '/live/'
+    | '/parties/'
     | '/settings/'
     | '/upload/'
     | '/_authed/feed/history'
@@ -538,6 +562,7 @@ export interface RootRouteChildren {
   PostIdRoute: typeof PostIdRoute;
   WatchVideoIdRoute: typeof WatchVideoIdRoute;
   LiveIndexRoute: typeof LiveIndexRoute;
+  PartiesIndexRoute: typeof PartiesIndexRoute;
   UploadIndexRoute: typeof UploadIndexRoute;
   UploadEditVideoIdRoute: typeof UploadEditVideoIdRoute;
 }
@@ -677,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LiveStreamIdRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/parties/': {
+      id: '/parties/';
+      path: '/parties';
+      fullPath: '/parties/';
+      preLoaderRoute: typeof PartiesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/parties/$roomId': {
       id: '/parties/$roomId';
       path: '/parties/$roomId';
@@ -724,6 +756,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications';
       fullPath: '/settings/notifications';
       preLoaderRoute: typeof SettingsNotificationsRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/party-controls': {
+      id: '/settings/party-controls';
+      path: '/party-controls';
+      fullPath: '/settings/party-controls';
+      preLoaderRoute: typeof SettingsPartyControlsRouteImport;
       parentRoute: typeof SettingsRoute;
     };
     '/settings/playback': {
@@ -864,6 +903,7 @@ interface SettingsRouteChildren {
   SettingsAccountsRoute: typeof SettingsAccountsRoute;
   SettingsLanguageRoute: typeof SettingsLanguageRoute;
   SettingsNotificationsRoute: typeof SettingsNotificationsRoute;
+  SettingsPartyControlsRoute: typeof SettingsPartyControlsRoute;
   SettingsPlaybackRoute: typeof SettingsPlaybackRoute;
   SettingsPrivacyRoute: typeof SettingsPrivacyRoute;
   SettingsIndexRoute: typeof SettingsIndexRoute;
@@ -876,6 +916,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsAccountsRoute: SettingsAccountsRoute,
   SettingsLanguageRoute: SettingsLanguageRoute,
   SettingsNotificationsRoute: SettingsNotificationsRoute,
+  SettingsPartyControlsRoute: SettingsPartyControlsRoute,
   SettingsPlaybackRoute: SettingsPlaybackRoute,
   SettingsPrivacyRoute: SettingsPrivacyRoute,
   SettingsIndexRoute: SettingsIndexRoute,
@@ -920,6 +961,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostIdRoute: PostIdRoute,
   WatchVideoIdRoute: WatchVideoIdRoute,
   LiveIndexRoute: LiveIndexRoute,
+  PartiesIndexRoute: PartiesIndexRoute,
   UploadIndexRoute: UploadIndexRoute,
   UploadEditVideoIdRoute: UploadEditVideoIdRoute,
 };

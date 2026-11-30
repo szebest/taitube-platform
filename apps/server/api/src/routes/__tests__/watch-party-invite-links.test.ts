@@ -94,9 +94,9 @@ describe('watch party invite link routes', () => {
     { who: 'a member without members.invite', method: 'POST' as const, status: 403 },
     { who: 'a member without members.invite', method: 'GET' as const, status: 403 },
     { who: 'a member without members.invite', method: 'DELETE' as const, status: 403 },
-    { who: 'a stranger', method: 'POST' as const, status: 404 },
-    { who: 'a stranger', method: 'GET' as const, status: 404 },
-    { who: 'nobody signed in', method: 'POST' as const, status: 404 },
+    { who: 'a stranger', method: 'POST' as const, status: 403 },
+    { who: 'a stranger', method: 'GET' as const, status: 403 },
+    { who: 'nobody signed in', method: 'POST' as const, status: 401 },
     { who: 'nobody signed in', method: 'GET' as const, status: 401 },
   ])('answers $status to $who on $method', async ({ who, method, status }) => {
     await ctx.memberMayOnly('queue.vote');

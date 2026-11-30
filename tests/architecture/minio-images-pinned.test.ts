@@ -17,8 +17,11 @@ interface MinioValues {
 
 const HELM_VALUES = 'infra/k8s/helm-values/minio.yaml';
 
+/** Compose's merge tags mean nothing to a YAML parser; the value under one is what this reads. */
+const COMPOSE_MERGE_TAG = / !(?:override|reset)(?=\s)/g;
+
 function unpinnedComposeImages(file: string, source: string): string[] {
-  const { services = {} } = (load(source) ?? {}) as ComposeFile;
+  const { services = {} } = (load(source.replace(COMPOSE_MERGE_TAG, '')) ?? {}) as ComposeFile;
   return Object.entries(services)
     .filter(
       ([, service]) => service.image?.includes('minio') && !service.image.includes('@sha256:')
