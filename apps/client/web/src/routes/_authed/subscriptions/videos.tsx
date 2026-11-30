@@ -1,15 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { readAuthToken } from '@vp/queries';
 import { z } from 'zod';
-
-import { subscriptionFeedQueryOptions } from '#app/features/feed/api/feed-queries';
-import { SubscriptionVideosPage } from '#app/modules/SubscriptionVideos';
+import { SubscriptionFeed, VideoFeedSkeleton } from '#app/features/browse';
+import { subscriptionFeedQueryOptions } from '#app/lib/query-keys/feed-keys';
 
 export const Route = createFileRoute('/_authed/subscriptions/videos')({
   validateSearch: z.object({}),
-  loader: async ({ context: { queryClient, api } }) => {
-    if (readAuthToken() === null) return;
-    await queryClient.ensureInfiniteQueryData(subscriptionFeedQueryOptions(api));
-  },
-  component: SubscriptionVideosPage,
+  loader: ({ context: { queryClient, api } }) =>
+    queryClient.infiniteQuery({ ...subscriptionFeedQueryOptions(api), staleTime: 'static' }),
+  pendingComponent: VideoFeedSkeleton,
+  component: SubscriptionFeed,
 });

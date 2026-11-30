@@ -1,3 +1,5 @@
+import type { InvalidCursor, Paginator } from '@kit/pagination';
+import { type Result, err, ignore, isErr, isOk, map, ok } from '@kit/result';
 import type {
   RecordWatchProgressBody,
   WatchHistoryItemView,
@@ -9,12 +11,13 @@ import { type WatchProgress, clampProgress } from '@vp/domain';
 import { decideVideoRead, publicReadFailure } from '@vp/domain-rules';
 import type { CdnBase } from '@vp/env-schema';
 import type { DatabaseUnavailable } from '@vp/errors';
-import type { InvalidCursor, Paginator } from '@vp/pagination';
 import type { UserContext } from '@vp/permissions';
-import { type Result, err, ignore, isErr, isOk, map, ok } from '@vp/result';
 import { uuidv7 } from 'uuidv7';
 import { createdAtCursorPayload, decodeCreatedAtCursor } from './cursor';
+import type { HistoryPause } from './history-pause';
+import type { HomeService } from './home-service';
 import { toWatchHistoryItemView, toWatchProgressView } from './library-views';
+import type { SpriteGeometry } from './video-views';
 
 type PublicReadFailure = ReturnType<typeof publicReadFailure>;
 
@@ -25,10 +28,13 @@ interface WatchHistoryPage {
 
 export interface WatchHistoryServiceDeps {
   history: WatchHistoryRepositoryPort;
+  pause: HistoryPause;
   videos: VideoRepository;
   playheads: PlayheadCachePort;
+  home: Pick<HomeService, 'forget'>;
   paginator: Paginator;
   cdn: CdnBase;
+  sprite: SpriteGeometry;
   flushIntervalMs: number;
   now: () => number;
 }
@@ -37,7 +43,7 @@ export interface WatchHistoryServiceDeps {
  * Resumable playheads over a write-behind buffer. A heartbeat touches Redis alone while the row it
  * last wrote is younger than the flush interval; the first beat, a later one past the interval, a
  * pause and the end write through. A dead cache costs a write, never an answer: without a buffer
- * to trust, every beat writes through.
+ * to trust, every beat writes through. While the viewer has paused their history, no row is written.
  */
 export class WatchHistoryService {
   constructor(private readonly deps: WatchHistoryServiceDeps) {}
@@ -59,8 +65,18 @@ export class WatchHistoryService {
       lastFlush !== null &&
       progress.watchedAt.getTime() - lastFlush.getTime() < this.deps.flushIntervalMs;
     if (!buffered) {
-      const written = await this.writeThrough(viewer, progress);
+      const readable = await this.readable(viewer, videoId);
+      if (isErr(readable)) return readable;
+      const paused = await this.deps.pause.isPaused(viewer.id);
+      if (isErr(paused)) return paused;
+      if (paused.value) return ok(toWatchProgressView(progress));
+      const written = await this.deps.history.record({
+        ...progress,
+        id: uuidv7(),
+        userId: viewer.id,
+      });
       if (isErr(written)) return written;
+      await this.deps.home.forget(viewer.id);
     }
 
     const flushedAt = buffered ? lastFlush : progress.watchedAt;
@@ -98,7 +114,8 @@ export class WatchHistoryService {
     return map(rows, (entries) =>
       paginator.paginate(entries, limit, {
         cursorOf: (entry) => createdAtCursorPayload({ createdAt: entry.watchedAt, id: entry.id }),
-        toItem: (entry): WatchHistoryItemView => toWatchHistoryItemView(entry, this.deps.cdn),
+        toItem: (entry): WatchHistoryItemView =>
+          toWatchHistoryItemView(entry, this.deps.cdn, this.deps.sprite),
       })
     );
   }
@@ -106,6 +123,7 @@ export class WatchHistoryService {
   async remove(viewer: UserContext, videoId: string): Promise<Result<void, DatabaseUnavailable>> {
     const removed = await this.deps.history.remove(viewer.id, videoId);
     if (isErr(removed)) return removed;
+    await this.deps.home.forget(viewer.id);
     await this.forget(viewer, [videoId]);
     return ok();
   }
@@ -113,6 +131,7 @@ export class WatchHistoryService {
   async clear(viewer: UserContext): Promise<Result<void, DatabaseUnavailable>> {
     const removed = await this.deps.history.removeAll(viewer.id);
     if (isErr(removed)) return removed;
+    await this.deps.home.forget(viewer.id);
     await this.forget(viewer, removed.value);
     return ok();
   }
@@ -122,17 +141,14 @@ export class WatchHistoryService {
     return isOk(cached) && cached.value ? cached.value.flushedAt : null;
   }
 
-  private async writeThrough(
+  private async readable(
     viewer: UserContext,
-    progress: WatchProgress
+    videoId: string
   ): Promise<Result<void, DatabaseUnavailable | PublicReadFailure>> {
-    const { videoId } = progress;
     const video = await this.deps.videos.findById(videoId);
     if (isErr(video)) return video;
     const readable = decideVideoRead({ viewer, video: video.value, videoId });
-    if (isErr(readable)) return err(publicReadFailure(readable.error));
-
-    return await this.deps.history.record({ ...progress, id: uuidv7(), userId: viewer.id });
+    return isErr(readable) ? err(publicReadFailure(readable.error)) : ok();
   }
 
   private async forget(viewer: UserContext, videoIds: readonly string[]): Promise<void> {

@@ -1,17 +1,16 @@
-import { type AppRouterOptions, createAppRouter } from '@vp/queries';
-
-import { RouteError, RouteNotFound, RoutePending } from './components/route-fallbacks';
-import { API_BASE_URL } from './config';
+import { type AppRouterOptions, createAppRouter, RoutePending } from '@vp/queries';
+import { STUDIO_MESSAGES, type StudioCatalogue } from '#app/lib/messages';
+import { API_BASE_URL } from './lib/config';
 import { routeTree } from './routeTree.gen';
 
-export function getRouter(options: AppRouterOptions = {}) {
+export function getRouter(options: AppRouterOptions<StudioCatalogue> = {}) {
   return createAppRouter(
     {
       routeTree,
+      messages: STUDIO_MESSAGES,
       apiBaseUrl: API_BASE_URL,
       pending: RoutePending,
-      error: RouteError,
-      notFound: RouteNotFound,
+      actsOnChannels: true,
     },
     options
   );

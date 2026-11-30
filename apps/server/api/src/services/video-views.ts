@@ -1,6 +1,17 @@
-import type { RenditionRecord, VideoRecord } from '@vp/core/repositories';
-import type { VideoStatus, VideoVisibility } from '@vp/domain';
-import type { CdnBase } from '@vp/env-schema';
+import { type Result, map } from '@kit/result';
+import type { ChannelRepositoryPort, RenditionRecord, VideoRecord } from '@vp/core/repositories';
+import {
+  type ChannelCard,
+  type Chapter,
+  type ExperimentVariantId,
+  THUMBNAIL_PROGRESS,
+  type VideoFormat,
+  type VideoStatus,
+  type VideoVisibility,
+  toChannelCard,
+} from '@vp/domain';
+import type { AppConfig, CdnBase } from '@vp/env-schema';
+import type { DatabaseUnavailable } from '@vp/errors';
 import { masterPlaylistKey } from '@vp/storage';
 
 interface VideoLadderEntry {
@@ -27,13 +38,21 @@ interface VideoRenditionView {
   playlistUrl?: string;
 }
 
+/** The running test whose variant a response shows; absent without a viewer session. */
+export interface ExperimentTag {
+  id: string;
+  variantId: ExperimentVariantId;
+}
+
 export interface VideoDetailView {
   id: string;
   ownerId: string;
+  channelId: string;
   title: string | null;
   description: string | null;
   visibility: VideoVisibility;
   status: VideoStatus;
+  format: VideoFormat;
   progress: VideoProgressView;
   durationMs?: number;
   width?: number;
@@ -44,10 +63,18 @@ export interface VideoDetailView {
   playbackUrl?: string;
   posterUrl?: string;
   spriteUrl?: string;
+  sprite?: VideoSpriteView;
   spriteVttUrl?: string;
   thumbnailUrl?: string;
   categoryId: string | null;
   tags: string[];
+  commentsEnabled: boolean;
+  chapters: Chapter[];
+  passwordProtected: boolean;
+  shareLinkId?: string;
+  experiment?: ExperimentTag;
+  channel?: ChannelCard | null;
+  viewsCount: number;
   likesCount: number;
   dislikesCount: number;
   error?: VideoErrorView;
@@ -57,16 +84,31 @@ export interface VideoDetailView {
   readyAt?: string;
 }
 
+export type SpriteGeometry = AppConfig['sprite'];
+
+interface VideoSpriteView extends SpriteGeometry {
+  url: string;
+}
+
+export interface ViewerProgressView {
+  progressSeconds: number;
+  watchedAt: string;
+}
+
 export interface VideoSummaryView {
   id: string;
   ownerId: string;
+  channelId: string;
   title: string | null;
   description: string | null;
   visibility: VideoVisibility;
   status: VideoStatus;
+  format: VideoFormat;
   durationMs?: number;
   posterUrl?: string;
   thumbnailUrl?: string;
+  sprite?: VideoSpriteView;
+  channel: ChannelCard | null;
   playbackUrl?: string;
   viewsCount?: number;
   likesCount?: number;
@@ -76,11 +118,14 @@ export interface VideoSummaryView {
   createdAt: string;
   updatedAt: string;
   readyAt?: string;
+  experiment?: ExperimentTag;
+  viewer?: ViewerProgressView | null;
 }
 
 export interface CreatorVideoView extends VideoSummaryView {
   commentsCount: number;
   tags: string[];
+  commentsEnabled: boolean;
 }
 
 export function cdnUrl(cdn: CdnBase, key: string): string {
@@ -106,7 +151,7 @@ export function playbackUrl(video: PlayableVideo, cdn: CdnBase): string | undefi
   return cdnUrl(cdn, video.masterPlaylistKey || masterPlaylistKey(video.id));
 }
 
-function thumbnailUrl(
+export function thumbnailUrl(
   video: { customThumbnailKey?: string | null; posterKey?: string | null },
   cdn: CdnBase
 ): string | undefined {
@@ -114,17 +159,27 @@ function thumbnailUrl(
   return key ? cdnUrl(cdn, key) : undefined;
 }
 
-export function toVideoSummaryView(v: VideoRecord, cdn: CdnBase): VideoSummaryView {
+/** A summary before its channel is attached: what a page cache may hold without going stale on a rename. */
+export type VideoCardView = Omit<VideoSummaryView, 'channel'>;
+
+export function toVideoCardView(
+  v: VideoRecord,
+  cdn: CdnBase,
+  sprite: SpriteGeometry
+): VideoCardView {
   return {
     id: v.id,
     ownerId: v.ownerId,
+    channelId: v.channelId,
     title: v.title,
     description: v.description,
     visibility: v.visibility,
     status: v.status,
+    format: v.format,
     durationMs: v.durationMs ?? undefined,
     posterUrl: v.posterKey ? cdnUrl(cdn, v.posterKey) : undefined,
     thumbnailUrl: thumbnailUrl(v, cdn),
+    sprite: v.spriteKey ? { url: cdnUrl(cdn, v.spriteKey), ...sprite } : undefined,
     playbackUrl: playbackUrl(v, cdn),
     viewsCount: v.viewsCount ?? 0,
     likesCount: v.likesCount ?? 0,
@@ -137,11 +192,39 @@ export function toVideoSummaryView(v: VideoRecord, cdn: CdnBase): VideoSummaryVi
   };
 }
 
-export function toCreatorVideoView(v: VideoRecord, cdn: CdnBase): CreatorVideoView {
+export function toVideoSummaryView(
+  v: VideoRecord,
+  cdn: CdnBase,
+  sprite: SpriteGeometry,
+  channel: ChannelCard | null
+): VideoSummaryView {
+  return { ...toVideoCardView(v, cdn, sprite), channel };
+}
+
+export type ChannelOf = (channelId: string) => ChannelCard | null;
+
+export async function loadChannelsOf(
+  channels: Pick<ChannelRepositoryPort, 'findByIds'>,
+  channelIds: readonly string[]
+): Promise<Result<ChannelOf, DatabaseUnavailable>> {
+  const found = await channels.findByIds(channelIds);
+  return map(found, (list) => {
+    const byId = new Map(list.map((channel) => [channel.id, toChannelCard(channel)]));
+    return (channelId: string) => byId.get(channelId) ?? null;
+  });
+}
+
+export function toCreatorVideoView(
+  v: VideoRecord,
+  cdn: CdnBase,
+  sprite: SpriteGeometry,
+  channel: ChannelCard | null
+): CreatorVideoView {
   return {
-    ...toVideoSummaryView(v, cdn),
+    ...toVideoSummaryView(v, cdn, sprite, channel),
     commentsCount: v.commentsCount ?? 0,
     tags: v.tags ?? [],
+    commentsEnabled: v.commentsEnabled ?? true,
   };
 }
 
@@ -149,6 +232,7 @@ export function toVideoDetailView(
   video: VideoRecord,
   videoRenditions: RenditionRecord[],
   cdn: CdnBase,
+  sprite: SpriteGeometry,
   events?: Array<{ type: string; payload: unknown }>
 ): VideoDetailView {
   const isReady = video.status === 'READY';
@@ -177,7 +261,7 @@ export function toVideoDetailView(
 
   let overall = isReady ? 100 : 0;
   if (!isReady) {
-    const keys = Object.keys(byRendition);
+    const keys = Object.keys(byRendition).filter((key) => key !== THUMBNAIL_PROGRESS);
     if (keys.length > 0) {
       const sum = keys.reduce((acc, k) => acc + (byRendition[k] ?? 0), 0);
       overall = Math.round(sum / keys.length);
@@ -193,10 +277,12 @@ export function toVideoDetailView(
   return {
     id: video.id,
     ownerId: video.ownerId,
+    channelId: video.channelId,
     title: video.title,
     description: video.description,
     visibility: video.visibility,
     status: video.status,
+    format: video.format,
     progress: { overall, byRendition },
     durationMs: video.durationMs ?? undefined,
     width: video.width ?? undefined,
@@ -207,12 +293,17 @@ export function toVideoDetailView(
     playbackUrl: playbackUrl(video, cdn),
     posterUrl: video.posterKey ? cdnUrl(cdn, video.posterKey) : undefined,
     spriteUrl: video.spriteKey ? cdnUrl(cdn, video.spriteKey) : undefined,
+    sprite: video.spriteKey ? { url: cdnUrl(cdn, video.spriteKey), ...sprite } : undefined,
     spriteVttUrl: video.spriteKey
       ? cdnUrl(cdn, video.spriteKey.replace(/\.[^.]+$/, '.vtt'))
       : undefined,
     thumbnailUrl: thumbnailUrl(video, cdn),
     categoryId: video.categoryId ?? null,
     tags: video.tags ?? [],
+    commentsEnabled: video.commentsEnabled ?? true,
+    chapters: [],
+    passwordProtected: video.passwordProtected ?? false,
+    viewsCount: video.viewsCount ?? 0,
     likesCount: video.likesCount ?? 0,
     dislikesCount: video.dislikesCount ?? 0,
     error: video.errorCode

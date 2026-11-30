@@ -1,16 +1,29 @@
-import { InMemoryCacheClient } from '@vp/adapters/in-memory';
+import { PermanentError } from '@kit/errors';
+import type { Logger } from '@kit/logger';
+import {
+  InMemoryCacheClient,
+  InMemoryFrameClassifier,
+  InMemoryLiveGateway,
+  InMemoryMultipartStorage,
+  InMemoryViewBuffer,
+  InMemoryWebhookDispatcher,
+} from '@vp/adapters/in-memory';
+import { RedisReactionCacheAdapter } from '@vp/adapters/redis/redis-reaction-cache.adapter';
 import type { CacheClient, StorageClient } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
 import { asCdnBase, inProcessAppConfig } from '@vp/env-schema';
-import { ErrorCodes, PermanentError } from '@vp/errors';
-import * as ffmpeg from '@vp/ffmpeg';
+import { ErrorCodes } from '@vp/errors';
 import type { MediaTools } from '@vp/ffmpeg';
-import type { Logger } from '@vp/logger';
-import { createMetricsRegistry } from '@vp/observability';
+import * as ffmpeg from '@vp/ffmpeg';
+import { fingerprintTools } from '@vp/fingerprint';
+import { createPipelineMetrics } from '@vp/pipeline-metrics';
+import { speechTools } from '@vp/whisper';
 import { everyInterval } from '../heartbeat';
+import type { StageDefinition } from '../registry';
 import { housekeepingTasks } from '../stages/housekeeping/index';
 import type { TranscodeProcessorDeps } from '../stages/transcode';
 import { transcodeCollaborators } from '../transcode-collaborators';
+import type { FlowWorld } from './flow-harness';
 
 const config = inProcessAppConfig();
 
@@ -22,6 +35,13 @@ const mediaTools: MediaTools = {
   probe: (...args) => ffmpeg.runFfprobe(...args),
   transcode: (...args) => ffmpeg.runFfmpegTranscode(...args),
   thumbnail: (...args) => ffmpeg.runFfmpegThumbnail(...args),
+  transcodeChunk: (...args) => ffmpeg.runFfmpegChunk(...args),
+  concat: (...args) => ffmpeg.runFfmpegConcat(...args),
+  audio: (...args) => ffmpeg.runFfmpegAudio(...args),
+  live: (...args) => ffmpeg.runFfmpegLive(...args),
+  probeChannelImage: (...args) => ffmpeg.probeChannelImage(...args),
+  channelImage: (...args) => ffmpeg.runFfmpegChannelImage(...args),
+  applyEdits: (...args) => ffmpeg.runFfmpegApplyEdits(...args),
 };
 
 /** The configuration a stage reads, at the values `.env.example` gives a local process. */
@@ -29,7 +49,7 @@ export const STAGE_SETTINGS = {
   rawBucket: 'raw',
   publicBucket: 'public',
   cdn: asCdnBase('http://localhost:9000/public'),
-  sprite: config.worker.sprite,
+  sprite: config.sprite,
   ffmpegProcess: config.worker.ffmpegProcess,
   ffmpeg: {
     path: config.worker.ffmpegPath,
@@ -43,16 +63,24 @@ export const STAGE_SETTINGS = {
   },
   ffmpegPath: config.worker.ffmpegPath,
   ffprobePath: config.worker.ffprobePath,
+  fpcalcPath: config.worker.fpcalcPath,
+  screening: config.screening,
+  screeningThresholdVersion: config.screening.thresholds.version,
   maxDurationSeconds: config.limits.maxDurationSeconds,
   retentionDays: 7,
   maxInflightPerUser: 3,
   tmpDir: '/tmp/vp',
   housekeeping: config.housekeeping,
   views: config.views,
+  captions: config.captions,
   workerId: 'worker-spec',
-  metrics: createMetricsRegistry(),
+  metrics: createPipelineMetrics(),
   media: mediaTools,
+  speech: speechTools,
+  fingerprint: fingerprintTools,
   now: Date.now,
+  every: everyInterval,
+  progressReporter: () => ({ report: async () => undefined }),
 };
 
 export const TASKS = housekeepingTasks(config.housekeeping);
@@ -104,3 +132,33 @@ export const failingThumbnails: MediaTools = {
   thumbnail: () =>
     Promise.reject(new PermanentError(ErrorCodes.FFMPEG_FAILED, 'FFmpeg failed for thumbnails')),
 };
+
+/** What the registry hands a stage, over the doubles of a `flowWorld`. */
+export function registryDeps(
+  world: Pick<FlowWorld, 'repositories' | 'storage' | 'getQueue' | 'flowProducer' | 'logger'>,
+  media: MediaTools
+): Parameters<StageDefinition['createProcessor']>[0] {
+  const cache = new InMemoryCacheClient();
+  return {
+    ...world,
+    config,
+    multipart: new InMemoryMultipartStorage(world.storage),
+    cache,
+    reactionCache: new RedisReactionCacheAdapter({
+      ...config.caches.reactions,
+      backend: { type: 'cache', cache },
+    }),
+    viewBuffer: new InMemoryViewBuffer(),
+    webhookDispatcher: new InMemoryWebhookDispatcher(),
+    liveGateway: new InMemoryLiveGateway(),
+    metrics: STAGE_SETTINGS.metrics,
+    media,
+    speech: STAGE_SETTINGS.speech,
+    fingerprint: STAGE_SETTINGS.fingerprint,
+    frameClassifier: () =>
+      new InMemoryFrameClassifier({ inputSize: config.screening.model.inputSize }),
+    workerId: STAGE_SETTINGS.workerId,
+    now: Date.now,
+    every: everyInterval,
+  };
+}

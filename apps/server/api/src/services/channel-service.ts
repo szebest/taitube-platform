@@ -1,100 +1,111 @@
+import type { InvalidCursor, Paginator } from '@kit/pagination';
+import { type Result, err, isErr, map, ok } from '@kit/result';
+import type { Account, ChannelPlaylistView, OwnerChannel } from '@vp/api-contracts';
 import type {
+  CaptionRepository,
+  ChannelPageRepositoryPort,
   ChannelRepositoryPort,
+  LiveStreamRepositoryPort,
   PlaylistRepositoryPort,
   UserRepository,
 } from '@vp/core/repositories';
-import type { Channel } from '@vp/domain';
+import {
+  type ActingChannel,
+  type Channel,
+  type ChannelFieldsPatch,
+  type ChannelLocalization,
+  type VideoFormat,
+  pickLocalization,
+  toChannelCard,
+} from '@vp/domain';
 import {
   type ChannelNotFound,
-  type ClaimHandleFailure,
+  type AuthorizationFailure,
   channelNotFound,
-  decideHandleClaim,
+  decideChannelTask,
 } from '@vp/domain-rules';
-import { type DatabaseUnavailable, ErrorCodes, type HandleTaken } from '@vp/errors';
-import { type Result, err, isErr, ok } from '@vp/result';
-import { handleCandidates } from '@vp/validation';
-import { uuidv7 } from 'uuidv7';
+import type { CdnBase } from '@vp/env-schema';
+import { type DatabaseUnavailable, ErrorCodes } from '@vp/errors';
+import type { UserContext } from '@vp/permissions';
+import {
+  type ChannelIdentityService,
+  type IdentityFailure,
+  channelChange,
+} from './channel-identity-service';
+import { type ProvisionFailure, findChannelByIdOrHandle, provisionAccount } from './channel-lookup';
+import { type ChannelView, toChannelView, toOwnerExtras } from './channel-views';
+import { decodeCreatedAtCursor, createdAtCursorPayload } from './cursor';
+import { toChannelPlaylistView } from './library-views';
+import type { ListVideosFailure, VideoService, VideoSummaryView } from './video-service';
 
 export interface ChannelServiceDeps {
   users: UserRepository;
   channels: ChannelRepositoryPort;
+  captions: Pick<CaptionRepository, 'channelDefault'>;
+  liveStreams: Pick<LiveStreamRepositoryPort, 'findOpenByChannel'>;
   playlists: PlaylistRepositoryPort;
+  videoService: VideoService;
+  paginator: Paginator;
+  cdn: CdnBase;
+  identity: ChannelIdentityService;
+  pages: Pick<ChannelPageRepositoryPort, 'listLocalizations'>;
+  now: () => number;
 }
 
-export interface ChannelView {
-  id: string;
-  userId: string;
-  handle: string;
-  displayName: string;
-  avatarUrl: string | null;
-  bannerUrl: string | null;
-  bio: string | null;
-  subscriberCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
+export type { ChannelView } from './channel-views';
 
-export interface UserAccountView {
-  id: string;
-  email: string;
-  tier: string;
-  createdAt: string;
-  user: {
-    id: string;
-    email: string;
-    tier: string;
-    createdAt: string;
-  };
-  channel: ChannelView;
-}
+export type PublicChannelView = ChannelView & { redirectedFrom: string | null };
 
-export interface UpdateChannelInput {
-  displayName?: string;
-  handle?: string;
-  avatarUrl?: string | null;
-  bannerUrl?: string | null;
-  bio?: string | null;
-}
+export type UpdateChannelCommand = ChannelFieldsPatch & { handle?: string };
+
+export type UserAccountView = Account;
 
 type AccountNotFound = { readonly code: 'UNAUTHORIZED'; readonly message: string };
 
 export type GetAccountFailure = AccountNotFound | ChannelNotFound | DatabaseUnavailable;
-export type UpdateChannelFailure = ChannelNotFound | ClaimHandleFailure | DatabaseUnavailable;
+export type UpdateChannelFailure =
+  | AuthorizationFailure
+  | ChannelNotFound
+  | IdentityFailure
+  | DatabaseUnavailable;
+export type GetOwnerChannelFailure = AuthorizationFailure | ChannelNotFound | DatabaseUnavailable;
 export type GetPublicChannelFailure = ChannelNotFound | DatabaseUnavailable;
-export type ProvisionFailure = DatabaseUnavailable | HandleTaken;
+export type ListChannelVideosFailure = GetPublicChannelFailure | ListVideosFailure;
+export type ListChannelPlaylistsFailure =
+  | GetPublicChannelFailure
+  | InvalidCursor
+  | DatabaseUnavailable;
 
-const UUID_REGEX = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+export interface ChannelVideosPage {
+  items: VideoSummaryView[];
+  nextCursor: string | null;
+  total: number;
+}
 
-function toChannelView(channel: Channel): ChannelView {
-  return {
-    ...channel,
-    createdAt: channel.createdAt.toISOString(),
-    updatedAt: channel.updatedAt.toISOString(),
-  };
+export interface ChannelPlaylistsPage {
+  items: ChannelPlaylistView[];
+  nextCursor: string | null;
 }
 
 /** User identity profiles and channel lifecycles. Returns its failures; throws none. */
 export class ChannelService {
-  private readonly users: UserRepository;
-  private readonly channels: ChannelRepositoryPort;
-  private readonly playlists: PlaylistRepositoryPort;
+  constructor(private readonly deps: ChannelServiceDeps) {}
 
-  constructor(deps: ChannelServiceDeps) {
-    this.users = deps.users;
-    this.channels = deps.channels;
-    this.playlists = deps.playlists;
-  }
-
-  async getAccount(userId: string): Promise<Result<UserAccountView, GetAccountFailure>> {
-    const user = await this.users.findById(userId);
+  /**
+   * The caller's account with its primary channel and every channel it owns; its role is the one
+   * the verified token carries, which no table stores.
+   */
+  async getAccount(caller: UserContext): Promise<Result<UserAccountView, GetAccountFailure>> {
+    const user = await this.deps.users.findById(caller.id);
     if (isErr(user)) return user;
     if (!user.value) {
       return err({ code: ErrorCodes.UNAUTHORIZED, message: 'User record not found' });
     }
 
-    const channel = await this.channels.findByUserId(userId);
-    if (isErr(channel)) return channel;
-    if (!channel.value) return err(channelNotFound(userId));
+    const owned = await this.deps.channels.listByUserId(caller.id);
+    if (isErr(owned)) return owned;
+    const [primary] = owned.value;
+    if (!primary) return err(channelNotFound(caller.id));
 
     const account = {
       id: user.value.id,
@@ -103,111 +114,155 @@ export class ChannelService {
       createdAt: user.value.createdAt.toISOString(),
     };
 
-    return ok({ ...account, user: account, channel: toChannelView(channel.value) });
+    const view = await this.ownerChannelView(primary);
+    if (isErr(view)) return view;
+
+    return ok({
+      ...account,
+      role: caller.role,
+      user: account,
+      channel: view.value,
+      channels: owned.value.map(toChannelCard),
+    });
   }
 
   async updateChannel(
-    userId: string,
-    input: UpdateChannelInput
-  ): Promise<Result<ChannelView, UpdateChannelFailure>> {
-    const existing = await this.channels.findByUserId(userId);
+    user: UserContext,
+    acting: ActingChannel,
+    input: UpdateChannelCommand
+  ): Promise<Result<OwnerChannel, UpdateChannelFailure>> {
+    const allowed = decideChannelTask({ user, acting, task: 'edit-channel' });
+    if (isErr(allowed)) return allowed;
+
+    const existing = await this.deps.channels.findById(acting.channelId);
     if (isErr(existing)) return existing;
-    if (!existing.value) return err(channelNotFound(userId));
+    if (!existing.value) return err(channelNotFound(acting.channelId));
 
-    let handle: string | undefined;
-    if (input.handle !== undefined) {
-      const heldBy = await this.channels.findByHandle(input.handle);
-      if (isErr(heldBy)) return heldBy;
+    const identity = await this.deps.identity.decide(existing.value, input);
+    if (isErr(identity)) return identity;
 
-      const claimed = decideHandleClaim({
-        handle: input.handle,
-        heldBy: heldBy.value,
-        claimantChannelId: existing.value.id,
-      });
-      if (isErr(claimed)) return claimed;
-      handle = claimed.value;
-    }
-
-    const updated = await this.channels.update(existing.value.id, {
-      handle,
-      displayName: input.displayName,
-      avatarUrl: input.avatarUrl,
-      bannerUrl: input.bannerUrl,
-      bio: input.bio,
-    });
+    const { id } = existing.value;
+    const updated = await this.deps.channels.update(
+      id,
+      {
+        ...identity.value,
+        displayName: input.displayName,
+        avatarUrl: input.avatarUrl,
+        bannerUrl: input.bannerUrl,
+        bio: input.bio,
+      },
+      identity.value.handle === undefined ? undefined : channelChange(user, id, ['handle'])
+    );
     if (isErr(updated)) return updated;
-
-    return updated.value ? ok(toChannelView(updated.value)) : err(channelNotFound(userId));
+    if (!updated.value) return err(channelNotFound(acting.channelId));
+    return await this.ownerChannelView(updated.value);
   }
 
+  /** `locales` is the negotiated chain, most preferred first; the channel's own description is the last resort. */
   async getPublicChannel(
-    idOrHandle: string
-  ): Promise<Result<ChannelView, GetPublicChannelFailure>> {
-    if (UUID_REGEX.test(idOrHandle)) {
-      const byId = await this.channels.findById(idOrHandle);
-      if (isErr(byId)) return byId;
-      if (byId.value) return ok(toChannelView(byId.value));
-    }
+    idOrHandle: string,
+    locales: readonly string[]
+  ): Promise<Result<PublicChannelView, GetPublicChannelFailure>> {
+    const match = await this.deps.identity.findPublic(idOrHandle);
+    if (isErr(match)) return match;
 
-    const byHandle = await this.channels.findByHandle(idOrHandle.replace(/^@/, ''));
-    if (isErr(byHandle)) return byHandle;
+    const localizations = await this.deps.pages.listLocalizations(match.value.channel.id);
+    if (isErr(localizations)) return localizations;
 
-    return byHandle.value ? ok(toChannelView(byHandle.value)) : err(channelNotFound(idOrHandle));
+    const view = await this.channelView(
+      match.value.channel,
+      pickLocalization(localizations.value, locales)
+    );
+    return map(view, (found) => ({ ...found, redirectedFrom: match.value.redirectedFrom }));
+  }
+
+  /** The channel the studio edits: only roles that may edit it read what its team sees. */
+  async getOwnerChannel(
+    user: UserContext,
+    acting: ActingChannel
+  ): Promise<Result<OwnerChannel, GetOwnerChannelFailure>> {
+    const allowed = decideChannelTask({ user, acting, task: 'edit-channel' });
+    if (isErr(allowed)) return allowed;
+
+    const channel = await this.deps.channels.findById(acting.channelId);
+    if (isErr(channel)) return channel;
+    return channel.value
+      ? await this.ownerChannelView(channel.value)
+      : err(channelNotFound(acting.channelId));
+  }
+
+  /** Every video of the channel is its own, so the card comes from the lookup, not another read. */
+  async listVideos(
+    idOrHandle: string,
+    page: { cursor?: string; limit?: number; format?: VideoFormat }
+  ): Promise<Result<ChannelVideosPage, ListChannelVideosFailure>> {
+    const channel = await findChannelByIdOrHandle(this.deps.channels, idOrHandle);
+    if (isErr(channel)) return channel;
+
+    const cards = await this.deps.videoService.listPublic({
+      ...page,
+      sort: 'recent',
+      channelId: channel.value.id,
+    });
+    const card = toChannelCard(channel.value);
+    return map(cards, (found) => ({
+      ...found,
+      items: found.items.map((item) => ({ ...item, channel: card })),
+    }));
+  }
+
+  async listPlaylists(
+    idOrHandle: string,
+    page: { cursor?: string; limit?: number }
+  ): Promise<Result<ChannelPlaylistsPage, ListChannelPlaylistsFailure>> {
+    const { paginator, cdn } = this.deps;
+    const channel = await findChannelByIdOrHandle(this.deps.channels, idOrHandle);
+    if (isErr(channel)) return channel;
+
+    const limit = paginator.limit(page.limit);
+    const cursor = decodeCreatedAtCursor(page.cursor, paginator);
+    if (isErr(cursor)) return cursor;
+
+    const rows = await this.deps.playlists.listPublicByOwner(channel.value.userId, {
+      cursor: cursor.value && { updatedAt: cursor.value.createdAt, id: cursor.value.id },
+      limit,
+    });
+    return map(rows, (found) =>
+      paginator.paginate(found, limit, {
+        cursorOf: ({ updatedAt, id }) => createdAtCursorPayload({ createdAt: updatedAt, id }),
+        toItem: (playlist) => toChannelPlaylistView(playlist, cdn),
+      })
+    );
+  }
+
+  private async channelView(
+    channel: Channel,
+    localization: ChannelLocalization | null = null
+  ): Promise<Result<ChannelView, DatabaseUnavailable>> {
+    const stats = await this.deps.channels.statsOf(channel.id);
+    if (isErr(stats)) return stats;
+    return map(await this.deps.liveStreams.findOpenByChannel(channel.id), (stream) =>
+      toChannelView(channel, stats.value, stream, { cdn: this.deps.cdn, localization })
+    );
+  }
+
+  private async ownerChannelView(
+    channel: Channel
+  ): Promise<Result<OwnerChannel, DatabaseUnavailable>> {
+    const view = await this.channelView(channel);
+    if (isErr(view)) return view;
+    return map(await this.deps.captions.channelDefault(channel.id), (autoCaptionsDefault) => ({
+      ...view.value,
+      ...toOwnerExtras(channel, new Date(this.deps.now())),
+      autoCaptionsDefault,
+    }));
   }
 
   /**
-   * Creates the user, channel and Watch Later rows a verified identity implies, on its first
-   * authenticated request. Every write tolerates losing a race with a concurrent request for the
-   * same identity - and only that, so a dead store still surfaces instead of a half-provisioned user.
+   * Creates the user, primary channel and Watch Later rows a verified identity implies, on its
+   * first authenticated request, and answers every channel the caller owns, the primary first.
    */
-  async ensureProvisioned(userId: string, email?: string): Promise<Result<void, ProvisionFailure>> {
-    const userEmail = email || `${userId}@taitube.local`;
-
-    const existingUser = await this.users.findById(userId);
-    if (isErr(existingUser)) return existingUser;
-
-    if (!existingUser.value) {
-      const upserted = await this.users.upsert({ id: userId, email: userEmail, tier: 'free' });
-      if (isErr(upserted)) return upserted;
-    }
-
-    const existingChannel = await this.channels.findByUserId(userId);
-    if (isErr(existingChannel)) return existingChannel;
-    if (existingChannel.value) return ok();
-
-    // The channel is the "already provisioned" marker, so Watch Later has to exist before it does.
-    const watchLater = await this.playlists.provisionWatchLater({ id: uuidv7(), ownerId: userId });
-    if (isErr(watchLater)) return watchLater;
-
-    const handle = await this.claimHandle(userEmail, userId);
-    if (isErr(handle)) return handle;
-
-    const created = await this.channels.create({
-      userId,
-      handle: handle.value,
-      displayName: email ? email.split('@')[0] || 'User' : 'User',
-    });
-
-    // A concurrent request for the same identity got there first; that is a success for us.
-    return isErr(created) && created.error.code !== ErrorCodes.HANDLE_ALREADY_TAKEN
-      ? created
-      : ok();
-  }
-
-  private async claimHandle(
-    email: string,
-    userId: string
-  ): Promise<Result<string, ProvisionFailure>> {
-    for (const candidate of handleCandidates(email, userId)) {
-      const heldBy = await this.channels.findByHandle(candidate);
-      if (isErr(heldBy)) return heldBy;
-      if (!heldBy.value) return ok(candidate);
-    }
-
-    return err({
-      code: ErrorCodes.HANDLE_ALREADY_TAKEN,
-      message: `Could not derive a free handle for user ${userId}`,
-      handle: '',
-    });
+  ensureProvisioned(userId: string, email?: string): Promise<Result<Channel[], ProvisionFailure>> {
+    return provisionAccount(this.deps, userId, email);
   }
 }

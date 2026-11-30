@@ -1,12 +1,16 @@
 import * as http from 'node:http';
+import { expectOk } from '@kit/testing/result';
 import { ErrorCodes } from '@vp/errors';
-import { SEEDED } from '@vp/testing';
+import { videoChannel } from '@vp/events';
+import { SEEDED } from '@vp/testing-fixtures';
 import type { FastifyInstance } from 'fastify';
 import { TOKENS, buildTestApp, seedVideo } from '../../__tests__/test-app';
+import { Services } from '../../composition/services.module';
 
 const OWNER = SEEDED.userId;
 const PUBLIC_VIDEO = '018f0000-0000-7000-8000-000000000010';
 const PRIVATE_VIDEO = '018f0000-0000-7000-8000-000000000020';
+const GUARDED_VIDEO = '018f0000-0000-7000-8000-000000000030';
 const ABSENT_VIDEO = '018f0000-0000-7000-8000-0000000000ff';
 
 interface StreamHead {
@@ -21,7 +25,7 @@ function openStream(url: string, headers: http.OutgoingHttpHeaders = {}): Promis
       let received = '';
       res.on('data', (chunk) => {
         received += chunk.toString();
-        if (received.includes('event: snapshot')) {
+        if (received.includes('\n\n')) {
           req.destroy();
           resolve({ statusCode: res.statusCode, headers: res.headers, firstFrame: received });
         }
@@ -45,6 +49,7 @@ describe('SSE event routes', () => {
     for (const [id, visibility] of [
       [PUBLIC_VIDEO, 'public'],
       [PRIVATE_VIDEO, 'private'],
+      [GUARDED_VIDEO, 'unlisted'],
     ] as const) {
       await seedVideo(testApp.repositories, {
         id,
@@ -54,6 +59,7 @@ describe('SSE event routes', () => {
         status: 'PROCESSING',
       });
     }
+    expectOk(await testApp.repositories.videoPasswords.setHash(GUARDED_VIDEO, 'a-hash'));
     baseUrl = await app.listen({ port: 0, host: '127.0.0.1' });
   });
 
@@ -75,6 +81,13 @@ describe('SSE event routes', () => {
       headers: { authorization: `Bearer ${strangerToken}` },
       status: 404,
       code: ErrorCodes.VIDEO_NOT_FOUND,
+    },
+    {
+      refusal: 'a password-protected video without its unlock cookie',
+      url: `/v1/videos/${GUARDED_VIDEO}/events`,
+      headers: {},
+      status: 403,
+      code: ErrorCodes.VIDEO_PASSWORD_REQUIRED,
     },
     {
       refusal: 'an absent video',
@@ -116,6 +129,20 @@ describe('SSE event routes', () => {
   });
 
   it.each([
+    ['digits followed by text', { 'last-event-id': '12abc' }],
+    ['a number past the safe range', { 'last-event-id': '1'.repeat(22) }],
+    ['a negative id', { 'last-event-id': '-1' }],
+  ])('opens the personal stream fresh on %s', async (_label, header) => {
+    const stream = await openStream(`${baseUrl}/v1/me/events`, {
+      authorization: `Bearer ${TOKENS.user}`,
+      ...header,
+    });
+
+    expect(stream.statusCode).toBe(200);
+    expect(stream.firstFrame).toContain('"resume":"fresh"');
+  });
+
+  it.each([
     { route: 'a public video stream', url: `/v1/videos/${PUBLIC_VIDEO}/events`, token: undefined },
     { route: 'the personal stream', url: '/v1/me/events', token: TOKENS.user },
   ])('keeps the CORS headers on $route for a listed origin', async ({ url, token }) => {
@@ -128,5 +155,66 @@ describe('SSE event routes', () => {
     expect(stream.headers['access-control-allow-origin']).toBe(origin);
     expect(stream.headers.vary).toContain('Origin');
     expect(stream.headers['content-type']).toBe('text/event-stream');
+  });
+});
+
+describe('SSE event routes: a broadcast', () => {
+  const STREAM_ID = '00000000-0000-7000-8000-00000000f101';
+  const VIDEO_ID = '00000000-0000-7000-8000-00000000f201';
+  const CREATOR = '00000000-0000-7000-8000-00000000c4a1';
+
+  it('releases a viewer whose client leaves while the stream is still opening', async () => {
+    const { app, repositories, container, cache } = await buildTestApp();
+    const channel = expectOk(
+      await repositories.channels.create({
+        userId: CREATOR,
+        handle: 'broadcaster',
+        displayName: 'Broadcaster',
+      })
+    );
+    expectOk(
+      await repositories.liveStreams.ensureIdle(channel.id, {
+        id: STREAM_ID,
+        streamKey: 'key',
+        overlayToken: 'o',
+        controlToken: 'c',
+      })
+    );
+    expectOk(
+      await repositories.liveStreams.goLive({
+        streamId: STREAM_ID,
+        video: {
+          id: VIDEO_ID,
+          ownerId: CREATOR,
+          channelId: channel.id,
+          visibility: 'public',
+          sourceKey: 'live/',
+        },
+        startedAt: new Date(),
+        outbox: [],
+      })
+    );
+    const url = await app.listen({ port: 0, host: '127.0.0.1' });
+    const client = new AbortController();
+    const released = new Promise<void>((resolve) => {
+      void cache.subscribe(videoChannel(VIDEO_ID), (_channel, message) => {
+        if (JSON.parse(message).data.viewers === 0) resolve();
+      });
+    });
+    const latest = repositories.events.getLatestEventId.bind(repositories.events);
+    repositories.events.getLatestEventId = async (videoId) => {
+      client.abort();
+      await released;
+      return latest(videoId);
+    };
+
+    await expect(
+      fetch(`${url}/v1/videos/${VIDEO_ID}/events`, { signal: client.signal })
+    ).rejects.toThrow();
+    await released;
+
+    const viewers = container.get(Services.LiveViewerTracker).viewers(STREAM_ID);
+    expect(expectOk(await viewers)).toBe(0);
+    await app.close();
   });
 });

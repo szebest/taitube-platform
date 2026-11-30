@@ -1,6 +1,16 @@
+import { clientAppRequestMiddleware } from '@kit/security-headers';
 import { createStart } from '@tanstack/react-start';
-import { clientAppRequestMiddleware } from '@vp/security-headers';
+import { sessionMiddleware } from '@vp/queries';
+import { ACCOUNTS_MAX, API_BASE_URL, COOKIE_DOMAIN, DEV_TOKEN_URL } from './lib/config';
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: clientAppRequestMiddleware,
+  requestMiddleware: [
+    ...clientAppRequestMiddleware,
+    sessionMiddleware({
+      apiBaseUrl: API_BASE_URL,
+      cookieDomain: COOKIE_DOMAIN,
+      devTokenUrl: DEV_TOKEN_URL,
+      accountsMax: ACCOUNTS_MAX,
+    }),
+  ],
 }));

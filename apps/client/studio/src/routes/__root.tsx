@@ -1,32 +1,55 @@
+import {
+  requestAppearancePreference,
+  ThemedDocument,
+  ToastProvider,
+  type TokenSetIds,
+  Tooltip,
+} from '@kit/ui';
+import uiStyles from '@kit/ui/styles.css?url';
+import { useWebTelemetry } from '@kit/web-telemetry';
 import { createRootRouteWithContext } from '@tanstack/react-router';
-import { IntlProvider } from '@vp/intl-react';
-import { ApiProvider, type AppRouterContext, AuthProvider } from '@vp/queries';
-import { ThemedDocument, ToastProvider, TooltipProvider, requestThemePreference } from '@vp/ui';
-import { useWebTelemetry } from '@vp/web-telemetry';
-import bootstrap from 'bootstrap/dist/css/bootstrap.min.css?url';
+import { MAX_WEB_VITALS_PER_BATCH, recordWebVitals } from '@vp/api-contracts';
+import { APPEARANCE_COOKIES } from '@vp/domain/settings';
+import {
+  ApiProvider,
+  type AppRouterContext,
+  ensureSession,
+  IdentitySwitcherProvider,
+  requestLocale,
+  SessionProvider,
+  UserEventStream,
+  useSessionSync,
+  useTabIdentity,
+} from '@vp/queries';
 import type { ReactNode } from 'react';
-import { z } from 'zod';
+import { API_BASE_URL, COOKIE_DOMAIN, OTEL_TRACES_URL } from '#app/lib/config';
+import type { StudioCatalogue } from '#app/lib/messages';
+import { AccessDeniedSearchSchema } from '#app/utils/access-denied-search';
+import { StudioRoot } from './-components/studio-root/studio-root';
 
-import designSystem from '@vp/ui/design-system.css?url';
-import { API_BASE_URL, COOKIE_DOMAIN, OTEL_TRACES_URL } from '#app/config';
-import { StudioShell } from '#app/layout/studio-shell';
-import appStyles from '#app/studio.css?url';
+/** The studio is a dense workspace: it starts on compact spacing and small sizing. */
+const STUDIO_SETS: TokenSetIds = { spacing: 'compact', sizing: 'small' };
 
-export const Route = createRootRouteWithContext<AppRouterContext>()({
-  validateSearch: z.object({}),
-  beforeLoad: () => ({ themePreference: requestThemePreference() }),
+const VITALS_ENDPOINT = { path: recordWebVitals.path, maxBatchSize: MAX_WEB_VITALS_PER_BATCH };
+
+export const Route = createRootRouteWithContext<AppRouterContext<StudioCatalogue>>()({
+  validateSearch: AccessDeniedSearchSchema,
+  beforeLoad: async ({ context, location }) => ({
+    appearance: requestAppearancePreference(APPEARANCE_COOKIES),
+    ...(await requestLocale(context.locales, { searchStr: location.searchStr })),
+    auth: await ensureSession(context),
+  }),
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { name: 'robots', content: 'noindex, nofollow' },
       { title: 'Taitube Studio' },
     ],
     links: [
-      { rel: 'icon', href: '/favicon.ico' },
-      { rel: 'stylesheet', href: bootstrap },
-      { rel: 'stylesheet', href: designSystem },
-      { rel: 'stylesheet', href: appStyles },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+      { rel: 'stylesheet', href: uiStyles },
     ],
   }),
   shellComponent: RootDocument,
@@ -34,31 +57,47 @@ export const Route = createRootRouteWithContext<AppRouterContext>()({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const themePreference = Route.useRouteContext({ select: (context) => context.themePreference });
+  const { appearance, locale, direction } = Route.useRouteContext();
 
   return (
-    <ThemedDocument preference={themePreference} cookieDomain={COOKIE_DOMAIN}>
+    <ThemedDocument
+      stored={appearance}
+      defaults={STUDIO_SETS}
+      lang={locale}
+      dir={direction}
+      cookieDomain={COOKIE_DOMAIN}
+    >
       {children}
     </ThemedDocument>
   );
 }
 
 function RootLayout() {
-  const { api, toaster } = Route.useRouteContext();
+  const { api, toaster, auth } = Route.useRouteContext();
+  const { identity, prefixed } = useTabIdentity();
+  useSessionSync();
 
-  useWebTelemetry({ app: 'studio', apiBaseUrl: API_BASE_URL, tracesUrl: OTEL_TRACES_URL });
+  useWebTelemetry({
+    app: 'studio',
+    serviceName: 'taitube-studio',
+    apiBaseUrl: API_BASE_URL,
+    vitals: VITALS_ENDPOINT,
+    tracesUrl: OTEL_TRACES_URL,
+  });
 
   return (
-    <IntlProvider locale="en" timeZone="UTC">
-      <ApiProvider api={api}>
-        <AuthProvider>
-          <TooltipProvider>
-            <ToastProvider toaster={toaster} closeLabel="Dismiss">
-              <StudioShell />
-            </ToastProvider>
-          </TooltipProvider>
-        </AuthProvider>
-      </ApiProvider>
-    </IntlProvider>
+    <ApiProvider api={api}>
+      <IdentitySwitcherProvider fallback="/">
+        <SessionProvider session={auth} identity={identity} prefixed={prefixed}>
+          <UserEventStream>
+            <Tooltip.Provider>
+              <ToastProvider toaster={toaster}>
+                <StudioRoot />
+              </ToastProvider>
+            </Tooltip.Provider>
+          </UserEventStream>
+        </SessionProvider>
+      </IdentitySwitcherProvider>
+    </ApiProvider>
   );
 }

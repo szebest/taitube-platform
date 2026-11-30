@@ -1,17 +1,23 @@
+import { Paginator } from '@kit/pagination';
+import { MS_PER_HOUR, MS_PER_MINUTE, SECONDS_PER_DAY } from '@kit/primitives';
+import { err } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryCacheClient, InMemoryRepositories } from '@vp/adapters/in-memory';
 import { RedisPlayheadCacheAdapter } from '@vp/adapters/redis';
-import { MS_PER_HOUR, MS_PER_MINUTE, SECONDS_PER_DAY } from '@vp/domain/time';
+import { DEFAULT_PREFERENCES } from '@vp/domain/settings';
 import { asCdnBase } from '@vp/env-schema';
-import { cacheUnavailable } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
+import { ErrorCodes, cacheUnavailable } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
-import { err } from '@vp/result';
-import { expectOk } from '@vp/testing/result';
 import { seedVideo } from '../../__tests__/test-app';
+import { HistoryPause } from '../history-pause';
 import { WatchHistoryService } from '../watch-history-service';
+import { TEST_SPRITE } from './service-deps';
 
 const VIEWER: UserContext = { id: '00000000-0000-7000-8000-00000000d001', role: 'USER' };
 const VIDEO = '00000000-0000-7000-8000-00000000d002';
+const PRIVATE = '00000000-0000-7000-8000-00000000d003';
+const ABSENT = '00000000-0000-7000-8000-00000000d004';
+const OWNER = '00000000-0000-7000-8000-00000000d005';
 const MONDAY = Date.parse('2026-03-02T20:00:00.000Z');
 const TUESDAY = MONDAY + 24 * MS_PER_HOUR;
 
@@ -30,10 +36,13 @@ describe('WatchHistoryService', () => {
     clock = MONDAY;
     service = new WatchHistoryService({
       history: repositories.watchHistory,
+      pause: new HistoryPause(repositories.userPreferences),
       videos: repositories.videos,
       playheads,
+      home: { forget: async () => {} },
       paginator: new Paginator({ defaultLimit: 20, maxLimit: 100 }),
       cdn: asCdnBase('http://cdn.test'),
+      sprite: TEST_SPRITE,
       flushIntervalMs: MS_PER_MINUTE,
       now: () => clock,
     });
@@ -68,6 +77,50 @@ describe('WatchHistoryService', () => {
       progressSeconds: 15,
       flushedAt: new Date(MONDAY),
     });
+  });
+
+  const pauseHistory = async () => {
+    const privacy = { ...DEFAULT_PREFERENCES.privacy, historyPaused: true };
+    expectOk(
+      await repositories.userPreferences.save({
+        userId: VIEWER.id,
+        preferences: { appearance: null, playback: null, privacy, notifications: null },
+        expectedVersion: 0,
+        sections: ['privacy'],
+      })
+    );
+  };
+
+  it('writes no history entry and no playhead while the viewer has paused their history', async () => {
+    await pauseHistory();
+
+    expectOk(await save(10, 'heartbeat'));
+    expectOk(await save(40));
+
+    expect(expectOk(await repositories.watchHistory.find(VIEWER.id, VIDEO))).toBeNull();
+    expect(expectOk(await service.playhead(VIEWER, VIDEO)).playhead).toBeNull();
+  });
+
+  it.each([
+    { scenario: 'a missing video', videoId: ABSENT },
+    { scenario: "another owner's private video", videoId: PRIVATE },
+  ])('still refuses $scenario while the history is paused', async ({ videoId }) => {
+    await seedVideo(repositories, {
+      id: PRIVATE,
+      ownerId: OWNER,
+      title: 'Closed',
+      visibility: 'private',
+    });
+    await pauseHistory();
+
+    const refused = await service.record(VIEWER, {
+      videoId,
+      progressSeconds: 5,
+      durationSeconds: 120,
+      reason: 'pause',
+    });
+
+    expect(expectErr(refused).code).toBe(ErrorCodes.VIDEO_NOT_FOUND);
   });
 
   it('keeps a playhead reported past the end at the end', async () => {

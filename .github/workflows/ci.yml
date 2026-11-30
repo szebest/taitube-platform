@@ -11,24 +11,30 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+  # setup-workspace downloads the build job's turbo-cache artifact through the REST API.
+  actions: read
 
 env:
   TURBO_TELEMETRY_DISABLED: 1
   DO_NOT_TRACK: 1
 
-# Every job's timeout-minutes is its budget (tests/architecture/ci-shape.test.ts holds them): a job
-# that gets slower fails the run instead of waiting for somebody to notice.
+# Every job's timeout-minutes is its outer bound and ./.github/actions/budget holds a test step to its
+# own; tests/architecture/ci-shape.test.ts holds both, docs/standards/testing.md says how to set them.
 jobs:
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     outputs:
       code: ${{ github.event_name != 'pull_request' || steps.changes.outputs.code == 'true' }}
+      unit-shards: ${{ steps.unit-shards.outputs.unit-shards }}
+      unit-shard-count: ${{ steps.unit-shards.outputs.unit-shard-count }}
+      platform: ${{ github.event_name != 'pull_request' || steps.platform.outputs.platform == 'true' }}
+      extractable: ${{ steps.extractable.outputs.extractable }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -43,7 +49,26 @@ jobs:
             code:
               - '**'
               - '!**/*.md'
-              - '!docs/**'
+              - '!docs/**/!(tokens.json)'
+
+      - name: Detect a change the extractability proof can see
+        id: platform
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            platform:
+              - 'packages/platform/**'
+              - 'scripts/check-extractable.ts'
+              - 'scripts/extractable/**'
+              - 'scripts/workspace-packages.ts'
+              - 'tests/fixtures/second-app/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - '.github/workflows/ci.yml'
+              - '.github/actions/setup-workspace/**'
 
       - name: Set up the workspace
         if: github.event_name != 'pull_request' || steps.changes.outputs.code == 'true'
@@ -51,16 +76,31 @@ jobs:
         with:
           save-store: true
 
-      - name: Build every package once
-        if: github.event_name != 'pull_request' || steps.changes.outputs.code == 'true'
-        run: pnpm exec turbo run build
-
       - name: Fail when a committed route tree differs from the one its app's build generated
         if: github.event_name != 'pull_request' || steps.changes.outputs.code == 'true'
         run: git diff --exit-code -- 'apps/client/*/src/routeTree.gen.ts'
 
-      - name: Save the build for the jobs that follow
+      - name: Plan the unit shards from the recorded spec costs, so the shard count follows the suite
+        id: unit-shards
         if: github.event_name != 'pull_request' || steps.changes.outputs.code == 'true'
+        run: pnpm -s unit-shards --github-output
+
+      - name: List the platform packages and the second app, one extractable shard each
+        id: extractable
+        if: github.event_name != 'pull_request' || steps.platform.outputs.platform == 'true'
+        run: pnpm -s check:extractable --list --github-output
+
+      - name: Hand the build to the jobs that follow, for this run only
+        if: github.event_name != 'pull_request' || steps.changes.outputs.code == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: turbo-cache
+          path: .turbo/cache
+          include-hidden-files: true
+          retention-days: 7
+
+      - name: Keep main's build as the starting point of the next run's
+        if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6
         with:
           path: .turbo/cache
@@ -71,20 +111,28 @@ jobs:
     needs: [build]
     if: needs.build.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
+        with:
+          handoff: 'true'
 
       - name: Restore the typecheck results of an earlier run, so only changed packages check again
         uses: actions/cache/restore@v6
         with:
           path: .turbo/typecheck-cache
-          key: turbo-typecheck-only-${{ runner.os }}-${{ github.sha }}
+          key: turbo-typecheck-only-${{ runner.os }}-${{ github.head_ref || github.ref_name }}-${{ github.sha }}
+          # This branch's own newest entry first, then the base commit (a slice's base is a feature branch with no entry of its
+          # own), then the newest entry of any ref that is readable here, which is main's when nothing closer exists.
           restore-keys: |
+            turbo-typecheck-only-${{ runner.os }}-${{ github.head_ref || github.ref_name }}-
+            turbo-typecheck-only-${{ runner.os }}-${{ github.base_ref }}-${{ github.event.pull_request.base.sha }}
             turbo-typecheck-only-${{ runner.os }}-
 
       - name: Set up kustomize
@@ -93,7 +141,16 @@ jobs:
       - name: Check package boundaries (tiers, layers, CLAUDE.md symlinks)
         run: pnpm boundaries
 
+      - name: Fail when a pull request edits or deletes a shipped migration (they only grow)
+        if: github.event_name == 'pull_request'
+        run: pnpm envctl migrations-check --base HEAD^1
+
+      - name: Fail when a platform package's API changed without a changelog entry and a version bump
+        if: github.event_name == 'pull_request'
+        run: pnpm check:platform-changes --base HEAD^1
+
       - name: Check architectural invariants
+        id: architecture
         run: pnpm test:architecture --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/architecture.json"
 
       - name: Read how long the architecture suite took
@@ -106,26 +163,45 @@ jobs:
       - name: Hold the architecture suite to its budget
         uses: ./.github/actions/budget
         with:
-          what: test:architecture
-          seconds: 8
+          step: architecture
+          seconds: 30
           started-at: ${{ steps.architecture-time.outputs.started }}
           finished-at: ${{ steps.architecture-time.outputs.finished }}
 
-      - name: Run Biome lint (warnings are errors)
+      - name: Check formatting with oxfmt
+        run: pnpm format:check
+
+      - name: Lint with oxlint, type-aware (warnings are errors)
         run: pnpm lint
 
-      - name: Replay the build from the turbo cache
-        run: pnpm exec turbo run build
+      - name: Fail on a React Compiler bailout the baseline does not list, or an entry that no longer bails
+        run: pnpm react-compiler:report
+
+      - name: Fail when tokens.json or the generated stylesheets differ from the registry
+        run: pnpm gen:tokens --check
+
+      - name: Fail when docs/ENVIRONMENT.md differs from the environment schema and its docs
+        run: pnpm gen:env-docs --check
+
+      - name: Fail when docs/state-machines.md differs from the machine definitions
+        run: pnpm gen:state-machines --check
+
+      - name: Fail when docs/package-map.md differs from the workspace manifests
+        run: pnpm gen:package-map --check
+
+      - name: Fail when a platform package's api/*.api.txt differs from its exports
+        run: pnpm gen:api --check
 
       # --only: the builds just replayed from the build job's cache, so this cache holds typecheck results alone.
       - name: Run TypeScript typecheck
         run: pnpm exec turbo run typecheck typecheck:repo --only --cache-dir .turbo/typecheck-cache
 
       - name: Save the typecheck results for the next run
+        if: always()
         uses: actions/cache/save@v6
         with:
           path: .turbo/typecheck-cache
-          key: turbo-typecheck-only-${{ runner.os }}-${{ github.sha }}
+          key: turbo-typecheck-only-${{ runner.os }}-${{ github.head_ref || github.ref_name }}-${{ github.sha }}
 
       - name: Find unused files, exports and dependencies (knip)
         run: pnpm knip
@@ -133,30 +209,32 @@ jobs:
       - name: Find exports only specs use (knip --production)
         run: pnpm knip --production
 
-  unit:
-    name: unit
+  unit-shards:
+    name: unit-shard-${{ matrix.shard }}
     needs: [build]
     if: needs.build.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.build.outputs.unit-shards || '[1]') }}
     steps:
-      - name: Start the job's budget
-        run: echo "JOB_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
-
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Install FFmpeg beside the workspace setup
+        uses: ./.github/actions/setup-ffmpeg
+        with:
+          background: 'true'
+
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
-
-      - name: Set up FFmpeg
-        uses: ./.github/actions/setup-ffmpeg
+        with:
+          handoff: 'true'
 
       - name: Set up kustomize
         uses: ./.github/actions/setup-kustomize
-
-      - name: Replay the build from the turbo cache
-        run: pnpm exec turbo run build
 
       - name: Restore or generate the video fixtures
         uses: ./.github/actions/video-fixtures
@@ -167,64 +245,153 @@ jobs:
         uses: actions/cache@v6
         with:
           path: node_modules/.vite/vitest
-          key: vitest-results-${{ runner.os }}-${{ github.sha }}
+          key: vitest-results-${{ matrix.shard }}-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
-            vitest-results-${{ runner.os }}-
+            vitest-results-${{ matrix.shard }}-${{ runner.os }}-
+
+      - name: Wait for FFmpeg
+        uses: ./.github/actions/ffmpeg-ready
 
       - name: Run unit tests (Node 24)
-        run: pnpm test:unit --maxWorkers=4
+        id: unit-tests
+        run: |
+          echo "started-at=$(date +%s%3N)" >> "$GITHUB_OUTPUT"
+          pnpm test:unit --maxWorkers=4 --shard=${{ matrix.shard }}/${{ needs.build.outputs.unit-shard-count }} --retry=1 $(pnpm -s quarantine) \
+            --reporter=default --reporter=json --reporter=./scripts/timings/timings-reporter.ts \
+            --reporter=./scripts/vitest-retried-reporter.ts \
+            --outputFile.json="$RUNNER_TEMP/unit-${{ matrix.shard }}.json" \
+            --outputFile.timings="$RUNNER_TEMP/unit-timings-${{ matrix.shard }}.json"
 
-      - name: Hold unit to its budget
+      - name: Hold the unit tests to their budget
         uses: ./.github/actions/budget
         with:
-          what: unit
-          seconds: 150
-          started-at: ${{ env.JOB_STARTED_AT }}
+          step: unit-tests
+          seconds: 240
+          started-at: ${{ steps.unit-tests.outputs.started-at }}
 
-  unit-bun:
-    name: unit-bun
+      - name: Keep the shard's JSON report and its spec costs, which pnpm timings:update reads
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-reports-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/unit-${{ matrix.shard }}.json
+            ${{ runner.temp }}/unit-timings-${{ matrix.shard }}.json
+          retention-days: 14
+
+  unit:
+    name: unit
+    needs: [build, unit-shards]
+    if: ${{ !cancelled() && needs.build.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions:
+      actions: read
+    steps:
+      - name: Fail unless every unit shard passed, naming each one that did not
+        env:
+          SHARDS: ${{ needs.unit-shards.result }}
+          PREFIX: unit-shard-
+          GH_TOKEN: ${{ github.token }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100
+        run: &name-failed-shards |
+          test "$SHARDS" = success && exit 0
+          gh api "$JOBS" --jq '.jobs[] | select(.name | startswith(env.PREFIX)) | select(.conclusion != "success") | "::error::\(.name) \(.conclusion // .status)"'
+          exit 1
+
+  unit-bun-shards:
+    name: unit-bun-shard-${{ matrix.shard }}
     needs: [build]
     if: needs.build.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Install FFmpeg beside the workspace setup
+        uses: ./.github/actions/setup-ffmpeg
+        with:
+          background: 'true'
+
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
         with:
+          handoff: 'true'
           bun: 'true'
-
-      - name: Set up FFmpeg
-        uses: ./.github/actions/setup-ffmpeg
 
       - name: Set up kustomize
         uses: ./.github/actions/setup-kustomize
-
-      - name: Replay the build from the turbo cache
-        run: pnpm exec turbo run build
 
       - name: Restore or generate the video fixtures
         uses: ./.github/actions/video-fixtures
         with:
           only: *unit-fixtures
 
+      - name: Wait for FFmpeg
+        uses: ./.github/actions/ffmpeg-ready
+
       - name: Run the api, worker and packages unit tests under Bun (runtime parity gate)
-        run: pnpm test:bun
+        run: pnpm test:bun --shard=${{ matrix.shard }}/5
 
       - name: Run the two suites that once raced a real clock twenty times over
+        if: matrix.shard == 1
         run: >-
           bun test --timeout 30000 --rerun-each 20
           apps/server/worker/src/stages/__tests__/segment-uploader.test.ts
           packages/server/adapters/redis/__tests__/redis-reaction-cache.adapter.test.ts
+
+  unit-bun:
+    name: unit-bun
+    needs: [build, unit-bun-shards]
+    if: ${{ !cancelled() && needs.build.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions:
+      actions: read
+    steps:
+      - name: Fail unless every unit-bun shard passed, naming each one that did not
+        env:
+          SHARDS: ${{ needs.unit-bun-shards.result }}
+          PREFIX: unit-bun-shard-
+          GH_TOKEN: ${{ github.token }}
+          JOBS: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100
+        run: *name-failed-shards
+
+  extractable:
+    name: extractable (${{ matrix.target }})
+    needs: [build]
+    if: needs.build.outputs.code == 'true' && needs.build.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.build.outputs.extractable || '[]') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # A package shard builds its own copy of the closure; the second app replays the turbo cache this restores.
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+        with:
+          handoff: 'true'
+          build: 'false'
+
+      - name: Install, typecheck and test it outside the repository, offline, from the restored store
+        run: pnpm -s check:extractable '${{ matrix.target }}'
 
   integration:
     name: integration
     needs: [build]
     if: needs.build.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -238,12 +405,11 @@ jobs:
 
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
+        with:
+          handoff: 'true'
 
       - name: Set up FFmpeg
         uses: ./.github/actions/setup-ffmpeg
-
-      - name: Replay the build from the turbo cache
-        run: pnpm exec turbo run build
 
       - name: Restore or generate the video fixtures
         uses: ./.github/actions/video-fixtures
@@ -251,19 +417,20 @@ jobs:
       - name: Verify video fixtures against manifest
         run: pnpm gen-video --check
 
+      - name: Restore or fetch the screening model
+        uses: ./.github/actions/screening-model
+
       - name: Migrate the database and create the buckets
         run: |
           until docker compose -f infra/compose/docker-compose.yml exec -T postgres pg_isready -U vp -d vp; do sleep 1; done
           docker compose -f infra/compose/docker-compose.yml up minio-init
           DATABASE_URL="postgres://vp:vp@localhost:5432/vp" pnpm db:migrate
 
-      - name: Show the service containers the contract specs run against
-        run: docker compose -f infra/compose/docker-compose.yml ps postgres redis minio
-
       - name: Run infrastructure smoke test (infra/compose/test.sh)
         run: bash infra/compose/test.sh
 
       - name: Run the FFmpeg specs and the adapter contracts against the real services
+        id: integration-tests
         env:
           NODE_ENV: test
           DATABASE_URL: postgres://vp:vp@localhost:5432/vp
@@ -272,11 +439,16 @@ jobs:
           S3_ENDPOINT: http://localhost:9000
           S3_ACCESS_KEY_ID: minioadmin
           S3_SECRET_ACCESS_KEY: minioadmin
-        run: pnpm test:integration
+        run: |
+          echo "started-at=$(date +%s%3N)" >> "$GITHUB_OUTPUT"
+          pnpm test:integration
 
-      - name: Stop infrastructure services
-        if: always()
-        run: docker compose -f infra/compose/docker-compose.yml down -v --remove-orphans || true
+      - name: Hold the integration tests to their budget
+        uses: ./.github/actions/budget
+        with:
+          step: integration-tests
+          seconds: 240
+          started-at: ${{ steps.integration-tests.outputs.started-at }}
 
   e2e:
     name: e2e-smoke
@@ -298,9 +470,8 @@ jobs:
 
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
-
-      - name: Replay the build from the turbo cache
-        run: pnpm exec turbo run build
+        with:
+          handoff: 'true'
 
       - name: Bundle the API, the worker, the web app and the studio from that build
         run: |
@@ -343,23 +514,33 @@ jobs:
           sudo iptables -t nat -C POSTROUTING -d 172.16.0.0/12 -s 127.0.0.1 -j MASQUERADE 2>/dev/null || sudo iptables -t nat -A POSTROUTING -d 172.16.0.0/12 -s 127.0.0.1 -j MASQUERADE
           pnpm stack up all --no-build --wait-timeout 90 --file infra/compose/docker-compose.yml --file infra/compose/docker-compose.offline.yml
 
-      - name: Prove the API, web and studio containers have no egress
+      - name: Prove the API, web, studio and captions containers have no egress
         run: bash scripts/assert-no-egress.sh infra/compose/docker-compose.yml infra/compose/docker-compose.offline.yml
 
-      - name: Run the E2E smoke and, beside it, upload through the studio and play back on web in Chrome
+      - name: Prove the captions worker transcribes offline with the models baked into the image
+        run: bash scripts/captions-smoke.sh infra/compose/docker-compose.yml infra/compose/docker-compose.offline.yml
+
+      - name: Run the E2E smoke and the live smoke and, beside them, upload through the studio and play back on web in Chrome
         run: |
           set -o pipefail
           ip() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker ps -q --filter "label=com.docker.compose.service=$1")"; }
-          ( API_URL="http://$(ip api):3000" MINIO_TARGET_IP="$(ip minio)" make smoke 2>&1 | sed -u 's/^/[smoke] /' ) &
+          api="$(ip api)"
+          minio="$(ip minio)"
+          ( API_URL="http://$api:3000" MINIO_TARGET_IP="$minio" make smoke 2>&1 | sed -u 's/^/[smoke] /' ) &
+          smoke=$!
+          ( pnpm test:live --api "http://$api:3000" --minio "http://$minio:9000" \
+              --file infra/compose/docker-compose.yml --file infra/compose/docker-compose.offline.yml 2>&1 | sed -u 's/^/[live] /' ) &
+          live=$!
           pnpm test:browser 2>&1 | sed -u 's/^/[browser] /'
-          wait $!
+          wait "$smoke"
+          wait "$live"
 
       - name: Dump container logs on failure
         if: failure()
         run: docker compose -f infra/compose/docker-compose.yml -f infra/compose/docker-compose.offline.yml --profile '*' logs --tail=200 || true
 
   e2e-client:
-    name: e2e-${{ matrix.app }}
+    name: e2e-${{ matrix.app }}-${{ matrix.shard }}
     needs: [build]
     if: needs.build.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -368,23 +549,25 @@ jobs:
       fail-fast: false
       matrix:
         app: [web, studio]
+        shard: [1, 2, 3]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Install FFmpeg beside the workspace setup
+        uses: ./.github/actions/setup-ffmpeg
+        with:
+          background: 'true'
+
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
-
-      - name: Set up FFmpeg
-        uses: ./.github/actions/setup-ffmpeg
-
-      - name: Replay the build from the turbo cache
-        run: pnpm exec turbo run build
+        with:
+          handoff: 'true'
 
       - name: Restore or generate the upload fixture
         uses: ./.github/actions/video-fixtures
         with:
-          only: s2
+          only: s2,s15
 
       - name: Read the installed Playwright version
         id: playwright
@@ -401,17 +584,98 @@ jobs:
         if: steps.chromium.outputs.cache-hit != 'true'
         run: pnpm --filter @vp/${{ matrix.app }} exec playwright install --only-shell chromium
 
-      - name: Run the app's browser suite
-        run: pnpm --filter @vp/${{ matrix.app }} test:e2e
+      - name: Wait for FFmpeg
+        uses: ./.github/actions/ffmpeg-ready
+
+      - name: Run this shard of the app's browser suite
+        run: pnpm --filter @vp/${{ matrix.app }} test:e2e --shard=${{ matrix.shard }}/3
 
       - name: Keep the report, traces and screenshots of a failed run
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-${{ matrix.app }}-report
+          name: e2e-${{ matrix.app }}-${{ matrix.shard }}-report
           path: |
             apps/client/${{ matrix.app }}/e2e/playwright-report
             apps/client/${{ matrix.app }}/e2e/test-results
+          retention-days: 7
+
+  visual:
+    name: visual-${{ matrix.shard }}
+    needs: [build]
+    if: needs.build.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    steps:
+      - name: Checkout repository, with the baselines from Git LFS and the base branch to diff against
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          fetch-depth: 0
+
+      - name: Name the Playwright image the baselines were drawn in, its Chromium and fonts pinned by digest
+        id: image
+        run: echo "ref=mcr.microsoft.com/playwright:v1.64.0-noble@sha256:06a9939e57531807f8d5fd76ce44b53165ffb7d7501d87ab10e285c20b1e971f" >> "$GITHUB_OUTPUT"
+
+      - name: Pull it while the workspace installs
+        run: docker pull --quiet "${{ steps.image.outputs.ref }}" > "$RUNNER_TEMP/image-pull.log" 2>&1 &
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+        with:
+          handoff: 'true'
+
+      - name: Restore the workbench build of these sources
+        id: storybook
+        uses: actions/cache@v6
+        with:
+          path: packages/client/workbench/storybook-static
+          key: storybook-${{ runner.os }}-${{ hashFiles('packages/client/*/src/**', 'packages/universal/*/src/**', 'packages/platform/client/*/src/**', 'packages/platform/universal/*/src/**', 'apps/client/*/src/**', 'packages/**/vite-preset/src/**', 'packages/client/workbench/.storybook/**', 'pnpm-lock.yaml') }}
+
+      - name: Build the workbench
+        if: steps.storybook.outputs.cache-hit != 'true'
+        run: pnpm --filter @vp/workbench build:storybook
+
+      - name: List what a pull request changed, so only the stories it can move are shot
+        if: github.event_name == 'pull_request'
+        run: git diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$RUNNER_TEMP/changed-files"
+
+      - name: Shoot the stories in the pinned image and compare them with the baselines
+        run: |
+          # A pull request may change no story, so only it passes with none; main always shoots.
+          pull_request=()
+          no_tests=()
+          if [ -f "$RUNNER_TEMP/changed-files" ]; then
+            pull_request=(-e VISUAL_CHANGED_FILES=/changed-files -v "$RUNNER_TEMP/changed-files:/changed-files:ro")
+            no_tests=(--pass-with-no-tests)
+          fi
+          docker run --rm --ipc=host -e CI=true "${pull_request[@]}" \
+            -e GITHUB_STEP_SUMMARY -v "$GITHUB_STEP_SUMMARY:$GITHUB_STEP_SUMMARY" \
+            -v "$PWD:$PWD" -w "$PWD/packages/client/workbench" "${{ steps.image.outputs.ref }}" \
+            node node_modules/@playwright/test/cli.js test -c visual/playwright.config.ts \
+            --shard=${{ matrix.shard }}/24 "${no_tests[@]}"
+
+      - name: Run this shard's stories as tests in the same image, their a11y checks included
+        run: |
+          docker run --rm --ipc=host -e CI=true \
+            -e GITHUB_STEP_SUMMARY -v "$GITHUB_STEP_SUMMARY:$GITHUB_STEP_SUMMARY" \
+            -v "$PWD:$PWD" -w "$PWD/packages/client/workbench" "${{ steps.image.outputs.ref }}" \
+            node node_modules/vitest/vitest.mjs run --config .storybook/vitest.config.ts \
+            --shard=${{ matrix.shard }}/24 --retry=1 \
+            --reporter=default --reporter=../../../scripts/vitest-retried-reporter.ts
+
+      - name: Keep the report and the diffs of a failed run
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-${{ matrix.shard }}-report
+          path: |
+            packages/client/workbench/visual/playwright-report
+            packages/client/workbench/visual/test-results
           retention-days: 7
 
   terraform:

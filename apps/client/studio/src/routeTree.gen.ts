@@ -11,8 +11,31 @@
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
 import { Route as AuthedRouteImport } from './routes/_authed';
+import { Route as LoginRouteImport } from './routes/login';
+import { Route as AuthedAdminRouteImport } from './routes/_authed/admin';
+import { Route as AuthedAnalyticsRouteImport } from './routes/_authed/analytics';
+import { Route as AuthedCommentsRouteImport } from './routes/_authed/comments';
+import { Route as AuthedCustomizationRouteImport } from './routes/_authed/customization';
+import { Route as AuthedDevelopersRouteImport } from './routes/_authed/developers';
+import { Route as AuthedInvitesRouteImport } from './routes/_authed/invites';
+import { Route as AuthedLiveRouteImport } from './routes/_authed/live';
+import { Route as AuthedTeamRouteImport } from './routes/_authed/team';
+import { Route as ForHandleRouteImport } from './routes/for.$handle';
+import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index';
+import { Route as AuthedAdminCategoriesRouteImport } from './routes/_authed/admin/categories';
+import { Route as AuthedAdminCurationRouteImport } from './routes/_authed/admin/curation';
+import { Route as AuthedAdminModerationRouteImport } from './routes/_authed/admin/moderation';
+import { Route as AuthedAdminQueuesRouteImport } from './routes/_authed/admin/queues';
+import { Route as AuthedAdminScreeningRouteImport } from './routes/_authed/admin/screening';
+import { Route as AuthedCommentsQueueRouteImport } from './routes/_authed/comments_.queue';
+import { Route as AuthedCommentsSettingsRouteImport } from './routes/_authed/comments_.settings';
 import { Route as AuthedUploadIndexRouteImport } from './routes/_authed/upload/index';
+import { Route as AuthedVideosIndexRouteImport } from './routes/_authed/videos/index';
+import { Route as LiveOverlayTokenRouteImport } from './routes/live.overlay.$token';
 import { Route as AuthedUploadEditVideoIdRouteImport } from './routes/_authed/upload/edit.$videoId';
+import { Route as AuthedVideosVideoIdIndexRouteImport } from './routes/_authed/videos/$videoId.index';
+import { Route as AuthedVideosVideoIdAnalyticsRouteImport } from './routes/_authed/videos/$videoId.analytics';
+import { Route as AuthedVideosVideoIdEditRouteImport } from './routes/_authed/videos/$videoId.edit';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,50 +46,312 @@ const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any);
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AuthedAdminRoute = AuthedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedAnalyticsRoute = AuthedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedCommentsRoute = AuthedCommentsRouteImport.update({
+  id: '/comments',
+  path: '/comments',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedCustomizationRoute = AuthedCustomizationRouteImport.update({
+  id: '/customization',
+  path: '/customization',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedDevelopersRoute = AuthedDevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedInvitesRoute = AuthedInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedLiveRoute = AuthedLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedTeamRoute = AuthedTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const ForHandleRoute = ForHandleRouteImport.update({
+  id: '/for/$handle',
+  path: '/for/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any);
+const AuthedAdminCategoriesRoute = AuthedAdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AuthedAdminRoute,
+} as any);
+const AuthedAdminCurationRoute = AuthedAdminCurationRouteImport.update({
+  id: '/curation',
+  path: '/curation',
+  getParentRoute: () => AuthedAdminRoute,
+} as any);
+const AuthedAdminModerationRoute = AuthedAdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AuthedAdminRoute,
+} as any);
+const AuthedAdminQueuesRoute = AuthedAdminQueuesRouteImport.update({
+  id: '/queues',
+  path: '/queues',
+  getParentRoute: () => AuthedAdminRoute,
+} as any);
+const AuthedAdminScreeningRoute = AuthedAdminScreeningRouteImport.update({
+  id: '/screening',
+  path: '/screening',
+  getParentRoute: () => AuthedAdminRoute,
+} as any);
+const AuthedCommentsQueueRoute = AuthedCommentsQueueRouteImport.update({
+  id: '/comments_/queue',
+  path: '/comments/queue',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedCommentsSettingsRoute = AuthedCommentsSettingsRouteImport.update({
+  id: '/comments_/settings',
+  path: '/comments/settings',
+  getParentRoute: () => AuthedRoute,
+} as any);
 const AuthedUploadIndexRoute = AuthedUploadIndexRouteImport.update({
   id: '/upload/',
   path: '/upload/',
   getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedVideosIndexRoute = AuthedVideosIndexRouteImport.update({
+  id: '/videos/',
+  path: '/videos/',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const LiveOverlayTokenRoute = LiveOverlayTokenRouteImport.update({
+  id: '/live/overlay/$token',
+  path: '/live/overlay/$token',
+  getParentRoute: () => rootRouteImport,
 } as any);
 const AuthedUploadEditVideoIdRoute = AuthedUploadEditVideoIdRouteImport.update({
   id: '/upload/edit/$videoId',
   path: '/upload/edit/$videoId',
   getParentRoute: () => AuthedRoute,
 } as any);
+const AuthedVideosVideoIdIndexRoute =
+  AuthedVideosVideoIdIndexRouteImport.update({
+    id: '/videos/$videoId/',
+    path: '/videos/$videoId/',
+    getParentRoute: () => AuthedRoute,
+  } as any);
+const AuthedVideosVideoIdAnalyticsRoute =
+  AuthedVideosVideoIdAnalyticsRouteImport.update({
+    id: '/videos/$videoId/analytics',
+    path: '/videos/$videoId/analytics',
+    getParentRoute: () => AuthedRoute,
+  } as any);
+const AuthedVideosVideoIdEditRoute = AuthedVideosVideoIdEditRouteImport.update({
+  id: '/videos/$videoId/edit',
+  path: '/videos/$videoId/edit',
+  getParentRoute: () => AuthedRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
+  '/login': typeof LoginRoute;
+  '/admin': typeof AuthedAdminRouteWithChildren;
+  '/analytics': typeof AuthedAnalyticsRoute;
+  '/comments': typeof AuthedCommentsRoute;
+  '/customization': typeof AuthedCustomizationRoute;
+  '/developers': typeof AuthedDevelopersRoute;
+  '/invites': typeof AuthedInvitesRoute;
+  '/live': typeof AuthedLiveRoute;
+  '/team': typeof AuthedTeamRoute;
+  '/for/$handle': typeof ForHandleRoute;
+  '/admin/categories': typeof AuthedAdminCategoriesRoute;
+  '/admin/curation': typeof AuthedAdminCurationRoute;
+  '/admin/moderation': typeof AuthedAdminModerationRoute;
+  '/admin/queues': typeof AuthedAdminQueuesRoute;
+  '/admin/screening': typeof AuthedAdminScreeningRoute;
+  '/comments/queue': typeof AuthedCommentsQueueRoute;
+  '/comments/settings': typeof AuthedCommentsSettingsRoute;
+  '/live/overlay/$token': typeof LiveOverlayTokenRoute;
+  '/admin/': typeof AuthedAdminIndexRoute;
   '/upload/': typeof AuthedUploadIndexRoute;
+  '/videos/': typeof AuthedVideosIndexRoute;
   '/upload/edit/$videoId': typeof AuthedUploadEditVideoIdRoute;
+  '/videos/$videoId/analytics': typeof AuthedVideosVideoIdAnalyticsRoute;
+  '/videos/$videoId/edit': typeof AuthedVideosVideoIdEditRoute;
+  '/videos/$videoId/': typeof AuthedVideosVideoIdIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
+  '/login': typeof LoginRoute;
+  '/analytics': typeof AuthedAnalyticsRoute;
+  '/comments': typeof AuthedCommentsRoute;
+  '/customization': typeof AuthedCustomizationRoute;
+  '/developers': typeof AuthedDevelopersRoute;
+  '/invites': typeof AuthedInvitesRoute;
+  '/live': typeof AuthedLiveRoute;
+  '/team': typeof AuthedTeamRoute;
+  '/for/$handle': typeof ForHandleRoute;
+  '/admin/categories': typeof AuthedAdminCategoriesRoute;
+  '/admin/curation': typeof AuthedAdminCurationRoute;
+  '/admin/moderation': typeof AuthedAdminModerationRoute;
+  '/admin/queues': typeof AuthedAdminQueuesRoute;
+  '/admin/screening': typeof AuthedAdminScreeningRoute;
+  '/comments/queue': typeof AuthedCommentsQueueRoute;
+  '/comments/settings': typeof AuthedCommentsSettingsRoute;
+  '/live/overlay/$token': typeof LiveOverlayTokenRoute;
+  '/admin': typeof AuthedAdminIndexRoute;
   '/upload': typeof AuthedUploadIndexRoute;
+  '/videos': typeof AuthedVideosIndexRoute;
   '/upload/edit/$videoId': typeof AuthedUploadEditVideoIdRoute;
+  '/videos/$videoId/analytics': typeof AuthedVideosVideoIdAnalyticsRoute;
+  '/videos/$videoId/edit': typeof AuthedVideosVideoIdEditRoute;
+  '/videos/$videoId': typeof AuthedVideosVideoIdIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
   '/_authed': typeof AuthedRouteWithChildren;
+  '/login': typeof LoginRoute;
+  '/_authed/admin': typeof AuthedAdminRouteWithChildren;
+  '/_authed/analytics': typeof AuthedAnalyticsRoute;
+  '/_authed/comments': typeof AuthedCommentsRoute;
+  '/_authed/customization': typeof AuthedCustomizationRoute;
+  '/_authed/developers': typeof AuthedDevelopersRoute;
+  '/_authed/invites': typeof AuthedInvitesRoute;
+  '/_authed/live': typeof AuthedLiveRoute;
+  '/_authed/team': typeof AuthedTeamRoute;
+  '/for/$handle': typeof ForHandleRoute;
+  '/_authed/admin/categories': typeof AuthedAdminCategoriesRoute;
+  '/_authed/admin/curation': typeof AuthedAdminCurationRoute;
+  '/_authed/admin/moderation': typeof AuthedAdminModerationRoute;
+  '/_authed/admin/queues': typeof AuthedAdminQueuesRoute;
+  '/_authed/admin/screening': typeof AuthedAdminScreeningRoute;
+  '/_authed/comments_/queue': typeof AuthedCommentsQueueRoute;
+  '/_authed/comments_/settings': typeof AuthedCommentsSettingsRoute;
+  '/live/overlay/$token': typeof LiveOverlayTokenRoute;
+  '/_authed/admin/': typeof AuthedAdminIndexRoute;
   '/_authed/upload/': typeof AuthedUploadIndexRoute;
+  '/_authed/videos/': typeof AuthedVideosIndexRoute;
   '/_authed/upload/edit/$videoId': typeof AuthedUploadEditVideoIdRoute;
+  '/_authed/videos/$videoId/analytics': typeof AuthedVideosVideoIdAnalyticsRoute;
+  '/_authed/videos/$videoId/edit': typeof AuthedVideosVideoIdEditRoute;
+  '/_authed/videos/$videoId/': typeof AuthedVideosVideoIdIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/upload/' | '/upload/edit/$videoId';
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/admin'
+    | '/analytics'
+    | '/comments'
+    | '/customization'
+    | '/developers'
+    | '/invites'
+    | '/live'
+    | '/team'
+    | '/for/$handle'
+    | '/admin/categories'
+    | '/admin/curation'
+    | '/admin/moderation'
+    | '/admin/queues'
+    | '/admin/screening'
+    | '/comments/queue'
+    | '/comments/settings'
+    | '/live/overlay/$token'
+    | '/admin/'
+    | '/upload/'
+    | '/videos/'
+    | '/upload/edit/$videoId'
+    | '/videos/$videoId/analytics'
+    | '/videos/$videoId/edit'
+    | '/videos/$videoId/';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/upload' | '/upload/edit/$videoId';
+  to:
+    | '/'
+    | '/login'
+    | '/analytics'
+    | '/comments'
+    | '/customization'
+    | '/developers'
+    | '/invites'
+    | '/live'
+    | '/team'
+    | '/for/$handle'
+    | '/admin/categories'
+    | '/admin/curation'
+    | '/admin/moderation'
+    | '/admin/queues'
+    | '/admin/screening'
+    | '/comments/queue'
+    | '/comments/settings'
+    | '/live/overlay/$token'
+    | '/admin'
+    | '/upload'
+    | '/videos'
+    | '/upload/edit/$videoId'
+    | '/videos/$videoId/analytics'
+    | '/videos/$videoId/edit'
+    | '/videos/$videoId';
   id:
     | '__root__'
     | '/'
     | '/_authed'
+    | '/login'
+    | '/_authed/admin'
+    | '/_authed/analytics'
+    | '/_authed/comments'
+    | '/_authed/customization'
+    | '/_authed/developers'
+    | '/_authed/invites'
+    | '/_authed/live'
+    | '/_authed/team'
+    | '/for/$handle'
+    | '/_authed/admin/categories'
+    | '/_authed/admin/curation'
+    | '/_authed/admin/moderation'
+    | '/_authed/admin/queues'
+    | '/_authed/admin/screening'
+    | '/_authed/comments_/queue'
+    | '/_authed/comments_/settings'
+    | '/live/overlay/$token'
+    | '/_authed/admin/'
     | '/_authed/upload/'
-    | '/_authed/upload/edit/$videoId';
+    | '/_authed/videos/'
+    | '/_authed/upload/edit/$videoId'
+    | '/_authed/videos/$videoId/analytics'
+    | '/_authed/videos/$videoId/edit'
+    | '/_authed/videos/$videoId/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   AuthedRoute: typeof AuthedRouteWithChildren;
+  LoginRoute: typeof LoginRoute;
+  ForHandleRoute: typeof ForHandleRoute;
+  LiveOverlayTokenRoute: typeof LiveOverlayTokenRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -85,12 +370,152 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/login': {
+      id: '/login';
+      path: '/login';
+      fullPath: '/login';
+      preLoaderRoute: typeof LoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/_authed/admin': {
+      id: '/_authed/admin';
+      path: '/admin';
+      fullPath: '/admin';
+      preLoaderRoute: typeof AuthedAdminRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/analytics': {
+      id: '/_authed/analytics';
+      path: '/analytics';
+      fullPath: '/analytics';
+      preLoaderRoute: typeof AuthedAnalyticsRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/comments': {
+      id: '/_authed/comments';
+      path: '/comments';
+      fullPath: '/comments';
+      preLoaderRoute: typeof AuthedCommentsRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/customization': {
+      id: '/_authed/customization';
+      path: '/customization';
+      fullPath: '/customization';
+      preLoaderRoute: typeof AuthedCustomizationRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/developers': {
+      id: '/_authed/developers';
+      path: '/developers';
+      fullPath: '/developers';
+      preLoaderRoute: typeof AuthedDevelopersRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/invites': {
+      id: '/_authed/invites';
+      path: '/invites';
+      fullPath: '/invites';
+      preLoaderRoute: typeof AuthedInvitesRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/live': {
+      id: '/_authed/live';
+      path: '/live';
+      fullPath: '/live';
+      preLoaderRoute: typeof AuthedLiveRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/team': {
+      id: '/_authed/team';
+      path: '/team';
+      fullPath: '/team';
+      preLoaderRoute: typeof AuthedTeamRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/for/$handle': {
+      id: '/for/$handle';
+      path: '/for/$handle';
+      fullPath: '/for/$handle';
+      preLoaderRoute: typeof ForHandleRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/_authed/admin/': {
+      id: '/_authed/admin/';
+      path: '/';
+      fullPath: '/admin/';
+      preLoaderRoute: typeof AuthedAdminIndexRouteImport;
+      parentRoute: typeof AuthedAdminRoute;
+    };
+    '/_authed/admin/categories': {
+      id: '/_authed/admin/categories';
+      path: '/categories';
+      fullPath: '/admin/categories';
+      preLoaderRoute: typeof AuthedAdminCategoriesRouteImport;
+      parentRoute: typeof AuthedAdminRoute;
+    };
+    '/_authed/admin/curation': {
+      id: '/_authed/admin/curation';
+      path: '/curation';
+      fullPath: '/admin/curation';
+      preLoaderRoute: typeof AuthedAdminCurationRouteImport;
+      parentRoute: typeof AuthedAdminRoute;
+    };
+    '/_authed/admin/moderation': {
+      id: '/_authed/admin/moderation';
+      path: '/moderation';
+      fullPath: '/admin/moderation';
+      preLoaderRoute: typeof AuthedAdminModerationRouteImport;
+      parentRoute: typeof AuthedAdminRoute;
+    };
+    '/_authed/admin/queues': {
+      id: '/_authed/admin/queues';
+      path: '/queues';
+      fullPath: '/admin/queues';
+      preLoaderRoute: typeof AuthedAdminQueuesRouteImport;
+      parentRoute: typeof AuthedAdminRoute;
+    };
+    '/_authed/admin/screening': {
+      id: '/_authed/admin/screening';
+      path: '/screening';
+      fullPath: '/admin/screening';
+      preLoaderRoute: typeof AuthedAdminScreeningRouteImport;
+      parentRoute: typeof AuthedAdminRoute;
+    };
+    '/_authed/comments_/queue': {
+      id: '/_authed/comments_/queue';
+      path: '/comments/queue';
+      fullPath: '/comments/queue';
+      preLoaderRoute: typeof AuthedCommentsQueueRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/comments_/settings': {
+      id: '/_authed/comments_/settings';
+      path: '/comments/settings';
+      fullPath: '/comments/settings';
+      preLoaderRoute: typeof AuthedCommentsSettingsRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
     '/_authed/upload/': {
       id: '/_authed/upload/';
       path: '/upload';
       fullPath: '/upload/';
       preLoaderRoute: typeof AuthedUploadIndexRouteImport;
       parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/videos/': {
+      id: '/_authed/videos/';
+      path: '/videos';
+      fullPath: '/videos/';
+      preLoaderRoute: typeof AuthedVideosIndexRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/live/overlay/$token': {
+      id: '/live/overlay/$token';
+      path: '/live/overlay/$token';
+      fullPath: '/live/overlay/$token';
+      preLoaderRoute: typeof LiveOverlayTokenRouteImport;
+      parentRoute: typeof rootRouteImport;
     };
     '/_authed/upload/edit/$videoId': {
       id: '/_authed/upload/edit/$videoId';
@@ -99,17 +524,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedUploadEditVideoIdRouteImport;
       parentRoute: typeof AuthedRoute;
     };
+    '/_authed/videos/$videoId/': {
+      id: '/_authed/videos/$videoId/';
+      path: '/videos/$videoId';
+      fullPath: '/videos/$videoId/';
+      preLoaderRoute: typeof AuthedVideosVideoIdIndexRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/videos/$videoId/analytics': {
+      id: '/_authed/videos/$videoId/analytics';
+      path: '/videos/$videoId/analytics';
+      fullPath: '/videos/$videoId/analytics';
+      preLoaderRoute: typeof AuthedVideosVideoIdAnalyticsRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/videos/$videoId/edit': {
+      id: '/_authed/videos/$videoId/edit';
+      path: '/videos/$videoId/edit';
+      fullPath: '/videos/$videoId/edit';
+      preLoaderRoute: typeof AuthedVideosVideoIdEditRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
   }
 }
 
+interface AuthedAdminRouteChildren {
+  AuthedAdminCategoriesRoute: typeof AuthedAdminCategoriesRoute;
+  AuthedAdminCurationRoute: typeof AuthedAdminCurationRoute;
+  AuthedAdminModerationRoute: typeof AuthedAdminModerationRoute;
+  AuthedAdminQueuesRoute: typeof AuthedAdminQueuesRoute;
+  AuthedAdminScreeningRoute: typeof AuthedAdminScreeningRoute;
+  AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute;
+}
+
+const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminCategoriesRoute: AuthedAdminCategoriesRoute,
+  AuthedAdminCurationRoute: AuthedAdminCurationRoute,
+  AuthedAdminModerationRoute: AuthedAdminModerationRoute,
+  AuthedAdminQueuesRoute: AuthedAdminQueuesRoute,
+  AuthedAdminScreeningRoute: AuthedAdminScreeningRoute,
+  AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+};
+
+const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
+  AuthedAdminRouteChildren,
+);
+
 interface AuthedRouteChildren {
+  AuthedAdminRoute: typeof AuthedAdminRouteWithChildren;
+  AuthedAnalyticsRoute: typeof AuthedAnalyticsRoute;
+  AuthedCommentsRoute: typeof AuthedCommentsRoute;
+  AuthedCustomizationRoute: typeof AuthedCustomizationRoute;
+  AuthedDevelopersRoute: typeof AuthedDevelopersRoute;
+  AuthedInvitesRoute: typeof AuthedInvitesRoute;
+  AuthedLiveRoute: typeof AuthedLiveRoute;
+  AuthedTeamRoute: typeof AuthedTeamRoute;
+  AuthedCommentsQueueRoute: typeof AuthedCommentsQueueRoute;
+  AuthedCommentsSettingsRoute: typeof AuthedCommentsSettingsRoute;
   AuthedUploadIndexRoute: typeof AuthedUploadIndexRoute;
+  AuthedVideosIndexRoute: typeof AuthedVideosIndexRoute;
   AuthedUploadEditVideoIdRoute: typeof AuthedUploadEditVideoIdRoute;
+  AuthedVideosVideoIdAnalyticsRoute: typeof AuthedVideosVideoIdAnalyticsRoute;
+  AuthedVideosVideoIdEditRoute: typeof AuthedVideosVideoIdEditRoute;
+  AuthedVideosVideoIdIndexRoute: typeof AuthedVideosVideoIdIndexRoute;
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAdminRoute: AuthedAdminRouteWithChildren,
+  AuthedAnalyticsRoute: AuthedAnalyticsRoute,
+  AuthedCommentsRoute: AuthedCommentsRoute,
+  AuthedCustomizationRoute: AuthedCustomizationRoute,
+  AuthedDevelopersRoute: AuthedDevelopersRoute,
+  AuthedInvitesRoute: AuthedInvitesRoute,
+  AuthedLiveRoute: AuthedLiveRoute,
+  AuthedTeamRoute: AuthedTeamRoute,
+  AuthedCommentsQueueRoute: AuthedCommentsQueueRoute,
+  AuthedCommentsSettingsRoute: AuthedCommentsSettingsRoute,
   AuthedUploadIndexRoute: AuthedUploadIndexRoute,
+  AuthedVideosIndexRoute: AuthedVideosIndexRoute,
   AuthedUploadEditVideoIdRoute: AuthedUploadEditVideoIdRoute,
+  AuthedVideosVideoIdAnalyticsRoute: AuthedVideosVideoIdAnalyticsRoute,
+  AuthedVideosVideoIdEditRoute: AuthedVideosVideoIdEditRoute,
+  AuthedVideosVideoIdIndexRoute: AuthedVideosVideoIdIndexRoute,
 };
 
 const AuthedRouteWithChildren =
@@ -118,6 +614,9 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ForHandleRoute: ForHandleRoute,
+  LiveOverlayTokenRoute: LiveOverlayTokenRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

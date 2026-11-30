@@ -1,12 +1,15 @@
+import { Singleflight } from '@kit/concurrency';
+import { Paginator } from '@kit/pagination';
+import { type Result, err, isOk, ok } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { Singleflight } from '@vp/concurrency';
 import type { CommentCachePort, HotComments } from '@vp/core/ports';
+import { DEFAULT_COMMENT_SETTINGS } from '@vp/domain';
 import { ErrorCodes, cacheUnavailable } from '@vp/errors';
-import { Paginator } from '@vp/pagination';
 import type { UserContext } from '@vp/permissions';
-import { type Result, err, isOk, ok } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
+import { actingAsPrimary, seedPrimaryChannel } from '../../__tests__/test-app';
 import { CommentService } from '../comment-service';
+import { commentUpdateDeps, saveSettings } from './comment-deps';
 
 const OWNER: UserContext = { id: '11111111-1111-7111-8111-111111111111', role: 'CREATOR' };
 const VIEWER: UserContext = { id: '22222222-2222-7222-8222-222222222222', role: 'USER' };
@@ -39,8 +42,7 @@ describe('CommentService', () => {
     repositories = new InMemoryRepositories();
     cache = new MapCommentCache();
     service = new CommentService({
-      comments: repositories.comments,
-      videos: repositories.videos,
+      ...commentUpdateDeps(repositories),
       commentCache: cache,
       singleflight: new Singleflight(),
       paginator: new Paginator(),
@@ -49,12 +51,17 @@ describe('CommentService', () => {
       await repositories.videos.create({
         id: VIDEO_ID,
         ownerId: OWNER.id,
+        channelId: await seedPrimaryChannel(repositories, OWNER.id),
         sourceKey: `raw/${VIDEO_ID}/source.mp4`,
         visibility: 'public',
         status: 'READY',
       })
     );
-    expectOk(await service.create(VIEWER, VIDEO_ID, { content: 'hello' }));
+    expectOk(
+      await service.create(VIEWER, await actingAsPrimary(repositories, VIEWER.id), VIDEO_ID, {
+        content: 'hello',
+      })
+    );
   });
 
   it('serves the first top page from the hot cache after one read', async () => {
@@ -94,7 +101,12 @@ describe('CommentService', () => {
     const [root] = expectOk(await service.listForVideo(null, VIDEO_ID, {})).items;
     vi.spyOn(repositories.comments, 'create').mockResolvedValue(ok(null));
 
-    const reply = await service.create(VIEWER, VIDEO_ID, { content: 'late', parentId: root?.id });
+    const reply = await service.create(
+      VIEWER,
+      await actingAsPrimary(repositories, VIEWER.id),
+      VIDEO_ID,
+      { content: 'late', parentId: root?.id }
+    );
 
     expect(expectErr(reply).code).toBe(ErrorCodes.COMMENT_NOT_FOUND);
   });
@@ -102,8 +114,121 @@ describe('CommentService', () => {
   it('keeps a write that could not purge the cache', async () => {
     cache.invalidation = err(cacheUnavailable('del'));
 
-    const created = await service.create(VIEWER, VIDEO_ID, { content: 'still saved' });
+    const created = await service.create(
+      VIEWER,
+      await actingAsPrimary(repositories, VIEWER.id),
+      VIDEO_ID,
+      { content: 'still saved' }
+    );
 
     expect(isOk(created)).toBe(true);
+  });
+
+  describe("an author's own comments that nobody else sees", () => {
+    const holdEverything = async () => {
+      await saveSettings(repositories, await seedPrimaryChannel(repositories, OWNER.id), {
+        ...DEFAULT_COMMENT_SETTINGS,
+        reviewMode: 'all',
+      });
+    };
+
+    it.each([
+      { viewer: null, shown: 1, total: 1 },
+      { viewer: OWNER, shown: 1, total: 1 },
+      { viewer: VIEWER, shown: 2, total: 2 },
+    ])(
+      'shows a held comment to viewer $viewer as $shown of $total, from the shared page too',
+      async ({ viewer, shown, total }) => {
+        await holdEverything();
+        const held = expectOk(
+          await service.create(VIEWER, await actingAsPrimary(repositories, VIEWER.id), VIDEO_ID, {
+            content: 'later',
+          })
+        );
+        expect(held.status).toBe('held');
+
+        const hot = expectOk(await service.listForVideo(viewer, VIDEO_ID, {}));
+        const newest = expectOk(await service.listForVideo(viewer, VIDEO_ID, { sort: 'newest' }));
+
+        expect([hot.items.length, hot.total]).toEqual([shown, total]);
+        expect([newest.items.length, newest.total]).toEqual([shown, total]);
+      }
+    );
+
+    it('counts a held reply on the public root it answers, for its author only', async () => {
+      const [root] = expectOk(await service.listForVideo(null, VIDEO_ID, {})).items;
+      await holdEverything();
+      expectOk(
+        await service.create(VIEWER, await actingAsPrimary(repositories, VIEWER.id), VIDEO_ID, {
+          content: 'held reply',
+          parentId: root?.id,
+        })
+      );
+
+      const author = expectOk(await service.listForVideo(VIEWER, VIDEO_ID, {}));
+      const anonymous = expectOk(await service.listForVideo(null, VIDEO_ID, {}));
+
+      expect(author.items.map((item) => item.replyCount)).toEqual([1]);
+      expect(anonymous.items.map((item) => item.replyCount)).toEqual([0]);
+    });
+  });
+
+  it('purges the hot page once an edit is saved', async () => {
+    const [root] = expectOk(await service.listForVideo(null, VIDEO_ID, {})).items;
+    expect(cache.pages.has(VIDEO_ID)).toBe(true);
+
+    const edited = expectOk(await service.update(VIEWER, root?.id ?? '', 'rewritten'));
+
+    expect(edited).toMatchObject({ content: 'rewritten', isEdited: true });
+    expect(cache.pages.has(VIDEO_ID)).toBe(false);
+  });
+
+  describe('hearts', () => {
+    async function firstComment(): Promise<string> {
+      const [root] = expectOk(await service.listForVideo(null, VIDEO_ID, {})).items;
+      if (!root) throw new Error('the seeded comment is missing');
+      return root.id;
+    }
+
+    it('hearts for the video owner, shows it to every viewer and purges the hot page', async () => {
+      const id = await firstComment();
+
+      const hearted = expectOk(await service.setHearted(OWNER, id, true));
+
+      expect(hearted.heartedByCreator).toBe(true);
+      expect(cache.pages.size).toBe(0);
+      expect(expectOk(await service.listForVideo(null, VIDEO_ID, {})).items[0]).toMatchObject({
+        heartedByCreator: true,
+      });
+    });
+
+    it('takes the heart back', async () => {
+      const id = await firstComment();
+      await service.setHearted(OWNER, id, true);
+
+      const removed = expectOk(await service.setHearted(OWNER, id, false));
+
+      expect(removed.heartedByCreator).toBe(false);
+    });
+
+    it.each([
+      { scenario: 'the comment author', actor: VIEWER },
+      {
+        scenario: 'a stranger',
+        actor: { id: '44444444-4444-7444-8444-444444444444', role: 'USER' } as const,
+      },
+    ])('refuses $scenario with FORBIDDEN', async ({ actor }) => {
+      const id = await firstComment();
+
+      expect(expectErr(await service.setHearted(actor, id, true)).code).toBe(ErrorCodes.FORBIDDEN);
+    });
+
+    it('answers COMMENT_NOT_FOUND for a comment that is not there', async () => {
+      const absent = '55555555-5555-7555-8555-555555555555';
+
+      expect(expectErr(await service.setHearted(OWNER, absent, true)).code).toBe(
+        ErrorCodes.COMMENT_NOT_FOUND
+      );
+    });
   });
 });

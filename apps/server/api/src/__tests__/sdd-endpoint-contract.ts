@@ -1,7 +1,24 @@
 import { type ErrorCode, ErrorCodes } from '@vp/errors';
+import { SDD_ACCOUNT_ENDPOINTS } from './sdd-account-endpoints';
+import { SDD_ANALYTICS_ENDPOINTS } from './sdd-analytics-endpoints';
+import { SDD_CAPTION_ENDPOINTS } from './sdd-caption-endpoints';
+import { SDD_CHANNEL_ENDPOINTS } from './sdd-channel-endpoints';
+import { SDD_CLIP_ENDPOINTS } from './sdd-clip-endpoints';
+import { SDD_COMMENT_ENDPOINTS } from './sdd-comment-endpoints';
+import { SDD_EXPORT_ENDPOINTS } from './sdd-export-endpoints';
+import { SDD_INTEGRATION_ENDPOINTS } from './sdd-integration-endpoints';
 import { SDD_LIBRARY_ENDPOINTS } from './sdd-library-endpoints';
+import { SDD_LIVE_ENDPOINTS } from './sdd-live-endpoints';
+import { SDD_PICK_ENDPOINTS } from './sdd-pick-endpoints';
+import { SDD_RECOMMENDATION_ENDPOINTS } from './sdd-recommendation-endpoints';
+import { SDD_SCREENING_ENDPOINTS } from './sdd-screening-endpoints';
 import { SDD_SEARCH_ENDPOINTS } from './sdd-search-endpoints';
 import { SDD_STUDIO_ENDPOINTS } from './sdd-studio-endpoints';
+import { SDD_TEAM_ENDPOINTS } from './sdd-team-endpoints';
+import { SDD_TOKEN_ENDPOINTS } from './sdd-token-endpoints';
+import { SDD_VIEWER_ACTIVITY_ENDPOINTS } from './sdd-viewer-activity-endpoints';
+import { SDD_WATCH_PARTY_ENDPOINTS } from './sdd-watch-party-endpoints';
+import { SDD_WATCH_PARTY_MEMBER_ENDPOINTS } from './sdd-watch-party-member-endpoints';
 
 export interface SddEndpointContract {
   path: string;
@@ -18,9 +35,6 @@ const AUTHENTICATED = [VALIDATION_FAILED, UNAUTHORIZED];
 const OWNED_VIDEO = [...AUTHENTICATED, FORBIDDEN, ErrorCodes.VIDEO_NOT_FOUND];
 const VIEWED_VIDEO = [...AUTHENTICATED, ErrorCodes.VIDEO_NOT_FOUND];
 const CHANNEL = [...AUTHENTICATED, ErrorCodes.CHANNEL_NOT_FOUND];
-const LISTED = [VALIDATION_FAILED, ErrorCodes.INVALID_CURSOR, UNAUTHORIZED];
-const MODERATED = [...AUTHENTICATED, FORBIDDEN, ErrorCodes.COMMENT_NOT_FOUND];
-const PINNED = [...MODERATED, ErrorCodes.COMMENT_NOT_PINNABLE];
 const ADMIN = [UNAUTHORIZED, FORBIDDEN];
 const DLQ_ENTRY = [VALIDATION_FAILED, ...ADMIN, ErrorCodes.DLQ_ENTRY_NOT_FOUND];
 
@@ -84,9 +98,14 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
   {
     path: '/v1/videos/{id}',
     method: 'get',
-    expectedStatuses: [200, 400, 401, 404],
-    expectedErrorCodes: VIEWED_VIDEO,
+    expectedStatuses: [200, 400, 401, 403, 404, 410],
+    expectedErrorCodes: [
+      ...VIEWED_VIDEO,
+      ErrorCodes.VIDEO_PASSWORD_REQUIRED,
+      ErrorCodes.SHARE_LINK_EXPIRED,
+    ],
     hasPathParams: true,
+    hasQueryParams: true,
   },
   {
     path: '/v1/videos/{id}',
@@ -128,7 +147,7 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
     path: '/v1/videos/{id}/reactions',
     method: 'put',
     expectedStatuses: [200, 400, 401, 403, 404],
-    expectedErrorCodes: OWNED_VIDEO,
+    expectedErrorCodes: [...OWNED_VIDEO, ErrorCodes.COMMENTS_BANNED],
     hasBody: true,
     hasPathParams: true,
   },
@@ -148,11 +167,17 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
     hasBody: true,
   },
   {
-    path: '/v1/creator/videos/{id}/analytics',
+    path: '/v1/telemetry/playback',
+    method: 'post',
+    expectedStatuses: [204, 400, 413, 429],
+    expectedErrorCodes: [VALIDATION_FAILED, RATE_LIMITED],
+    hasBody: true,
+  },
+  {
+    path: '/v1/videos/{id}/creator-stats',
     method: 'get',
     expectedStatuses: [200, 400, 401, 403, 404],
     expectedErrorCodes: OWNED_VIDEO,
-    hasQueryParams: true,
     hasPathParams: true,
   },
   {
@@ -176,6 +201,13 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
     expectedErrorCodes: [VALIDATION_FAILED],
     hasQueryParams: true,
   },
+  {
+    path: '/v1/shorts',
+    method: 'get',
+    expectedStatuses: [200, 304, 400],
+    expectedErrorCodes: [VALIDATION_FAILED, ErrorCodes.INVALID_CURSOR],
+    hasQueryParams: true,
+  },
   { path: '/v1/categories', method: 'get', expectedStatuses: [200, 304] },
   {
     path: '/v1/bootstrap',
@@ -184,102 +216,17 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
     expectedErrorCodes: [UNAUTHORIZED, ErrorCodes.CHANNEL_NOT_FOUND],
   },
   {
-    path: '/v1/me/account',
-    method: 'get',
-    expectedStatuses: [200, 401, 404],
-    expectedErrorCodes: [UNAUTHORIZED, ErrorCodes.CHANNEL_NOT_FOUND],
-  },
-  {
     path: '/v1/me/channel',
     method: 'patch',
-    expectedStatuses: [200, 400, 401, 404, 409],
+    expectedStatuses: [200, 400, 401, 403, 404, 409, 422],
     expectedErrorCodes: [
       ...CHANNEL,
       ErrorCodes.HANDLE_ALREADY_TAKEN,
+      ErrorCodes.HANDLE_CHANGE_TOO_SOON,
+      ErrorCodes.HANDLE_RESERVED,
       ErrorCodes.INVALID_HANDLE_FORMAT,
     ],
     hasBody: true,
-  },
-  {
-    path: '/v1/channels/{idOrHandle}',
-    method: 'get',
-    expectedStatuses: [200, 400, 404],
-    expectedErrorCodes: [VALIDATION_FAILED, ErrorCodes.CHANNEL_NOT_FOUND],
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/channels/{id}/subscribers',
-    method: 'post',
-    expectedStatuses: [200, 400, 401, 404],
-    expectedErrorCodes: [...CHANNEL, ErrorCodes.CANNOT_SUBSCRIBE_TO_SELF],
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/channels/{id}/subscribers',
-    method: 'delete',
-    expectedStatuses: [200, 400, 401, 404],
-    expectedErrorCodes: CHANNEL,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/channels/{id}/subscribers/me',
-    method: 'get',
-    expectedStatuses: [200, 400, 401, 404],
-    expectedErrorCodes: CHANNEL,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/videos/{id}/comments',
-    method: 'get',
-    expectedStatuses: [200, 400, 401, 404],
-    expectedErrorCodes: [...LISTED, ErrorCodes.VIDEO_NOT_FOUND],
-    hasQueryParams: true,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/videos/{id}/comments',
-    method: 'post',
-    expectedStatuses: [201, 400, 401, 403, 404, 422],
-    expectedErrorCodes: [...OWNED_VIDEO, ErrorCodes.COMMENT_NOT_FOUND],
-    hasBody: true,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/comments/{id}/replies',
-    method: 'get',
-    expectedStatuses: [200, 400, 401, 404],
-    expectedErrorCodes: [...LISTED, ErrorCodes.COMMENT_NOT_FOUND],
-    hasQueryParams: true,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/comments/{id}',
-    method: 'patch',
-    expectedStatuses: [200, 400, 401, 403, 404, 422],
-    expectedErrorCodes: MODERATED,
-    hasBody: true,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/comments/{id}',
-    method: 'delete',
-    expectedStatuses: [204, 400, 401, 403, 404],
-    expectedErrorCodes: MODERATED,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/comments/{id}/pin',
-    method: 'post',
-    expectedStatuses: [200, 400, 401, 403, 404, 409],
-    expectedErrorCodes: PINNED,
-    hasPathParams: true,
-  },
-  {
-    path: '/v1/comments/{id}/pin',
-    method: 'delete',
-    expectedStatuses: [200, 400, 401, 403, 404, 409],
-    expectedErrorCodes: PINNED,
-    hasPathParams: true,
   },
   {
     path: '/v1/me/subscriptions',
@@ -294,6 +241,19 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
     expectedStatuses: [200, 400, 401],
     expectedErrorCodes: AUTHENTICATED,
     hasQueryParams: true,
+  },
+  {
+    path: '/v1/admin/videos',
+    method: 'get',
+    expectedStatuses: [200, 400, 401, 403],
+    expectedErrorCodes: [VALIDATION_FAILED, ErrorCodes.INVALID_CURSOR, ...ADMIN],
+    hasQueryParams: true,
+  },
+  {
+    path: '/v1/admin/categories',
+    method: 'get',
+    expectedStatuses: [200, 401, 403],
+    expectedErrorCodes: ADMIN,
   },
   {
     path: '/v1/admin/videos/{id}',
@@ -351,9 +311,26 @@ export const SDD_ENDPOINT_CONTRACT: SddEndpointContract[] = [
     expectedErrorCodes: DLQ_ENTRY,
     hasPathParams: true,
   },
+  ...SDD_CHANNEL_ENDPOINTS,
+  ...SDD_ACCOUNT_ENDPOINTS,
+  ...SDD_COMMENT_ENDPOINTS,
   ...SDD_LIBRARY_ENDPOINTS,
   ...SDD_STUDIO_ENDPOINTS,
+  ...SDD_RECOMMENDATION_ENDPOINTS,
   ...SDD_SEARCH_ENDPOINTS,
+  ...SDD_CAPTION_ENDPOINTS,
+  ...SDD_VIEWER_ACTIVITY_ENDPOINTS,
+  ...SDD_CLIP_ENDPOINTS,
+  ...SDD_PICK_ENDPOINTS,
+  ...SDD_ANALYTICS_ENDPOINTS,
+  ...SDD_INTEGRATION_ENDPOINTS,
+  ...SDD_TEAM_ENDPOINTS,
+  ...SDD_EXPORT_ENDPOINTS,
+  ...SDD_TOKEN_ENDPOINTS,
+  ...SDD_LIVE_ENDPOINTS,
+  ...SDD_SCREENING_ENDPOINTS,
+  ...SDD_WATCH_PARTY_ENDPOINTS,
+  ...SDD_WATCH_PARTY_MEMBER_ENDPOINTS,
   { path: '/healthz', method: 'get', expectedStatuses: [200] },
   { path: '/readyz', method: 'get', expectedStatuses: [200, 503] },
 ];

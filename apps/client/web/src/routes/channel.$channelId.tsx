@@ -1,10 +1,11 @@
+import { parseParam } from '@kit/query';
 import { createFileRoute } from '@tanstack/react-router';
 import { ChannelIdParamSchema } from '@vp/api-contracts';
-import { ensureFound, parseParam } from '@vp/queries';
 import { z } from 'zod';
-
-import { channelQueryOptions } from '#app/features/channels/api/channel-queries';
-import { UserPage } from '#app/modules/UserPage';
+import { ChannelPage, loadChannelPage } from '#app/features/channel';
+import { WEB_URL } from '#app/lib/config';
+import { channelHead } from '#app/lib/seo/channel-head';
+import { headWords } from '#app/lib/seo/head-words';
 
 export const Route = createFileRoute('/channel/$channelId')({
   params: {
@@ -12,8 +13,18 @@ export const Route = createFileRoute('/channel/$channelId')({
     stringify: ({ channelId }) => ({ channelId }),
   },
   validateSearch: z.object({}),
-  loader: async ({ context: { queryClient, api }, params: { channelId } }) => {
-    await ensureFound(queryClient, channelQueryOptions(api, channelId));
+  loader: ({ context, params: { channelId } }) => loadChannelPage(context, channelId),
+  head: ({ loaderData, match }) =>
+    loaderData
+      ? channelHead(
+          loaderData.channel,
+          loaderData.videos,
+          WEB_URL,
+          headWords(match.context.locales.snapshot())
+        )
+      : {},
+  component: function ChannelById() {
+    const { channelId } = Route.useParams();
+    return <ChannelPage channelId={channelId} />;
   },
-  component: UserPage,
 });

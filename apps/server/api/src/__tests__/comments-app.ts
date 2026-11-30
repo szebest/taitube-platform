@@ -1,10 +1,11 @@
-import { mintToken } from '@vp/dev-token';
+import { expectOk } from '@kit/testing/result';
+import { mintToken } from '@vp/dev-identity';
 import type { LightMyRequestResponse } from 'fastify';
 import { type TestApp, bearer, buildTestApp, seedVideo } from './test-app';
 
-const CREATOR = '11111111-1111-7111-8111-111111111111';
+export const CREATOR = '11111111-1111-7111-8111-111111111111';
 export const AUTHOR = '22222222-2222-7222-8222-222222222222';
-const STRANGER = '33333333-3333-7333-8333-333333333333';
+export const STRANGER = '33333333-3333-7333-8333-333333333333';
 const MODERATOR = '44444444-4444-7444-8444-444444444444';
 const ADMIN = '55555555-5555-7555-8555-555555555555';
 export const VIDEO = '66666666-6666-7666-8666-666666666666';
@@ -28,6 +29,8 @@ export interface CommentsApp extends TestApp {
     video?: string
   ): Promise<LightMyRequestResponse>;
   comment(who: Who, content: string, parentId?: string): Promise<string>;
+  /** The creator's primary channel, which both videos belong to. */
+  creatorChannelId: string;
   list(
     query?: string,
     headers?: Record<string, string>,
@@ -37,7 +40,29 @@ export interface CommentsApp extends TestApp {
 
 /** A creator with a public and a private video, and one caller of every role. */
 export async function buildCommentsApp(): Promise<CommentsApp> {
-  const testApp = await buildTestApp();
+  return seededCommentsApp(await buildTestApp());
+}
+
+let shared: Promise<TestApp> | undefined;
+
+/**
+ * The same app for every test of a file, emptied and seeded again each time: building one costs
+ * more than the rest of a route test. The file closes it once with `closeSharedCommentsApp`.
+ */
+export async function sharedCommentsApp(): Promise<CommentsApp> {
+  shared ??= buildTestApp();
+  const testApp = await shared;
+  testApp.repositories.clear();
+  testApp.cache.clear();
+  return seededCommentsApp(testApp);
+}
+
+export async function closeSharedCommentsApp(): Promise<void> {
+  await (await shared)?.app.close();
+  shared = undefined;
+}
+
+async function seededCommentsApp(testApp: TestApp): Promise<CommentsApp> {
   const { app, repositories } = testApp;
   for (const [id, role] of [
     [CREATOR, 'CREATOR'],
@@ -53,6 +78,13 @@ export async function buildCommentsApp(): Promise<CommentsApp> {
       tier: 'free',
     });
   }
+  const creatorChannel = expectOk(
+    await repositories.channels.create({
+      userId: CREATOR,
+      handle: 'creator',
+      displayName: 'Creator',
+    })
+  );
   await repositories.channels.create({
     userId: AUTHOR,
     handle: 'author',
@@ -71,6 +103,7 @@ export async function buildCommentsApp(): Promise<CommentsApp> {
 
   return {
     ...testApp,
+    creatorChannelId: creatorChannel.id,
     post,
     comment: async (who, content, parentId) => {
       const res = await post(who, { content, ...(parentId ? { parentId } : {}) });

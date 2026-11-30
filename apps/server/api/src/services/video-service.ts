@@ -1,11 +1,25 @@
+import type { InvalidCursor, Paginator } from '@kit/pagination';
+import { type Result, err, isErr, map, ok, unwrapOr } from '@kit/result';
 import type { AuthorizationPort, ReactionCachePort } from '@vp/core/ports';
-import type { VideoStatus } from '@vp/domain';
+import type {
+  ChannelRepositoryPort,
+  VideoChapterRepository,
+  VideoRecord,
+  VideoWithDetails,
+} from '@vp/core/repositories';
+import { PUBLIC_FEED_SEEN_LIMIT, type VideoFormat, type VideoStatus } from '@vp/domain';
 import { type ReadVideoFailure, decideVideoRead, videoNotFound } from '@vp/domain-rules';
 import type { CdnBase } from '@vp/env-schema';
 import type { DatabaseUnavailable } from '@vp/errors';
-import type { InvalidCursor, Paginator } from '@vp/pagination';
 import { type UserContext, canAccessAdmin } from '@vp/permissions';
-import { type Result, err, isErr, map, ok, unwrapOr } from '@vp/result';
+import {
+  type FeedCursor,
+  type FeedSort,
+  createdAtCursorPayload,
+  decodeCreatedAtCursor,
+  decodeFeedCursor,
+  feedCursorPayload,
+} from './cursor';
 import type { DispatchOrigin } from './probe-dispatch';
 import {
   type ReprocessResult,
@@ -15,17 +29,13 @@ import {
   reprocessVideo,
   softDeleteVideo,
 } from './video-lifecycle';
-
 import {
-  type FeedSort,
-  createdAtCursorPayload,
-  decodeCreatedAtCursor,
-  decodeFeedCursor,
-  feedCursorPayload,
-} from './cursor';
-import {
+  type SpriteGeometry,
+  type VideoCardView,
   type VideoDetailView,
   type VideoSummaryView,
+  loadChannelsOf,
+  toVideoCardView,
   toVideoDetailView,
   toVideoSummaryView,
 } from './video-views';
@@ -35,9 +45,18 @@ export * from './video-views';
 
 export interface VideoServiceDeps extends VideoLifecycleDeps {
   cdn: CdnBase;
+  sprite: SpriteGeometry;
+  channels: ChannelRepositoryPort;
+  chapters: VideoChapterRepository;
   reactionCache: ReactionCachePort;
   authorization: AuthorizationPort;
   paginator: Paginator;
+}
+
+function seenAfter(cursor: FeedCursor | null, served: readonly { id: string }[]): string[] {
+  return [...(cursor?.seen ?? []), ...served.map((video) => video.id)].slice(
+    -PUBLIC_FEED_SEEN_LIMIT
+  );
 }
 
 export type ListVideosFailure = DatabaseUnavailable | InvalidCursor;
@@ -63,24 +82,54 @@ export class VideoService {
       status: options.status,
     });
 
-    return map(rows, (found) =>
-      this.deps.paginator.paginate(found, limit, {
+    if (isErr(rows)) return rows;
+
+    const channelOf = await loadChannelsOf(
+      this.deps.channels,
+      rows.value.map((v) => v.channelId)
+    );
+    return map(channelOf, (of) =>
+      this.deps.paginator.paginate(rows.value, limit, {
         cursorOf: createdAtCursorPayload,
-        toItem: (v) => toVideoSummaryView(v, this.deps.cdn),
+        toItem: (v) => toVideoSummaryView(v, this.deps.cdn, this.deps.sprite, of(v.channelId)),
       })
+    );
+  }
+
+  /** Attaches each video's channel to cards read from a page cache, in one read. */
+  async withChannels(
+    cards: readonly VideoCardView[]
+  ): Promise<Result<VideoSummaryView[], DatabaseUnavailable>> {
+    const channelOf = await loadChannelsOf(
+      this.deps.channels,
+      cards.map((card) => card.channelId)
+    );
+    return map(channelOf, (of) => cards.map((card) => ({ ...card, channel: of(card.channelId) })));
+  }
+
+  async summarize(
+    videos: readonly VideoRecord[]
+  ): Promise<Result<VideoSummaryView[], DatabaseUnavailable>> {
+    const channelOf = await loadChannelsOf(
+      this.deps.channels,
+      videos.map((video) => video.channelId)
+    );
+    return map(channelOf, (of) =>
+      videos.map((video) =>
+        toVideoSummaryView(video, this.deps.cdn, this.deps.sprite, of(video.channelId))
+      )
     );
   }
 
   async listPublic(options: {
     sort?: FeedSort;
     categoryId?: string;
+    channelId?: string;
+    format?: VideoFormat;
     cursor?: string;
     limit?: number;
   }): Promise<
-    Result<
-      { items: VideoSummaryView[]; nextCursor: string | null; total: number },
-      ListVideosFailure
-    >
+    Result<{ items: VideoCardView[]; nextCursor: string | null; total: number }, ListVideosFailure>
   > {
     const sort = options.sort ?? 'recent';
     const limit = this.deps.paginator.limit(options.limit);
@@ -90,17 +139,22 @@ export class VideoService {
     const found = await this.deps.videos.listPublic({
       sort,
       categoryId: options.categoryId,
+      channelId: options.channelId,
+      format: options.format,
       cursor: cursor.value,
       limit,
     });
 
-    return map(found, (result) => ({
-      ...this.deps.paginator.paginate(result.items, limit, {
-        cursorOf: (row) => feedCursorPayload(row, result.instant),
-        toItem: (v) => toVideoSummaryView(v, this.deps.cdn),
-      }),
-      total: result.total,
-    }));
+    return map(found, (result) => {
+      const seen = sort === 'shorts' ? seenAfter(cursor.value, result.items.slice(0, limit)) : [];
+      return {
+        ...this.deps.paginator.paginate(result.items, limit, {
+          cursorOf: (row) => feedCursorPayload(row, result.instant, seen),
+          toItem: (v) => toVideoCardView(v, this.deps.cdn, this.deps.sprite),
+        }),
+        total: result.total,
+      };
+    });
   }
 
   /**
@@ -115,34 +169,38 @@ export class VideoService {
     const found = await this.deps.videos.findWithDetails(videoId);
     if (isErr(found)) return found;
 
-    const decided = decideVideoRead({
-      viewer,
-      video: found.value?.video ?? null,
-      videoId,
-    });
+    const decided = decideVideoRead({ viewer, video: found.value?.video ?? null, videoId });
     if (isErr(decided)) return decided;
+    return found.value ? this.detail(found.value) : err(videoNotFound(videoId));
+  }
 
-    const details = found.value;
-    if (!details) return err(videoNotFound(videoId));
-
+  /** The view of a video its caller was let read, with its live counters, channel and chapters. */
+  async detail(details: VideoWithDetails): Promise<Result<VideoDetailView, DatabaseUnavailable>> {
+    const { video } = details;
     const view = toVideoDetailView(
-      decided.value,
+      video,
       details.renditions,
       this.deps.cdn,
+      this.deps.sprite,
       details.events
     );
 
-    const stored = {
-      likesCount: decided.value.likesCount ?? 0,
-      dislikesCount: decided.value.dislikesCount ?? 0,
-    };
+    const stored = { likesCount: video.likesCount ?? 0, dislikesCount: video.dislikesCount ?? 0 };
     // A dead cache costs the stored counters their refresh, not the video its response.
     const counts = unwrapOr(
-      await this.deps.reactionCache.getCounts(videoId, async () => ok(stored)),
+      await this.deps.reactionCache.getCounts(video.id, async () => ok(stored)),
       stored
     );
     view.likesCount = counts.likesCount;
     view.dislikesCount = counts.dislikesCount;
+
+    const channelOf = await loadChannelsOf(this.deps.channels, [view.channelId]);
+    if (isErr(channelOf)) return channelOf;
+    view.channel = channelOf.value(view.channelId);
+
+    const chapters = await this.deps.chapters.listFor([video.id]);
+    if (isErr(chapters)) return chapters;
+    view.chapters = chapters.value.get(video.id) ?? [];
 
     return ok(view);
   }

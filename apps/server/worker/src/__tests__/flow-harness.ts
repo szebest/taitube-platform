@@ -1,5 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { createLogger, type Logger } from '@kit/logger';
+import { expectOk } from '@kit/testing/result';
 import {
   InMemoryFlowProducer,
   InMemoryJobQueue,
@@ -13,9 +15,7 @@ import type {
   TranscodeOptions,
 } from '@vp/ffmpeg';
 import { CANONICAL_LADDER, type LadderEntry } from '@vp/job-contracts';
-import { type Logger, createLogger } from '@vp/logger';
-import { SEEDED } from '@vp/testing';
-import { expectOk } from '@vp/testing/result';
+import { SEEDED } from '@vp/testing-fixtures';
 import { uuidv7 } from 'uuidv7';
 
 export const OWNER_ID = SEEDED.userId;
@@ -60,6 +60,7 @@ export async function uploadedVideo(
     await world.repositories.videos.create({
       id: videoId,
       ownerId: OWNER_ID,
+      channelId: '00000000-0000-7000-8000-00000000c4a1',
       title: sourceKey,
       status: 'UPLOADED',
       sourceKey,
@@ -100,7 +101,7 @@ export function probed(
 }
 
 export async function encodeSegments(
-  options: TranscodeOptions,
+  options: Pick<TranscodeOptions, 'outputDir' | 'durationMs'>,
   count: number,
   segmentBytes = 100
 ): Promise<TranscodeExecutionResult> {
@@ -124,6 +125,31 @@ export async function encodeSegments(
   };
 }
 
+export const fixedTools: Pick<
+  MediaTools,
+  | 'transcodeChunk'
+  | 'concat'
+  | 'audio'
+  | 'live'
+  | 'probeChannelImage'
+  | 'channelImage'
+  | 'applyEdits'
+> = {
+  applyEdits: (options) => encodeSegments(options, 1),
+  live: async () => undefined,
+  probeChannelImage: async () => ({ format: 'png', width: 800, height: 800 }),
+  channelImage: async () => [],
+  transcodeChunk: async ({ outputPath }) => {
+    await fs.writeFile(outputPath, Buffer.alloc(100));
+  },
+  concat: async (options) => {
+    await encodeSegments(options, 1);
+  },
+  audio: async ({ outputPath }) => {
+    await fs.writeFile(outputPath, Buffer.alloc(44));
+  },
+};
+
 export const writeThumbnails: MediaTools['thumbnail'] = async ({ outputDir }) => {
   const posterPath = path.join(outputDir, 'poster.jpg');
   const spritePath = path.join(outputDir, 'sprite.jpg');
@@ -139,7 +165,7 @@ export function fakeMedia(
   metadata: ProbeMetadata,
   transcode: MediaTools['transcode'] = (options) => encodeSegments(options, 1)
 ): MediaTools {
-  return { probe: async () => metadata, transcode, thumbnail: writeThumbnails };
+  return { probe: async () => metadata, transcode, thumbnail: writeThumbnails, ...fixedTools };
 }
 
 /** Settles when `jobId` completes on `queue`, and rejects with its error when it fails. */

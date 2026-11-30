@@ -1,11 +1,13 @@
 import type { IncomingMessage } from 'node:http';
+import { expectOk } from '@kit/testing/result';
 import { InMemoryCacheClient, type InMemoryRepositories } from '@vp/adapters/in-memory';
+import { videoStatusChanged } from '@vp/domain';
 import { inProcessAppConfig } from '@vp/env-schema';
-import { publishVideoEvent } from '@vp/events';
-import { SEEDED } from '@vp/testing';
+import { publishVideoEvent, userChannel } from '@vp/events';
+import { SEEDED } from '@vp/testing-fixtures';
 import type { FastifyInstance } from 'fastify';
 import { readSseUntil } from './sse-stream';
-import { TOKENS, bearer, buildTestApp } from './test-app';
+import { TOKENS, bearer, buildTestApp, seedPrimaryChannel } from './test-app';
 
 const OWNER_USER_ID = SEEDED.userId;
 const PUBLIC_VIDEO_ID = '018f0000-0000-7000-8000-000000000010';
@@ -40,6 +42,7 @@ describe('apps/server/api SSE video event streams', () => {
     await repositories.videos.create({
       id: PUBLIC_VIDEO_ID,
       ownerId: OWNER_USER_ID,
+      channelId: await seedPrimaryChannel(repositories, OWNER_USER_ID),
       title: 'Public Test Video',
       description: 'A public video',
       visibility: 'public',
@@ -67,6 +70,7 @@ describe('apps/server/api SSE video event streams', () => {
     await repositories.videos.create({
       id: PRIVATE_VIDEO_ID,
       ownerId: OWNER_USER_ID,
+      channelId: await seedPrimaryChannel(repositories, OWNER_USER_ID),
       title: 'Private Test Video',
       description: 'A private video',
       visibility: 'private',
@@ -203,10 +207,7 @@ describe('apps/server/api SSE video event streams', () => {
     );
 
     const streams = addresses.map((address) => {
-      let snapshotSeen = () => {};
-      const ready = new Promise<void>((resolve) => {
-        snapshotSeen = resolve;
-      });
+      const { promise: ready, resolve: snapshotSeen } = Promise.withResolvers<void>();
       const done = readSseUntil(`${address}/v1/videos/${PUBLIC_VIDEO_ID}/events`, {
         onText: (text) => {
           if (text.includes('event: snapshot')) snapshotSeen();
@@ -230,33 +231,50 @@ describe('apps/server/api SSE video event streams', () => {
     await Promise.all(instances.map((instance) => instance.close()));
   });
 
-  it('streams status events on the user channel through GET /v1/me/events', async () => {
-    let statusCode: number | undefined;
-    let published = false;
+  const ownerStatus = (status: 'PROCESSING' | 'READY') =>
+    videoStatusChanged(PUBLIC_VIDEO_ID, status);
 
-    const full = await readSseUntil(`${baseUrl}/v1/me/events`, {
+  const appendOwnerStatus = (status: 'PROCESSING' | 'READY') =>
+    repositories.userEvents.append({ userId: OWNER_USER_ID, ...ownerStatus(status) });
+
+  it('opens the personal stream with hello, then streams the log the owner channel cues', async () => {
+    let cued: number | undefined;
+
+    const text = await readSseUntil(`${baseUrl}/v1/me/events`, {
       headers: bearer(ownerToken),
-      onResponse: (res) => {
-        statusCode = res.statusCode;
-      },
-      onText: (text) => {
-        if (published || !text.includes('event: snapshot')) return;
-        published = true;
-        publishVideoEvent({
-          ts: Date.now(),
-          cache,
-          videoId: PUBLIC_VIDEO_ID,
-          userId: OWNER_USER_ID,
-          event: 'status',
-          data: { status: 'PROCESSING' },
+      onText: (received) => {
+        if (cued !== undefined || !received.includes('event: hello')) return;
+        cued = 0;
+        void appendOwnerStatus('READY').then((appended) => {
+          const { id } = expectOk(appended);
+          cued = id;
+          return cache.publish(
+            userChannel(OWNER_USER_ID),
+            JSON.stringify({ id, ...ownerStatus('READY') })
+          );
         });
       },
-      until: (text) => text.includes('event: status') && text.includes('"status":"PROCESSING"'),
+      until: (received) => cued !== undefined && cued > 0 && received.includes(`id: ${cued}`),
     });
 
-    expect(statusCode).toBe(200);
-    expect(full).toContain('event: snapshot');
-    expect(full).toContain('event: status');
-    expect(full).toContain('"status":"PROCESSING"');
+    expect(text).toMatch(
+      /^event: hello\ndata: {"type":"hello","payload":{"resume":"fresh","unreadNotifications":0}}\n\n/
+    );
+    expect(text).toContain(
+      `id: ${cued}\nevent: video.processing\ndata: ${JSON.stringify(ownerStatus('READY'))}`
+    );
+  });
+
+  it('replays exactly the owner events after Last-Event-ID', async () => {
+    const seen = expectOk(await appendOwnerStatus('PROCESSING'));
+    const missed = expectOk(await appendOwnerStatus('READY'));
+
+    const text = await readSseUntil(`${baseUrl}/v1/me/events`, {
+      headers: { ...bearer(ownerToken), 'Last-Event-ID': String(seen.id) },
+      until: (received) => received.includes(`id: ${missed.id}`),
+    });
+
+    expect(text).toContain('"resume":"replayed"');
+    expect(text).not.toContain(`id: ${seen.id}\n`);
   });
 });

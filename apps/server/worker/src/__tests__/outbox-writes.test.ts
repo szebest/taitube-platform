@@ -1,6 +1,7 @@
+import { expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
+import { userChannel } from '@vp/events';
 import { ids } from '@vp/job-contracts';
-import { expectOk } from '@vp/testing/result';
 import { uuidv7 } from 'uuidv7';
 import { DAY_MS, queueOutboxEntry } from '../stages/housekeeping/__tests__/housekeeping-harness';
 
@@ -13,11 +14,13 @@ describe('outbox writes', () => {
     repositories = new InMemoryRepositories();
   });
 
-  it('writes the outbox entry together with the video transition', async () => {
+  it('writes the outbox entries and the owner announcement together with the video transition', async () => {
     const videoId = uuidv7();
+    const ownerId = uuidv7();
     await repositories.videos.create({
       id: videoId,
-      ownerId: uuidv7(),
+      ownerId,
+      channelId: '00000000-0000-7000-8000-00000000c4a1',
       sourceKey: `raw/${videoId}/source.mp4`,
       status: 'PROCESSING',
     });
@@ -41,6 +44,20 @@ describe('outbox writes', () => {
           job: expect.objectContaining({ opts: { jobId: notifyJobId } }),
         }),
       }),
+      expect.objectContaining({
+        kind: 'notification',
+        payload: expect.objectContaining({
+          type: 'queue',
+          job: expect.objectContaining({
+            name: 'notify-processing',
+            data: { videoId, outcome: 'ready' },
+          }),
+        }),
+      }),
+      expect.objectContaining({
+        kind: 'user-event',
+        payload: expect.objectContaining({ type: 'pubsub', channel: userChannel(ownerId) }),
+      }),
     ]);
   });
 
@@ -58,12 +75,13 @@ describe('outbox writes', () => {
       status: 'PARKED',
     });
 
-    await repositories.dlq.updateStatus(
-      dlqId,
-      'REPLAYED',
-      { replayedAt: new Date() },
-      queueOutboxEntry('probe', { test: true }, 'failed-job-1--replay--1', 'dlq_replay')
-    );
+    await repositories.dlq.transition({
+      id: dlqId,
+      from: ['PARKED'],
+      to: 'REPLAYED',
+      replayedAt: new Date(),
+      outbox: queueOutboxEntry('probe', { test: true }, 'failed-job-1--replay--1', 'dlq_replay'),
+    });
 
     expect(expectOk(await repositories.dlq.findById(dlqId))?.status).toBe('REPLAYED');
     expect((await pending()).map((item) => item.kind)).toContain('dlq_replay');

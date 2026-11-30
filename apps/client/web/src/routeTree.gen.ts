@@ -11,15 +11,43 @@
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
 import { Route as SplatRouteImport } from './routes/$';
+import { Route as AtChar123handleChar125RouteImport } from './routes/@{$handle}';
 import { Route as AuthedRouteImport } from './routes/_authed';
-import { Route as DesignSystemRouteImport } from './routes/design-system';
-import { Route as TrendingRouteImport } from './routes/trending';
+import { Route as LoginRouteImport } from './routes/login';
+import { Route as OfflineRouteImport } from './routes/offline';
+import { Route as PlaylistRouteImport } from './routes/playlist';
+import { Route as SearchRouteImport } from './routes/search';
+import { Route as SettingsRouteImport } from './routes/settings';
+import { Route as ShortsRouteImport } from './routes/shorts';
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
+import { Route as AuthedClipsRouteImport } from './routes/_authed/clips';
 import { Route as ChannelChannelIdRouteImport } from './routes/channel.$channelId';
+import { Route as ClipClipIdRouteImport } from './routes/clip.$clipId';
+import { Route as EmbedVideoIdRouteImport } from './routes/embed.$videoId';
+import { Route as FeedTrendingRouteImport } from './routes/feed.trending';
+import { Route as FeedsVideosDotxmlRouteImport } from './routes/feeds.videos[.]xml';
+import { Route as LiveIndexRouteImport } from './routes/live.index';
+import { Route as LiveStreamIdRouteImport } from './routes/live.$streamId';
+import { Route as PartiesRoomIdRouteImport } from './routes/parties.$roomId';
+import { Route as SettingsIndexRouteImport } from './routes/settings/index';
+import { Route as SettingsAccessibilityRouteImport } from './routes/settings/accessibility';
+import { Route as SettingsAccountsRouteImport } from './routes/settings/accounts';
+import { Route as SettingsLanguageRouteImport } from './routes/settings/language';
+import { Route as SettingsNotificationsRouteImport } from './routes/settings/notifications';
+import { Route as SettingsPlaybackRouteImport } from './routes/settings/playback';
+import { Route as SettingsPrivacyRouteImport } from './routes/settings/privacy';
+import { Route as ShortsVideoIdRouteImport } from './routes/shorts.$videoId';
 import { Route as UploadIndexRouteImport } from './routes/upload/index';
 import { Route as WatchVideoIdRouteImport } from './routes/watch.$videoId';
+import { Route as AuthedFeedHistoryRouteImport } from './routes/_authed/feed.history';
+import { Route as AuthedFeedPlaylistsRouteImport } from './routes/_authed/feed.playlists';
+import { Route as AuthedFeedYouRouteImport } from './routes/_authed/feed.you';
 import { Route as AuthedSubscriptionsIndexRouteImport } from './routes/_authed/subscriptions/index';
 import { Route as AuthedSubscriptionsVideosRouteImport } from './routes/_authed/subscriptions/videos';
+import { Route as SettingsAppearanceIndexRouteImport } from './routes/settings/appearance/index';
+import { Route as SettingsAppearanceAdvancedRouteImport } from './routes/settings/appearance/advanced';
 import { Route as UploadEditVideoIdRouteImport } from './routes/upload/edit.$videoId';
+import { Route as AuthedFeedYouModerationRouteImport } from './routes/_authed/feed.you_.moderation';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,24 +59,134 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any);
+const AtChar123handleChar125Route = AtChar123handleChar125RouteImport.update({
+  id: '/@{$handle}',
+  path: '/@{$handle}',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any);
-const DesignSystemRoute = DesignSystemRouteImport.update({
-  id: '/design-system',
-  path: '/design-system',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any);
-const TrendingRoute = TrendingRouteImport.update({
-  id: '/trending',
-  path: '/trending',
+const OfflineRoute = OfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => rootRouteImport,
+} as any);
+const PlaylistRoute = PlaylistRouteImport.update({
+  id: '/playlist',
+  path: '/playlist',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ShortsRoute = ShortsRouteImport.update({
+  id: '/shorts',
+  path: '/shorts',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AuthedClipsRoute = AuthedClipsRouteImport.update({
+  id: '/clips',
+  path: '/clips',
+  getParentRoute: () => AuthedRoute,
 } as any);
 const ChannelChannelIdRoute = ChannelChannelIdRouteImport.update({
   id: '/channel/$channelId',
   path: '/channel/$channelId',
   getParentRoute: () => rootRouteImport,
+} as any);
+const ClipClipIdRoute = ClipClipIdRouteImport.update({
+  id: '/clip/$clipId',
+  path: '/clip/$clipId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const EmbedVideoIdRoute = EmbedVideoIdRouteImport.update({
+  id: '/embed/$videoId',
+  path: '/embed/$videoId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const FeedTrendingRoute = FeedTrendingRouteImport.update({
+  id: '/feed/trending',
+  path: '/feed/trending',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const FeedsVideosDotxmlRoute = FeedsVideosDotxmlRouteImport.update({
+  id: '/feeds/videos.xml',
+  path: '/feeds/videos.xml',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LiveIndexRoute = LiveIndexRouteImport.update({
+  id: '/live/',
+  path: '/live/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LiveStreamIdRoute = LiveStreamIdRouteImport.update({
+  id: '/live/$streamId',
+  path: '/live/$streamId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PartiesRoomIdRoute = PartiesRoomIdRouteImport.update({
+  id: '/parties/$roomId',
+  path: '/parties/$roomId',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsAccessibilityRoute = SettingsAccessibilityRouteImport.update({
+  id: '/accessibility',
+  path: '/accessibility',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsAccountsRoute = SettingsAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsLanguageRoute = SettingsLanguageRouteImport.update({
+  id: '/language',
+  path: '/language',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsPlaybackRoute = SettingsPlaybackRouteImport.update({
+  id: '/playback',
+  path: '/playback',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsPrivacyRoute = SettingsPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const ShortsVideoIdRoute = ShortsVideoIdRouteImport.update({
+  id: '/$videoId',
+  path: '/$videoId',
+  getParentRoute: () => ShortsRoute,
 } as any);
 const UploadIndexRoute = UploadIndexRouteImport.update({
   id: '/upload/',
@@ -59,6 +197,21 @@ const WatchVideoIdRoute = WatchVideoIdRouteImport.update({
   id: '/watch/$videoId',
   path: '/watch/$videoId',
   getParentRoute: () => rootRouteImport,
+} as any);
+const AuthedFeedHistoryRoute = AuthedFeedHistoryRouteImport.update({
+  id: '/feed/history',
+  path: '/feed/history',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedFeedPlaylistsRoute = AuthedFeedPlaylistsRouteImport.update({
+  id: '/feed/playlists',
+  path: '/feed/playlists',
+  getParentRoute: () => AuthedRoute,
+} as any);
+const AuthedFeedYouRoute = AuthedFeedYouRouteImport.update({
+  id: '/feed/you',
+  path: '/feed/you',
+  getParentRoute: () => AuthedRoute,
 } as any);
 const AuthedSubscriptionsIndexRoute =
   AuthedSubscriptionsIndexRouteImport.update({
@@ -72,98 +225,293 @@ const AuthedSubscriptionsVideosRoute =
     path: '/subscriptions/videos',
     getParentRoute: () => AuthedRoute,
   } as any);
+const SettingsAppearanceIndexRoute = SettingsAppearanceIndexRouteImport.update({
+  id: '/appearance/',
+  path: '/appearance/',
+  getParentRoute: () => SettingsRoute,
+} as any);
+const SettingsAppearanceAdvancedRoute =
+  SettingsAppearanceAdvancedRouteImport.update({
+    id: '/appearance/advanced',
+    path: '/appearance/advanced',
+    getParentRoute: () => SettingsRoute,
+  } as any);
 const UploadEditVideoIdRoute = UploadEditVideoIdRouteImport.update({
   id: '/upload/edit/$videoId',
   path: '/upload/edit/$videoId',
   getParentRoute: () => rootRouteImport,
 } as any);
+const AuthedFeedYouModerationRoute = AuthedFeedYouModerationRouteImport.update({
+  id: '/feed/you_/moderation',
+  path: '/feed/you/moderation',
+  getParentRoute: () => AuthedRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/$': typeof SplatRoute;
-  '/design-system': typeof DesignSystemRoute;
-  '/trending': typeof TrendingRoute;
+  '/@{$handle}': typeof AtChar123handleChar125Route;
+  '/login': typeof LoginRoute;
+  '/offline': typeof OfflineRoute;
+  '/playlist': typeof PlaylistRoute;
+  '/search': typeof SearchRoute;
+  '/settings': typeof SettingsRouteWithChildren;
+  '/shorts': typeof ShortsRouteWithChildren;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/clips': typeof AuthedClipsRoute;
   '/channel/$channelId': typeof ChannelChannelIdRoute;
+  '/clip/$clipId': typeof ClipClipIdRoute;
+  '/embed/$videoId': typeof EmbedVideoIdRoute;
+  '/feed/trending': typeof FeedTrendingRoute;
+  '/feeds/videos.xml': typeof FeedsVideosDotxmlRoute;
+  '/live/$streamId': typeof LiveStreamIdRoute;
+  '/parties/$roomId': typeof PartiesRoomIdRoute;
+  '/settings/accessibility': typeof SettingsAccessibilityRoute;
+  '/settings/accounts': typeof SettingsAccountsRoute;
+  '/settings/language': typeof SettingsLanguageRoute;
+  '/settings/notifications': typeof SettingsNotificationsRoute;
+  '/settings/playback': typeof SettingsPlaybackRoute;
+  '/settings/privacy': typeof SettingsPrivacyRoute;
+  '/shorts/$videoId': typeof ShortsVideoIdRoute;
   '/watch/$videoId': typeof WatchVideoIdRoute;
+  '/live/': typeof LiveIndexRoute;
+  '/settings/': typeof SettingsIndexRoute;
   '/upload/': typeof UploadIndexRoute;
+  '/feed/history': typeof AuthedFeedHistoryRoute;
+  '/feed/playlists': typeof AuthedFeedPlaylistsRoute;
+  '/feed/you': typeof AuthedFeedYouRoute;
   '/subscriptions/videos': typeof AuthedSubscriptionsVideosRoute;
+  '/settings/appearance/advanced': typeof SettingsAppearanceAdvancedRoute;
   '/upload/edit/$videoId': typeof UploadEditVideoIdRoute;
   '/subscriptions/': typeof AuthedSubscriptionsIndexRoute;
+  '/settings/appearance/': typeof SettingsAppearanceIndexRoute;
+  '/feed/you/moderation': typeof AuthedFeedYouModerationRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/$': typeof SplatRoute;
-  '/design-system': typeof DesignSystemRoute;
-  '/trending': typeof TrendingRoute;
+  '/@{$handle}': typeof AtChar123handleChar125Route;
+  '/login': typeof LoginRoute;
+  '/offline': typeof OfflineRoute;
+  '/playlist': typeof PlaylistRoute;
+  '/search': typeof SearchRoute;
+  '/shorts': typeof ShortsRouteWithChildren;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/clips': typeof AuthedClipsRoute;
   '/channel/$channelId': typeof ChannelChannelIdRoute;
+  '/clip/$clipId': typeof ClipClipIdRoute;
+  '/embed/$videoId': typeof EmbedVideoIdRoute;
+  '/feed/trending': typeof FeedTrendingRoute;
+  '/feeds/videos.xml': typeof FeedsVideosDotxmlRoute;
+  '/live/$streamId': typeof LiveStreamIdRoute;
+  '/parties/$roomId': typeof PartiesRoomIdRoute;
+  '/settings/accessibility': typeof SettingsAccessibilityRoute;
+  '/settings/accounts': typeof SettingsAccountsRoute;
+  '/settings/language': typeof SettingsLanguageRoute;
+  '/settings/notifications': typeof SettingsNotificationsRoute;
+  '/settings/playback': typeof SettingsPlaybackRoute;
+  '/settings/privacy': typeof SettingsPrivacyRoute;
+  '/shorts/$videoId': typeof ShortsVideoIdRoute;
   '/watch/$videoId': typeof WatchVideoIdRoute;
+  '/live': typeof LiveIndexRoute;
+  '/settings': typeof SettingsIndexRoute;
   '/upload': typeof UploadIndexRoute;
+  '/feed/history': typeof AuthedFeedHistoryRoute;
+  '/feed/playlists': typeof AuthedFeedPlaylistsRoute;
+  '/feed/you': typeof AuthedFeedYouRoute;
   '/subscriptions/videos': typeof AuthedSubscriptionsVideosRoute;
+  '/settings/appearance/advanced': typeof SettingsAppearanceAdvancedRoute;
   '/upload/edit/$videoId': typeof UploadEditVideoIdRoute;
   '/subscriptions': typeof AuthedSubscriptionsIndexRoute;
+  '/settings/appearance': typeof SettingsAppearanceIndexRoute;
+  '/feed/you/moderation': typeof AuthedFeedYouModerationRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/': typeof IndexRoute;
   '/$': typeof SplatRoute;
+  '/@{$handle}': typeof AtChar123handleChar125Route;
   '/_authed': typeof AuthedRouteWithChildren;
-  '/design-system': typeof DesignSystemRoute;
-  '/trending': typeof TrendingRoute;
+  '/login': typeof LoginRoute;
+  '/offline': typeof OfflineRoute;
+  '/playlist': typeof PlaylistRoute;
+  '/search': typeof SearchRoute;
+  '/settings': typeof SettingsRouteWithChildren;
+  '/shorts': typeof ShortsRouteWithChildren;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/_authed/clips': typeof AuthedClipsRoute;
   '/channel/$channelId': typeof ChannelChannelIdRoute;
+  '/clip/$clipId': typeof ClipClipIdRoute;
+  '/embed/$videoId': typeof EmbedVideoIdRoute;
+  '/feed/trending': typeof FeedTrendingRoute;
+  '/feeds/videos.xml': typeof FeedsVideosDotxmlRoute;
+  '/live/$streamId': typeof LiveStreamIdRoute;
+  '/parties/$roomId': typeof PartiesRoomIdRoute;
+  '/settings/accessibility': typeof SettingsAccessibilityRoute;
+  '/settings/accounts': typeof SettingsAccountsRoute;
+  '/settings/language': typeof SettingsLanguageRoute;
+  '/settings/notifications': typeof SettingsNotificationsRoute;
+  '/settings/playback': typeof SettingsPlaybackRoute;
+  '/settings/privacy': typeof SettingsPrivacyRoute;
+  '/shorts/$videoId': typeof ShortsVideoIdRoute;
   '/watch/$videoId': typeof WatchVideoIdRoute;
+  '/live/': typeof LiveIndexRoute;
+  '/settings/': typeof SettingsIndexRoute;
   '/upload/': typeof UploadIndexRoute;
+  '/_authed/feed/history': typeof AuthedFeedHistoryRoute;
+  '/_authed/feed/playlists': typeof AuthedFeedPlaylistsRoute;
+  '/_authed/feed/you': typeof AuthedFeedYouRoute;
   '/_authed/subscriptions/videos': typeof AuthedSubscriptionsVideosRoute;
+  '/settings/appearance/advanced': typeof SettingsAppearanceAdvancedRoute;
   '/upload/edit/$videoId': typeof UploadEditVideoIdRoute;
   '/_authed/subscriptions/': typeof AuthedSubscriptionsIndexRoute;
+  '/settings/appearance/': typeof SettingsAppearanceIndexRoute;
+  '/_authed/feed/you_/moderation': typeof AuthedFeedYouModerationRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | '/'
     | '/$'
-    | '/design-system'
-    | '/trending'
+    | '/@{$handle}'
+    | '/login'
+    | '/offline'
+    | '/playlist'
+    | '/search'
+    | '/settings'
+    | '/shorts'
+    | '/sitemap.xml'
+    | '/clips'
     | '/channel/$channelId'
+    | '/clip/$clipId'
+    | '/embed/$videoId'
+    | '/feed/trending'
+    | '/feeds/videos.xml'
+    | '/live/$streamId'
+    | '/parties/$roomId'
+    | '/settings/accessibility'
+    | '/settings/accounts'
+    | '/settings/language'
+    | '/settings/notifications'
+    | '/settings/playback'
+    | '/settings/privacy'
+    | '/shorts/$videoId'
     | '/watch/$videoId'
+    | '/live/'
+    | '/settings/'
     | '/upload/'
+    | '/feed/history'
+    | '/feed/playlists'
+    | '/feed/you'
     | '/subscriptions/videos'
+    | '/settings/appearance/advanced'
     | '/upload/edit/$videoId'
-    | '/subscriptions/';
+    | '/subscriptions/'
+    | '/settings/appearance/'
+    | '/feed/you/moderation';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
     | '/$'
-    | '/design-system'
-    | '/trending'
+    | '/@{$handle}'
+    | '/login'
+    | '/offline'
+    | '/playlist'
+    | '/search'
+    | '/shorts'
+    | '/sitemap.xml'
+    | '/clips'
     | '/channel/$channelId'
+    | '/clip/$clipId'
+    | '/embed/$videoId'
+    | '/feed/trending'
+    | '/feeds/videos.xml'
+    | '/live/$streamId'
+    | '/parties/$roomId'
+    | '/settings/accessibility'
+    | '/settings/accounts'
+    | '/settings/language'
+    | '/settings/notifications'
+    | '/settings/playback'
+    | '/settings/privacy'
+    | '/shorts/$videoId'
     | '/watch/$videoId'
+    | '/live'
+    | '/settings'
     | '/upload'
+    | '/feed/history'
+    | '/feed/playlists'
+    | '/feed/you'
     | '/subscriptions/videos'
+    | '/settings/appearance/advanced'
     | '/upload/edit/$videoId'
-    | '/subscriptions';
+    | '/subscriptions'
+    | '/settings/appearance'
+    | '/feed/you/moderation';
   id:
     | '__root__'
     | '/'
     | '/$'
+    | '/@{$handle}'
     | '/_authed'
-    | '/design-system'
-    | '/trending'
+    | '/login'
+    | '/offline'
+    | '/playlist'
+    | '/search'
+    | '/settings'
+    | '/shorts'
+    | '/sitemap.xml'
+    | '/_authed/clips'
     | '/channel/$channelId'
+    | '/clip/$clipId'
+    | '/embed/$videoId'
+    | '/feed/trending'
+    | '/feeds/videos.xml'
+    | '/live/$streamId'
+    | '/parties/$roomId'
+    | '/settings/accessibility'
+    | '/settings/accounts'
+    | '/settings/language'
+    | '/settings/notifications'
+    | '/settings/playback'
+    | '/settings/privacy'
+    | '/shorts/$videoId'
     | '/watch/$videoId'
+    | '/live/'
+    | '/settings/'
     | '/upload/'
+    | '/_authed/feed/history'
+    | '/_authed/feed/playlists'
+    | '/_authed/feed/you'
     | '/_authed/subscriptions/videos'
+    | '/settings/appearance/advanced'
     | '/upload/edit/$videoId'
-    | '/_authed/subscriptions/';
+    | '/_authed/subscriptions/'
+    | '/settings/appearance/'
+    | '/_authed/feed/you_/moderation';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   SplatRoute: typeof SplatRoute;
+  AtChar123handleChar125Route: typeof AtChar123handleChar125Route;
   AuthedRoute: typeof AuthedRouteWithChildren;
-  DesignSystemRoute: typeof DesignSystemRoute;
-  TrendingRoute: typeof TrendingRoute;
+  LoginRoute: typeof LoginRoute;
+  OfflineRoute: typeof OfflineRoute;
+  PlaylistRoute: typeof PlaylistRoute;
+  SearchRoute: typeof SearchRoute;
+  SettingsRoute: typeof SettingsRouteWithChildren;
+  ShortsRoute: typeof ShortsRouteWithChildren;
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
   ChannelChannelIdRoute: typeof ChannelChannelIdRoute;
+  ClipClipIdRoute: typeof ClipClipIdRoute;
+  EmbedVideoIdRoute: typeof EmbedVideoIdRoute;
+  FeedTrendingRoute: typeof FeedTrendingRoute;
+  FeedsVideosDotxmlRoute: typeof FeedsVideosDotxmlRoute;
+  LiveStreamIdRoute: typeof LiveStreamIdRoute;
+  PartiesRoomIdRoute: typeof PartiesRoomIdRoute;
   WatchVideoIdRoute: typeof WatchVideoIdRoute;
+  LiveIndexRoute: typeof LiveIndexRoute;
   UploadIndexRoute: typeof UploadIndexRoute;
   UploadEditVideoIdRoute: typeof UploadEditVideoIdRoute;
 }
@@ -184,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/@{$handle}': {
+      id: '/@{$handle}';
+      path: '/@{$handle}';
+      fullPath: '/@{$handle}';
+      preLoaderRoute: typeof AtChar123handleChar125RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/_authed': {
       id: '/_authed';
       path: '';
@@ -191,19 +546,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    '/design-system': {
-      id: '/design-system';
-      path: '/design-system';
-      fullPath: '/design-system';
-      preLoaderRoute: typeof DesignSystemRouteImport;
+    '/login': {
+      id: '/login';
+      path: '/login';
+      fullPath: '/login';
+      preLoaderRoute: typeof LoginRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    '/trending': {
-      id: '/trending';
-      path: '/trending';
-      fullPath: '/trending';
-      preLoaderRoute: typeof TrendingRouteImport;
+    '/offline': {
+      id: '/offline';
+      path: '/offline';
+      fullPath: '/offline';
+      preLoaderRoute: typeof OfflineRouteImport;
       parentRoute: typeof rootRouteImport;
+    };
+    '/playlist': {
+      id: '/playlist';
+      path: '/playlist';
+      fullPath: '/playlist';
+      preLoaderRoute: typeof PlaylistRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/search': {
+      id: '/search';
+      path: '/search';
+      fullPath: '/search';
+      preLoaderRoute: typeof SearchRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/settings': {
+      id: '/settings';
+      path: '/settings';
+      fullPath: '/settings';
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/shorts': {
+      id: '/shorts';
+      path: '/shorts';
+      fullPath: '/shorts';
+      preLoaderRoute: typeof ShortsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sitemap.xml': {
+      id: '/sitemap.xml';
+      path: '/sitemap.xml';
+      fullPath: '/sitemap.xml';
+      preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/_authed/clips': {
+      id: '/_authed/clips';
+      path: '/clips';
+      fullPath: '/clips';
+      preLoaderRoute: typeof AuthedClipsRouteImport;
+      parentRoute: typeof AuthedRoute;
     };
     '/channel/$channelId': {
       id: '/channel/$channelId';
@@ -211,6 +608,111 @@ declare module '@tanstack/react-router' {
       fullPath: '/channel/$channelId';
       preLoaderRoute: typeof ChannelChannelIdRouteImport;
       parentRoute: typeof rootRouteImport;
+    };
+    '/clip/$clipId': {
+      id: '/clip/$clipId';
+      path: '/clip/$clipId';
+      fullPath: '/clip/$clipId';
+      preLoaderRoute: typeof ClipClipIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/embed/$videoId': {
+      id: '/embed/$videoId';
+      path: '/embed/$videoId';
+      fullPath: '/embed/$videoId';
+      preLoaderRoute: typeof EmbedVideoIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/feed/trending': {
+      id: '/feed/trending';
+      path: '/feed/trending';
+      fullPath: '/feed/trending';
+      preLoaderRoute: typeof FeedTrendingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/feeds/videos.xml': {
+      id: '/feeds/videos.xml';
+      path: '/feeds/videos.xml';
+      fullPath: '/feeds/videos.xml';
+      preLoaderRoute: typeof FeedsVideosDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/live/': {
+      id: '/live/';
+      path: '/live';
+      fullPath: '/live/';
+      preLoaderRoute: typeof LiveIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/live/$streamId': {
+      id: '/live/$streamId';
+      path: '/live/$streamId';
+      fullPath: '/live/$streamId';
+      preLoaderRoute: typeof LiveStreamIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/parties/$roomId': {
+      id: '/parties/$roomId';
+      path: '/parties/$roomId';
+      fullPath: '/parties/$roomId';
+      preLoaderRoute: typeof PartiesRoomIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/settings/': {
+      id: '/settings/';
+      path: '/';
+      fullPath: '/settings/';
+      preLoaderRoute: typeof SettingsIndexRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/accessibility': {
+      id: '/settings/accessibility';
+      path: '/accessibility';
+      fullPath: '/settings/accessibility';
+      preLoaderRoute: typeof SettingsAccessibilityRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/accounts': {
+      id: '/settings/accounts';
+      path: '/accounts';
+      fullPath: '/settings/accounts';
+      preLoaderRoute: typeof SettingsAccountsRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/language': {
+      id: '/settings/language';
+      path: '/language';
+      fullPath: '/settings/language';
+      preLoaderRoute: typeof SettingsLanguageRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/notifications': {
+      id: '/settings/notifications';
+      path: '/notifications';
+      fullPath: '/settings/notifications';
+      preLoaderRoute: typeof SettingsNotificationsRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/playback': {
+      id: '/settings/playback';
+      path: '/playback';
+      fullPath: '/settings/playback';
+      preLoaderRoute: typeof SettingsPlaybackRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/privacy': {
+      id: '/settings/privacy';
+      path: '/privacy';
+      fullPath: '/settings/privacy';
+      preLoaderRoute: typeof SettingsPrivacyRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/shorts/$videoId': {
+      id: '/shorts/$videoId';
+      path: '/$videoId';
+      fullPath: '/shorts/$videoId';
+      preLoaderRoute: typeof ShortsVideoIdRouteImport;
+      parentRoute: typeof ShortsRoute;
     };
     '/upload/': {
       id: '/upload/';
@@ -226,6 +728,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchVideoIdRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/_authed/feed/history': {
+      id: '/_authed/feed/history';
+      path: '/feed/history';
+      fullPath: '/feed/history';
+      preLoaderRoute: typeof AuthedFeedHistoryRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/feed/playlists': {
+      id: '/_authed/feed/playlists';
+      path: '/feed/playlists';
+      fullPath: '/feed/playlists';
+      preLoaderRoute: typeof AuthedFeedPlaylistsRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
+    '/_authed/feed/you': {
+      id: '/_authed/feed/you';
+      path: '/feed/you';
+      fullPath: '/feed/you';
+      preLoaderRoute: typeof AuthedFeedYouRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
     '/_authed/subscriptions/': {
       id: '/_authed/subscriptions/';
       path: '/subscriptions';
@@ -240,6 +763,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSubscriptionsVideosRouteImport;
       parentRoute: typeof AuthedRoute;
     };
+    '/settings/appearance/': {
+      id: '/settings/appearance/';
+      path: '/appearance';
+      fullPath: '/settings/appearance/';
+      preLoaderRoute: typeof SettingsAppearanceIndexRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    '/settings/appearance/advanced': {
+      id: '/settings/appearance/advanced';
+      path: '/appearance/advanced';
+      fullPath: '/settings/appearance/advanced';
+      preLoaderRoute: typeof SettingsAppearanceAdvancedRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
     '/upload/edit/$videoId': {
       id: '/upload/edit/$videoId';
       path: '/upload/edit/$videoId';
@@ -247,30 +784,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UploadEditVideoIdRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    '/_authed/feed/you_/moderation': {
+      id: '/_authed/feed/you_/moderation';
+      path: '/feed/you/moderation';
+      fullPath: '/feed/you/moderation';
+      preLoaderRoute: typeof AuthedFeedYouModerationRouteImport;
+      parentRoute: typeof AuthedRoute;
+    };
   }
 }
 
 interface AuthedRouteChildren {
+  AuthedClipsRoute: typeof AuthedClipsRoute;
+  AuthedFeedHistoryRoute: typeof AuthedFeedHistoryRoute;
+  AuthedFeedPlaylistsRoute: typeof AuthedFeedPlaylistsRoute;
+  AuthedFeedYouRoute: typeof AuthedFeedYouRoute;
   AuthedSubscriptionsVideosRoute: typeof AuthedSubscriptionsVideosRoute;
   AuthedSubscriptionsIndexRoute: typeof AuthedSubscriptionsIndexRoute;
+  AuthedFeedYouModerationRoute: typeof AuthedFeedYouModerationRoute;
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedClipsRoute: AuthedClipsRoute,
+  AuthedFeedHistoryRoute: AuthedFeedHistoryRoute,
+  AuthedFeedPlaylistsRoute: AuthedFeedPlaylistsRoute,
+  AuthedFeedYouRoute: AuthedFeedYouRoute,
   AuthedSubscriptionsVideosRoute: AuthedSubscriptionsVideosRoute,
   AuthedSubscriptionsIndexRoute: AuthedSubscriptionsIndexRoute,
+  AuthedFeedYouModerationRoute: AuthedFeedYouModerationRoute,
 };
 
 const AuthedRouteWithChildren =
   AuthedRoute._addFileChildren(AuthedRouteChildren);
 
+interface SettingsRouteChildren {
+  SettingsAccessibilityRoute: typeof SettingsAccessibilityRoute;
+  SettingsAccountsRoute: typeof SettingsAccountsRoute;
+  SettingsLanguageRoute: typeof SettingsLanguageRoute;
+  SettingsNotificationsRoute: typeof SettingsNotificationsRoute;
+  SettingsPlaybackRoute: typeof SettingsPlaybackRoute;
+  SettingsPrivacyRoute: typeof SettingsPrivacyRoute;
+  SettingsIndexRoute: typeof SettingsIndexRoute;
+  SettingsAppearanceAdvancedRoute: typeof SettingsAppearanceAdvancedRoute;
+  SettingsAppearanceIndexRoute: typeof SettingsAppearanceIndexRoute;
+}
+
+const SettingsRouteChildren: SettingsRouteChildren = {
+  SettingsAccessibilityRoute: SettingsAccessibilityRoute,
+  SettingsAccountsRoute: SettingsAccountsRoute,
+  SettingsLanguageRoute: SettingsLanguageRoute,
+  SettingsNotificationsRoute: SettingsNotificationsRoute,
+  SettingsPlaybackRoute: SettingsPlaybackRoute,
+  SettingsPrivacyRoute: SettingsPrivacyRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+  SettingsAppearanceAdvancedRoute: SettingsAppearanceAdvancedRoute,
+  SettingsAppearanceIndexRoute: SettingsAppearanceIndexRoute,
+};
+
+const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
+  SettingsRouteChildren,
+);
+
+interface ShortsRouteChildren {
+  ShortsVideoIdRoute: typeof ShortsVideoIdRoute;
+}
+
+const ShortsRouteChildren: ShortsRouteChildren = {
+  ShortsVideoIdRoute: ShortsVideoIdRoute,
+};
+
+const ShortsRouteWithChildren =
+  ShortsRoute._addFileChildren(ShortsRouteChildren);
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AtChar123handleChar125Route: AtChar123handleChar125Route,
   AuthedRoute: AuthedRouteWithChildren,
-  DesignSystemRoute: DesignSystemRoute,
-  TrendingRoute: TrendingRoute,
+  LoginRoute: LoginRoute,
+  OfflineRoute: OfflineRoute,
+  PlaylistRoute: PlaylistRoute,
+  SearchRoute: SearchRoute,
+  SettingsRoute: SettingsRouteWithChildren,
+  ShortsRoute: ShortsRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ChannelChannelIdRoute: ChannelChannelIdRoute,
+  ClipClipIdRoute: ClipClipIdRoute,
+  EmbedVideoIdRoute: EmbedVideoIdRoute,
+  FeedTrendingRoute: FeedTrendingRoute,
+  FeedsVideosDotxmlRoute: FeedsVideosDotxmlRoute,
+  LiveStreamIdRoute: LiveStreamIdRoute,
+  PartiesRoomIdRoute: PartiesRoomIdRoute,
   WatchVideoIdRoute: WatchVideoIdRoute,
+  LiveIndexRoute: LiveIndexRoute,
   UploadIndexRoute: UploadIndexRoute,
   UploadEditVideoIdRoute: UploadEditVideoIdRoute,
 };

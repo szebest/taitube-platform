@@ -1,5 +1,7 @@
+import { ChannelCardSchema } from '@vp/api-contracts';
 import fastify from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
+import { z } from 'zod';
 import { registerOpenApi } from '../openapi';
 
 async function buildDocumentedApp() {
@@ -7,12 +9,17 @@ async function buildDocumentedApp() {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   await registerOpenApi(app);
+  app.get(
+    '/cards',
+    { schema: { response: { 200: z.object({ channel: ChannelCardSchema.nullable() }) } } },
+    async () => ({ channel: null })
+  );
   await app.ready();
   return app;
 }
 
 describe('apps/server/api/composition: OpenAPI', () => {
-  it('serves a 3.1.0 document with both security schemes', async () => {
+  it('serves a 3.1.0 document with the session, token and admin security schemes', async () => {
     const app = await buildDocumentedApp();
 
     const res = await app.inject({ method: 'GET', url: '/openapi.json' });
@@ -24,6 +31,7 @@ describe('apps/server/api/composition: OpenAPI', () => {
     expect(Object.keys(spec.components.securitySchemes).sort()).toEqual([
       'adminToken',
       'bearerAuth',
+      'personalAccessToken',
     ]);
 
     await app.close();
@@ -45,6 +53,25 @@ describe('apps/server/api/composition: OpenAPI', () => {
     const spec = (await app.inject({ method: 'GET', url: '/openapi.json' })).json();
 
     expect(spec.paths?.['/openapi.json']).toBeUndefined();
+
+    await app.close();
+  });
+
+  it('emits a schema with a registry id once, as a component every response references', async () => {
+    const app = await buildDocumentedApp();
+
+    const spec = (await app.inject({ method: 'GET', url: '/openapi.json' })).json();
+    const response = spec.paths['/cards'].get.responses['200'].content['application/json'].schema;
+
+    expect(spec.components.schemas.ChannelCard.required).toEqual([
+      'id',
+      'handle',
+      'displayName',
+      'avatarUrl',
+    ]);
+    expect(response.properties.channel.anyOf).toContainEqual({
+      $ref: '#/components/schemas/ChannelCard',
+    });
 
     await app.close();
   });

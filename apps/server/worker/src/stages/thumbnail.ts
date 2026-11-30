@@ -1,7 +1,11 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import type { Logger } from '@kit/logger';
+import { getHeaderMapping } from '@kit/object-storage';
+import { type Result, err, fromPromise, isErr, map, ok, unwrapOr } from '@kit/result';
 import type { QueueJob, StorageClient } from '@vp/core/ports';
 import type { Repositories } from '@vp/core/repositories';
+import { THUMBNAIL_PROGRESS } from '@vp/domain';
 import {
   type DatabaseUnavailable,
   ErrorCodes,
@@ -12,16 +16,14 @@ import {
 } from '@vp/errors';
 import type { MediaTools, SpriteLayout } from '@vp/ffmpeg';
 import type { ThumbnailJob, ThumbnailResult } from '@vp/job-contracts';
-import type { PipelineMetrics } from '@vp/observability';
-import type { Logger } from '@vp/logger';
-import { type Result, err, fromPromise, isErr, map, ok, unwrapOr } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import {
-  getHeaderMapping,
   posterKey as getPosterKey,
   spriteKey as getSpriteKey,
   spriteVttKey as getSpriteVttKey,
 } from '@vp/storage';
 import { uuidv7 } from 'uuidv7';
+import type { ProgressReporter, ProgressTarget } from './progress-reporter';
 import { createScratchDir, removeScratchDir } from './scratch-dir';
 
 export interface ThumbnailProcessorDeps {
@@ -37,6 +39,7 @@ export interface ThumbnailProcessorDeps {
   ffmpegPath: string;
   sprite: SpriteLayout;
   ffmpegProcess: { killGraceMs: number; stderrTailLines: number; thumbnailTimeoutMs: number };
+  progressReporter: (target: ProgressTarget) => ProgressReporter;
 }
 
 export type ThumbnailStageFailure = MediaFailure | StorageUnavailable | DatabaseUnavailable;
@@ -55,6 +58,7 @@ export function createThumbnailProcessor(deps: ThumbnailProcessorDeps) {
     ffmpegPath,
     sprite,
     ffmpegProcess,
+    progressReporter,
   } = deps;
 
   return async function processThumbnailJob(
@@ -93,6 +97,9 @@ export function createThumbnailProcessor(deps: ThumbnailProcessorDeps) {
 
     const beat = await repositories.steps.heartbeat(lockToken);
     if (isErr(beat)) return beat;
+
+    const progress = progressReporter({ videoId, rendition: THUMBNAIL_PROGRESS, logger: log });
+    await progress.report(0);
 
     /** One place records how a thumbnail ended, so every exit reports the same way. */
     const failThumbnail = async (
@@ -151,11 +158,13 @@ export function createThumbnailProcessor(deps: ThumbnailProcessorDeps) {
         return failThumbnail(generated.error);
       }
       metrics.ffmpegExitTotal.inc({ stage: 'thumbnail', code: '0' });
+      await progress.report(50);
 
       const uploaded = await uploadAssets(storage, publicBucket, keys, generated.value);
       if (isErr(uploaded)) return uploaded;
 
       log.info(keys, 'uploaded thumbnail assets to storage');
+      await progress.report(100);
 
       const comp = await repositories.steps.complete({
         videoId,
@@ -177,9 +186,7 @@ export function createThumbnailProcessor(deps: ThumbnailProcessorDeps) {
       return map(
         await repositories.videos.transition({
           videoId,
-          from: 'PROCESSING',
-          to: 'PROCESSING',
-          eventType: 'thumbnail.completed',
+          edge: 'completeThumbnail',
           eventPayload: { ...keys },
           patch: { posterKey: keys.posterKey, spriteKey: keys.spriteKey },
         }),

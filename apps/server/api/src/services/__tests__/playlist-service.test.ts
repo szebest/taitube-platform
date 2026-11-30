@@ -1,11 +1,13 @@
+import { type Result, isErr, ok } from '@kit/result';
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
 import { asCdnBase } from '@vp/env-schema';
 import { ErrorCodes } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
-import { type Result, isErr, ok } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
 import { seedVideo } from '../../__tests__/test-app';
 import { PlaylistService } from '../playlist-service';
+import { ViewerProgress } from '../viewer-progress';
+import { TEST_SPRITE } from './service-deps';
 
 const OWNER: UserContext = { id: '00000000-0000-7000-8000-00000000e001', role: 'USER' };
 const VIDEO = '00000000-0000-7000-8000-00000000e002';
@@ -19,7 +21,9 @@ describe('PlaylistService', () => {
     service = new PlaylistService({
       playlists: repositories.playlists,
       videos: repositories.videos,
+      viewerProgress: new ViewerProgress(repositories.watchHistory),
       cdn: asCdnBase('http://cdn.test'),
+      sprite: TEST_SPRITE,
     });
     await seedVideo(repositories, { id: VIDEO, ownerId: OWNER.id, title: 'Clip' });
   });
@@ -27,6 +31,25 @@ describe('PlaylistService', () => {
   async function created(): Promise<string> {
     return expectOk(await service.create(OWNER, { title: 'Mix' })).id;
   }
+
+  it('marks each item with the reader own playhead and nobody else', async () => {
+    const { id } = expectOk(await service.create(OWNER, { title: 'Mix', visibility: 'public' }));
+    expectOk(await service.addItem(OWNER, id, VIDEO));
+    await repositories.watchHistory.record({
+      id: '00000000-0000-7000-8000-00000000e0a1',
+      userId: OWNER.id,
+      videoId: VIDEO,
+      progressSeconds: 12,
+      durationSeconds: 60,
+      watchedAt: new Date('2026-03-01T12:00:00.000Z'),
+    });
+
+    const own = expectOk(await service.get(OWNER, id));
+    const anonymous = expectOk(await service.get(null, id));
+
+    expect(own.items[0]?.video.viewer).toMatchObject({ progressSeconds: 12 });
+    expect(anonymous.items[0]?.video).not.toHaveProperty('viewer');
+  });
 
   it.each([
     { outcome: 'playlist-missing' as const, code: ErrorCodes.PLAYLIST_NOT_FOUND },
@@ -61,6 +84,24 @@ describe('PlaylistService', () => {
       expect(expectErr(await act(id)).code).toBe(ErrorCodes.PLAYLIST_NOT_FOUND);
     }
   );
+
+  it('refuses a series conversion while the playlist holds a video of another channel the owner cannot watch', async () => {
+    const hidden = '00000000-0000-7000-8000-00000000e003';
+    await seedVideo(repositories, {
+      id: hidden,
+      ownerId: '00000000-0000-7000-8000-00000000e009',
+      visibility: 'private',
+    });
+    const id = await created();
+    expectOk(await repositories.playlists.addItem(id, { id: 'item-hidden', videoId: hidden }));
+
+    const converted = await service.update(OWNER, id, { kind: 'series' });
+
+    expect(expectErr(converted)).toMatchObject({
+      code: ErrorCodes.SERIES_VIDEO_NOT_OWNED,
+      videoId: hidden,
+    });
+  });
 
   it('hands the reorder rule the items as the write transaction sees them', async () => {
     const id = await created();

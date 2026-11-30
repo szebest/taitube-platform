@@ -1,21 +1,10 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router';
-import { useT } from '@vp/intl-react';
-import { useAuth } from '@vp/queries';
-import { z } from 'zod';
+import { createFileRoute } from '@tanstack/react-router';
+import { requireSignedIn } from '@vp/queries';
+import { ensureActingChannel } from '#app/features/team';
 
 export const Route = createFileRoute('/_authed')({
-  ssr: false,
-  validateSearch: z.object({}),
-  component: AuthedLayout,
+  beforeLoad: async (options) => {
+    requireSignedIn(options);
+    await ensureActingChannel(options.context);
+  },
 });
-
-function AuthedLayout() {
-  const { account, isLoading } = useAuth();
-  const { tOr } = useT();
-
-  if (isLoading) return null;
-
-  if (!account) return <p role="alert">{tOr('studio.devTokenRequired', {}, '')}</p>;
-
-  return <Outlet />;
-}

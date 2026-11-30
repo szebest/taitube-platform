@@ -1,3 +1,4 @@
+import { expectOk } from '@kit/testing/result';
 import type {
   InMemoryCacheClient,
   InMemoryRepositories,
@@ -5,8 +6,7 @@ import type {
 } from '@vp/adapters/in-memory';
 import { SEARCH_RATE_LIMITS } from '@vp/domain';
 import { ErrorCodes } from '@vp/errors';
-import { SEEDED } from '@vp/testing';
-import { expectOk } from '@vp/testing/result';
+import { SEEDED } from '@vp/testing-fixtures';
 import type { FastifyInstance } from 'fastify';
 import { buildTestApp, seedVideo } from '../../__tests__/test-app';
 
@@ -111,6 +111,15 @@ describe('search routes', () => {
       expect(res.json().tookMs).toBeGreaterThanOrEqual(0);
     });
 
+    it.each(['all', 'video', 'channel', 'playlist'])(
+      'counts every kind on the first page whichever type=%s is asked for',
+      async (type) => {
+        const res = await get(`/v1/search?q=javascript&type=${type}`);
+
+        expect(res.json().counts).toEqual({ video: 1, channel: 1, playlist: 1 });
+      }
+    );
+
     it.each(['fireship', '@fireship', 'FIRESHIP'])(
       'pins the channel whose handle is %j to the top',
       async (q) => {
@@ -147,6 +156,15 @@ describe('search routes', () => {
       expect(first.headers['x-cache']).toBe('MISS');
       expect(second.headers['x-cache']).toBe('HIT');
       expect(second.json().items).toEqual(first.json().items);
+    });
+
+    it('answers a preview from the same cache and learns nothing from it', async () => {
+      const preview = await get('/v1/search?q=JavaScript&record=false');
+      const counted = await get('/v1/search?q=javascript');
+
+      expect(preview.statusCode).toBe(200);
+      expect(counted.headers['x-cache']).toBe('HIT');
+      expect(expectOk(await searchSuggestions.suggest('java', 10))).toEqual([]);
     });
 
     it('walks the results a page at a time and keeps the walk fuzzy', async () => {
@@ -190,6 +208,11 @@ describe('search routes', () => {
       { name: 'a query of exclusions alone', url: '/v1/search?q=-javascript', status: 422 },
       { name: 'a query past 100 characters', url: `/v1/search?q=${'x'.repeat(101)}`, status: 422 },
       { name: 'no query', url: '/v1/search', status: 400 },
+      {
+        name: 'a record that is not a boolean',
+        url: '/v1/search?q=react&record=maybe',
+        status: 400,
+      },
       { name: 'a page past 50', url: '/v1/search?q=react&limit=51', status: 400 },
     ])('rejects $name with $status', async ({ url, status }) => {
       const res = await get(url);

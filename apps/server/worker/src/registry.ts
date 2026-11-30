@@ -1,59 +1,18 @@
-import type {
-  CacheClient,
-  FlowProducerPort,
-  JobQueue,
-  MultipartStorage,
-  QueueJob,
-  ReactionCachePort,
-  StorageClient,
-  ViewBufferPort,
-} from '@vp/core/ports';
-import type { Repositories } from '@vp/core/repositories';
-import type { AppConfig, WorkerStageName } from '@vp/env-schema';
-import type { AnyFailure } from '@vp/errors';
-import type { MediaTools } from '@vp/ffmpeg';
+import type { WorkerStageName } from '@vp/env-schema';
+import type { QueueName } from '@vp/job-contracts';
 import {
-  HousekeepingJob,
-  NotifyJob,
-  PackageJob,
-  ProbeJob,
-  type QueueName,
-  ThumbnailJob,
-  TranscodeJob,
-} from '@vp/job-contracts';
-import type { Logger } from '@vp/logger';
-import type { PipelineMetrics } from '@vp/observability';
-import { type Result, err } from '@vp/result';
-import { invalidField } from '@vp/validation';
-import type { ZodType } from 'zod';
-import type { Every } from './heartbeat';
-import { createHousekeepingProcessor } from './stages/housekeeping/index';
-import { createNotifyProcessor } from './stages/notify';
-import { createPackageProcessor } from './stages/package';
-import { createProbeProcessor } from './stages/probe';
-import { createThumbnailProcessor } from './stages/thumbnail';
-import { createTranscodeProcessor } from './stages/transcode';
-import { transcodeCollaborators } from './transcode-collaborators';
-
-interface StageDeps {
-  config: AppConfig;
-  repositories: Repositories;
-  storage: StorageClient;
-  multipart: MultipartStorage;
-  cache: CacheClient;
-  reactionCache: ReactionCachePort;
-  viewBuffer: ViewBufferPort;
-  getQueue: (name: string) => JobQueue;
-  flowProducer: FlowProducerPort;
-  logger: Logger;
-  metrics: PipelineMetrics;
-  media: MediaTools;
-  workerId: string;
-  now: () => number;
-  every: Every;
-}
-
-export type StageProcessor = (job: QueueJob<unknown>) => Promise<Result<unknown, AnyFailure>>;
+  captions,
+  housekeeping,
+  live,
+  notify,
+  packaging,
+  probe,
+  screen,
+  thumbnail,
+  transcode,
+  type StageDeps,
+  type StageProcessor,
+} from './stage-processors';
 
 export interface StageDefinition {
   stage: WorkerStageName;
@@ -68,199 +27,75 @@ export interface StageDefinition {
   createProcessor: (deps: StageDeps) => StageProcessor;
 }
 
-/**
- * A payload is `unknown` until its contract says otherwise, so each stage reads the one its queue
- * carries here, and a job that does not match fails permanently instead of reaching the stage.
- */
-function consuming<T>(
-  payload: ZodType<T>,
-  process: (job: QueueJob<T>) => Promise<Result<unknown, AnyFailure>>
-): StageProcessor {
-  return async (job) => {
-    const parsed = payload.safeParse(job.data);
-    return parsed.success
-      ? process({ ...job, data: parsed.data })
-      : err(invalidField('data', `${job.name} payload rejected: ${parsed.error.message}`, {}));
+interface StageTiming {
+  concurrency: number;
+  lockDurationMs: number;
+  shutdownTimeoutMs: number;
+  maxStalledCount?: number;
+}
+
+/** Every stage renews its lock at half its length and is checked for stalls every 30 s. */
+function stageOf(
+  stage: WorkerStageName & QueueName,
+  timing: StageTiming,
+  createProcessor: StageDefinition['createProcessor']
+): StageDefinition {
+  return {
+    stage,
+    queue: stage,
+    lockRenewTimeMs: timing.lockDurationMs / 2,
+    stalledIntervalMs: 30_000,
+    maxStalledCount: 2,
+    ...timing,
+    createProcessor,
   };
 }
 
-const probe = (d: StageDeps) =>
-  consuming(
-    ProbeJob,
-    createProbeProcessor({
-      repositories: d.repositories,
-      storage: d.storage,
-      media: d.media,
-      metrics: d.metrics,
-      rawBucket: d.config.buckets.raw,
-      workerId: d.workerId,
-      logger: d.logger,
-      tmpDir: d.config.worker.tmpDir,
-      ffprobePath: d.config.worker.ffprobePath,
-      maxDurationSeconds: d.config.limits.maxDurationSeconds,
-      getQueue: d.getQueue,
-      flowProducer: d.flowProducer,
-    })
-  );
-
-const transcode = (d: StageDeps) =>
-  consuming(
-    TranscodeJob,
-    createTranscodeProcessor({
-      repositories: d.repositories,
-      storage: d.storage,
-      media: d.media,
-      metrics: d.metrics,
-      rawBucket: d.config.buckets.raw,
-      workerId: d.workerId,
-      logger: d.logger,
-      tmpDir: d.config.worker.tmpDir,
-      ffmpeg: {
-        path: d.config.worker.ffmpegPath,
-        threads: d.config.worker.ffmpegThreads,
-        preset: d.config.worker.x264Preset,
-        gopSeconds: d.config.worker.gopSeconds,
-        hlsSegmentSeconds: d.config.worker.hlsSegmentSeconds,
-        timeoutFactor: d.config.worker.jobTimeoutFactor,
-        minTimeoutMs: d.config.worker.ffmpegProcess.minTranscodeTimeoutMs,
-        limits: d.config.worker.ffmpegProcess,
-      },
-      ...transcodeCollaborators(d),
-    })
-  );
-
-const transcodeStage = (stage: WorkerStageName & QueueName, shutdownTimeoutMs: number) => ({
-  stage,
-  queue: stage,
-  concurrency: 1,
-  lockDurationMs: 120_000,
-  lockRenewTimeMs: 60_000,
-  stalledIntervalMs: 30_000,
-  maxStalledCount: 2,
-  shutdownTimeoutMs,
-  createProcessor: transcode,
-});
+const transcodeStage = (stage: WorkerStageName & QueueName, shutdownTimeoutMs: number) =>
+  stageOf(stage, { concurrency: 1, lockDurationMs: 120_000, shutdownTimeoutMs }, transcode);
 
 export const STAGE_REGISTRY: { readonly [S in WorkerStageName]: StageDefinition } = {
-  probe: {
-    stage: 'probe',
-    queue: 'probe',
-    concurrency: 4,
-    lockDurationMs: 60_000,
-    lockRenewTimeMs: 30_000,
-    stalledIntervalMs: 30_000,
-    maxStalledCount: 2,
-    shutdownTimeoutMs: 50_000,
-    createProcessor: probe,
-  },
+  probe: stageOf(
+    'probe',
+    { concurrency: 4, lockDurationMs: 60_000, shutdownTimeoutMs: 50_000 },
+    probe
+  ),
   'transcode-1080p': transcodeStage('transcode-1080p', 890_000),
   'transcode-720p': transcodeStage('transcode-720p', 590_000),
   'transcode-480p': transcodeStage('transcode-480p', 290_000),
-  thumbnail: {
-    stage: 'thumbnail',
-    queue: 'thumbnail',
-    concurrency: 2,
-    lockDurationMs: 60_000,
-    lockRenewTimeMs: 30_000,
-    stalledIntervalMs: 30_000,
-    maxStalledCount: 2,
-    shutdownTimeoutMs: 110_000,
-    createProcessor: (d) =>
-      consuming(
-        ThumbnailJob,
-        createThumbnailProcessor({
-          repositories: d.repositories,
-          storage: d.storage,
-          media: d.media,
-          metrics: d.metrics,
-          rawBucket: d.config.buckets.raw,
-          publicBucket: d.config.buckets.public,
-          workerId: d.workerId,
-          logger: d.logger,
-          tmpDir: d.config.worker.tmpDir,
-          ffmpegPath: d.config.worker.ffmpegPath,
-          sprite: d.config.worker.sprite,
-          ffmpegProcess: d.config.worker.ffmpegProcess,
-        })
-      ),
-  },
-  package: {
-    stage: 'package',
-    queue: 'package',
-    concurrency: 4,
-    lockDurationMs: 60_000,
-    lockRenewTimeMs: 30_000,
-    stalledIntervalMs: 30_000,
-    maxStalledCount: 2,
-    shutdownTimeoutMs: 110_000,
-    createProcessor: (d) =>
-      consuming(
-        PackageJob,
-        createPackageProcessor({
-          repositories: d.repositories,
-          storage: d.storage,
-          metrics: d.metrics,
-          publicBucket: d.config.buckets.public,
-          cdn: d.config.cdn,
-          workerId: d.workerId,
-          logger: d.logger,
-          now: d.now,
-          getQueue: d.getQueue,
-        })
-      ),
-  },
-  notify: {
-    stage: 'notify',
-    queue: 'notify',
-    concurrency: 8,
-    lockDurationMs: 30_000,
-    lockRenewTimeMs: 15_000,
-    stalledIntervalMs: 30_000,
-    maxStalledCount: 2,
-    shutdownTimeoutMs: 20_000,
-    createProcessor: (d) =>
-      consuming(
-        NotifyJob,
-        createNotifyProcessor({
-          repositories: d.repositories,
-          cache: d.cache,
-          metrics: d.metrics,
-          workerId: d.workerId,
-          logger: d.logger,
-        })
-      ),
-  },
-  housekeeping: {
-    stage: 'housekeeping',
-    queue: 'housekeeping',
-    concurrency: 1,
-    lockDurationMs: 300_000,
-    lockRenewTimeMs: 150_000,
-    stalledIntervalMs: 30_000,
-    maxStalledCount: 2,
-    shutdownTimeoutMs: 50_000,
-    createProcessor: (d) =>
-      consuming(
-        HousekeepingJob,
-        createHousekeepingProcessor({
-          repositories: d.repositories,
-          storage: d.storage,
-          multipart: d.multipart,
-          reactionCache: d.reactionCache,
-          viewBuffer: d.viewBuffer,
-          getQueue: d.getQueue,
-          workerId: d.workerId,
-          metrics: d.metrics,
-          now: d.now,
-          logger: d.logger,
-          rawBucket: d.config.buckets.raw,
-          publicBucket: d.config.buckets.public,
-          retentionDays: d.config.limits.rawRetentionDays,
-          maxInflightPerUser: d.config.limits.maxInflightPerUser,
-          tmpDir: d.config.worker.tmpDir,
-          housekeeping: d.config.housekeeping,
-          views: d.config.views,
-        })
-      ),
-  },
+  thumbnail: stageOf(
+    'thumbnail',
+    { concurrency: 2, lockDurationMs: 60_000, shutdownTimeoutMs: 110_000 },
+    thumbnail
+  ),
+  screen: stageOf(
+    'screen',
+    { concurrency: 2, lockDurationMs: 120_000, shutdownTimeoutMs: 290_000 },
+    screen
+  ),
+  package: stageOf(
+    'package',
+    { concurrency: 4, lockDurationMs: 60_000, shutdownTimeoutMs: 110_000 },
+    packaging
+  ),
+  notify: stageOf(
+    'notify',
+    { concurrency: 8, lockDurationMs: 30_000, shutdownTimeoutMs: 20_000 },
+    notify
+  ),
+  captions: stageOf(
+    'captions',
+    { concurrency: 1, lockDurationMs: 600_000, shutdownTimeoutMs: 890_000 },
+    captions
+  ),
+  live: stageOf(
+    'live',
+    { concurrency: 4, lockDurationMs: 60_000, shutdownTimeoutMs: 50_000, maxStalledCount: 10 },
+    live
+  ),
+  housekeeping: stageOf(
+    'housekeeping',
+    { concurrency: 1, lockDurationMs: 300_000, shutdownTimeoutMs: 50_000 },
+    housekeeping
+  ),
 };

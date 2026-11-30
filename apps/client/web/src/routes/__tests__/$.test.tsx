@@ -1,5 +1,4 @@
 import { serverRender } from '@vp/web-testing/server';
-
 import { getRouter } from '#app/router';
 
 describe('apps/client/web: unmatched paths', () => {
@@ -8,7 +7,8 @@ describe('apps/client/web: unmatched paths', () => {
     { path: '/watch', location: '/' },
     { path: '/watch/a/b', location: '/' },
     { path: '/channel', location: '/' },
-    { path: '/trending/anything', location: '/trending' },
+    { path: '/trending', location: '/feed/trending' },
+    { path: '/trending/anything', location: '/feed/trending' },
     { path: '/subscriptions/anything', location: '/subscriptions/videos' },
     { path: '/upload/edit', location: '/upload' },
     { path: '/upload/anything/else', location: '/upload' },

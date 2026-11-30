@@ -1,7 +1,11 @@
 import * as path from 'node:path';
+import type { Logger } from '@kit/logger';
+import { type Result, err, fromPromise, isErr, ok, unwrapOr } from '@kit/result';
 import type { FlowProducerPort, JobQueue, QueueJob, StorageClient } from '@vp/core/ports';
 import type { Repositories, UserRecord } from '@vp/core/repositories';
 import { jobPriorityFor } from '@vp/domain';
+import { classifyVideoFormat } from '@vp/domain-rules';
+import type { CaptionsConfig, ScreeningConfig } from '@vp/env-schema';
 import {
   type CacheUnavailable,
   type DatabaseUnavailable,
@@ -14,11 +18,9 @@ import {
 } from '@vp/errors';
 import type { MediaTools, ProbeMetadata } from '@vp/ffmpeg';
 import type { ProbeJob } from '@vp/job-contracts';
-import type { PipelineMetrics } from '@vp/observability';
-import type { Logger } from '@vp/logger';
-import { type Result, err, fromPromise, isErr, ok, unwrapOr } from '@vp/result';
+import type { PipelineMetrics } from '@vp/pipeline-metrics';
 import { uuidv7 } from 'uuidv7';
-import { enqueueFollowUpJobs } from './probe-enqueue';
+import { captionsOutboxEntry, enqueueFollowUpJobs } from './probe-enqueue';
 import { recordProbeFailure } from './probe-failure';
 import { createScratchDir, removeScratchDir } from './scratch-dir';
 
@@ -33,6 +35,8 @@ export interface ProbeProcessorDeps {
   tmpDir: string;
   ffprobePath: string;
   maxDurationSeconds: number;
+  captions: Pick<CaptionsConfig, 'enabled' | 'modelVersion'>;
+  screening: Pick<ScreeningConfig, 'enabled'>;
   getQueue?: (name: string) => JobQueue;
   flowProducer?: FlowProducerPort;
 }
@@ -189,10 +193,7 @@ export function createProbeProcessor(deps: ProbeProcessorDeps) {
 
       if (isErr(probed)) {
         metrics.ffmpegExitTotal.inc({ stage: 'probe', code: probed.error.code });
-        log.warn(
-          { err: probed.error },
-          'probe validation failed with permanent error'
-        );
+        log.warn({ err: probed.error }, 'probe validation failed with permanent error');
         return await failProbe(probed.error);
       }
 
@@ -247,6 +248,14 @@ export function createProbeProcessor(deps: ProbeProcessorDeps) {
         });
       }
 
+      const captionsEntry = await captionsOutboxEntry({
+        repositories,
+        captions: deps.captions,
+        job,
+        metadata,
+      });
+      if (isErr(captionsEntry)) return captionsEntry;
+
       const committed = await repositories.videos.transition({
         videoId,
         from: 'PROBING',
@@ -260,9 +269,15 @@ export function createProbeProcessor(deps: ProbeProcessorDeps) {
           durationMs: metadata.durationMs,
           width: metadata.effectiveWidth,
           height: metadata.effectiveHeight,
+          format: classifyVideoFormat({
+            width: metadata.effectiveWidth,
+            height: metadata.effectiveHeight,
+            durationMs: metadata.durationMs,
+          }),
           fps: metadata.fps,
           ladder: metadata.ladder,
         },
+        outbox: captionsEntry.value,
       });
       if (isErr(committed)) return committed;
 
@@ -270,6 +285,7 @@ export function createProbeProcessor(deps: ProbeProcessorDeps) {
         job,
         metadata,
         priority: job.opts?.priority ?? jobPriorityFor(await ownerTier(repositories, videoId)),
+        screening: deps.screening,
         flowProducer,
         getQueue,
         log,

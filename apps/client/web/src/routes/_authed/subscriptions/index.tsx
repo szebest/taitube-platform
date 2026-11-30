@@ -1,15 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { readAuthToken } from '@vp/queries';
 import { z } from 'zod';
-
-import { mySubscriptionsQueryOptions } from '#app/features/subscriptions/api/subscription-queries';
-import { SubscriptionsPage } from '#app/modules/Subscriptions';
+import { SubscriptionsPage } from '#app/features/library';
+import { mySubscriptionsQueryOptions } from '#app/lib/query-keys/subscription-keys';
 
 export const Route = createFileRoute('/_authed/subscriptions/')({
   validateSearch: z.object({}),
-  loader: async ({ context: { queryClient, api } }) => {
-    if (readAuthToken() === null) return;
-    await queryClient.ensureQueryData(mySubscriptionsQueryOptions(api));
-  },
+  loader: ({ context: { queryClient, api } }) =>
+    queryClient.query({ ...mySubscriptionsQueryOptions(api), staleTime: 'static' }),
   component: SubscriptionsPage,
 });

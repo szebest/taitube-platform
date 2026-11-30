@@ -1,8 +1,13 @@
-import { type UploadOpenFailure, decideUploadOpen } from '@vp/domain-rules';
+import { type Result, err, isErr, map } from '@kit/result';
+import { type UploadOpenFailure, decideUploadOpen, uploadNotOpen } from '@vp/domain-rules';
 import type { DatabaseUnavailable, StorageUnavailable } from '@vp/errors';
 import type { UserContext } from '@vp/permissions';
-import { type Result, isErr, map } from '@vp/result';
-import { type LoadOwnedUploadFailure, type UploadContext, loadOwnedUpload } from './upload-context';
+import {
+  type LoadOwnedUploadFailure,
+  type UploadContext,
+  closeUpload,
+  loadOwnedUpload,
+} from './upload-context';
 
 export type AbortUploadFailure =
   | LoadOwnedUploadFailure
@@ -26,27 +31,29 @@ export async function abortUpload(
   const open = decideUploadOpen({ upload, now: new Date() });
   if (isErr(open)) return open;
 
-  const removed =
-    upload.strategy === 'multipart' && upload.multipartUploadId
-      ? await ctx.multipart.abortMultipartUpload(
-          ctx.rawBucket,
-          video.sourceKey,
-          upload.multipartUploadId
-        )
-      : await ctx.storage.deleteObject(ctx.rawBucket, video.sourceKey);
-  if (isErr(removed)) return removed;
+  if (upload.strategy === 'multipart' && upload.multipartUploadId) {
+    const aborted = await ctx.multipart.abortMultipartUpload(
+      ctx.rawBucket,
+      video.sourceKey,
+      upload.multipartUploadId
+    );
+    if (isErr(aborted)) return aborted;
 
-  const aborted = await ctx.uploads.updateStatus(uploadId, 'ABORTED');
+    const assembled = await ctx.storage.headObject(ctx.rawBucket, video.sourceKey);
+    if (isErr(assembled)) return assembled;
+    if (assembled.value) return err(uploadNotOpen(upload.id, 'ASSEMBLED'));
+  } else {
+    const removed = await ctx.storage.deleteObject(ctx.rawBucket, video.sourceKey);
+    if (isErr(removed)) return removed;
+  }
+
+  const aborted = await closeUpload(ctx, uploadId, 'ABORTED');
   if (isErr(aborted)) return aborted;
-
-  if (video.status !== 'UPLOADING') return map(aborted, () => undefined);
 
   return map(
     await ctx.videos.transition({
       videoId: video.id,
-      from: 'UPLOADING',
-      to: 'ABANDONED',
-      eventType: 'upload.aborted',
+      edge: 'abort',
       eventPayload: { uploadId, strategy: upload.strategy },
     }),
     () => undefined

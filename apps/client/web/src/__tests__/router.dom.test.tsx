@@ -1,12 +1,14 @@
-import { Link, createMemoryHistory } from '@tanstack/react-router';
+import { createMemoryHistory, Link } from '@tanstack/react-router';
 import { requestHandler } from '@tanstack/react-start/server';
-import { CHANNEL_ID, VIDEO_ID, apiServer } from '@vp/web-testing';
-
-import { RouteError, RouteNotFound, RoutePending } from '#app/components/route-fallbacks';
+import { RouteError, RouteNotFound, RoutePending } from '@vp/queries';
+import { apiServer, CHANNEL_ID, VIDEO_ID } from '@vp/web-testing';
 import { getRouter } from '#app/router';
 import { loaderApi } from './loader-api';
+import { signInBrowser } from './providers';
 
+/** Loads `path` for a signed-in viewer, the way the server answers it. */
 async function resolve(path: string) {
+  apiServer.use(signInBrowser());
   const router = getRouter({ history: createMemoryHistory({ initialEntries: [path] }) });
   const answer = requestHandler(async () => {
     await router.load();
@@ -17,9 +19,13 @@ async function resolve(path: string) {
 }
 
 describe('apps/client/web: router', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it.each([
     { path: '/', routeId: '/' },
-    { path: '/trending', routeId: '/trending' },
+    { path: '/feed/trending', routeId: '/feed/trending' },
     { path: '/subscriptions', routeId: '/_authed/subscriptions/' },
     { path: '/subscriptions/videos', routeId: '/_authed/subscriptions/videos' },
     { path: `/channel/${CHANNEL_ID}`, routeId: '/channel/$channelId' },
@@ -31,6 +37,15 @@ describe('apps/client/web: router', () => {
 
     expect(router.state.matches.at(-1)?.routeId).toBe(routeId);
     expect(router.state.matches.at(-1)?.status).toBe('success');
+  });
+
+  it.each([
+    { connection: undefined, preload: 'intent' },
+    { connection: { saveData: true }, preload: false },
+  ])('preloads $preload when the connection is $connection', ({ connection, preload }) => {
+    vi.stubGlobal('navigator', { connection });
+
+    expect(getRouter().options.defaultPreload).toBe(preload);
   });
 
   it.each([{ path: '/watch/not-a-video' }, { path: '/channel/not-a-channel' }])(
@@ -46,16 +61,16 @@ describe('apps/client/web: router', () => {
     }
   );
 
-  it('serves a feed page already visited from the cache when the viewer comes back to it', async () => {
+  it('serves a page already visited from the cache when the viewer comes back to it', async () => {
     const answered: string[] = [];
     apiServer.use(...loaderApi(answered));
     const router = await resolve('/');
 
-    await router.navigate({ to: '/trending' });
+    await router.navigate({ to: '/feed/trending' });
     await router.navigate({ to: '/' });
 
-    expect(answered.filter((path) => path === '/v1/feed')).toHaveLength(2);
-    expect(answered.filter((path) => path === '/v1/categories')).toHaveLength(1);
+    expect(answered.filter((path) => path === '/v1/home')).toHaveLength(1);
+    expect(answered.filter((path) => path === '/v1/feed')).toHaveLength(1);
   });
 
   it("registers this app's pending, error and not-found pages", () => {

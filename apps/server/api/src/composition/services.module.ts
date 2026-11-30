@@ -1,39 +1,49 @@
+import type { Container } from '@kit/composition';
+import { ErrorCodeRegistry } from '@kit/errors';
+import { createLogger } from '@kit/logger';
+import { MetricsServer } from '@kit/observability';
+import { Paginator } from '@kit/pagination';
 import { Adapters, queueNamed } from '@vp/adapters/composition';
-import type { Container } from '@vp/composition';
-import { Singleflight } from '@vp/concurrency';
-import { createLogger } from '@vp/logger';
-import { MetricsServer } from '@vp/observability';
-import { Paginator } from '@vp/pagination';
+import { errorCodeRegistry } from '@vp/errors';
+import { METRICS_ROUTES } from '@vp/pipeline-metrics';
 import {
   AnalyticsService,
   CategoryService,
-  ChannelService,
-  CommentService,
   DlqService,
-  FeedService,
   PlaylistService,
+  PreferencesService,
   QueueService,
   ReactionService,
-  SseHub,
-  SseService,
+  registerHousekeepingSchedulers,
   SubscriptionService,
   UploadService,
   VideoService,
   ViewService,
   WatchHistoryService,
-  WebVitalsService,
-  registerHousekeepingSchedulers,
 } from '../services/index';
 import { Poller } from '../services/poller';
 import { pollQueueMetrics } from '../services/queue-poller';
 import { ReadinessService } from '../services/readiness-service';
 import { pollSqlMetrics } from '../services/sql-poller';
+import { registerActivityServices } from './activity.module';
 import { registerBootstrap } from './bootstrap.module';
 import { bullBoardPlugin } from './bull-board';
+import { registerCaptionServices } from './captions.module';
+import { registerChannelServices } from './channel.module';
+import { registerClipServices } from './clip.module';
+import { registerCommentServices } from './comment.module';
+import { registerDiscoveryServices } from './discovery.module';
+import { registerLiveServices } from './live.module';
+import { registerNotificationServices } from './notification.module';
+import { registerScreeningServices } from './screening.module';
 import { registerSearchServices } from './search.module';
 import { registerServiceSet } from './service-set.module';
 import { Services } from './service-tokens';
+import { registerSseServices } from './sse.module';
 import { registerStudioServices } from './studio.module';
+import { registerTelemetryServices } from './telemetry.module';
+import { registerVideoAccessServices } from './video-access.module';
+import { registerWatchPartyServices } from './watch-party.module';
 
 export * from './service-tokens';
 
@@ -44,6 +54,10 @@ export * from './service-tokens';
 export function resolveBackground(c: Container): void {
   c.get(Services.MetricsServer);
   c.get(Services.SseHub);
+  c.get(Services.LiveChatHub);
+  c.get(Services.WatchPartyHub);
+  c.get(Services.WatchPartySweep);
+  c.get(Services.LiveViewerHeartbeat);
   c.get(Services.QueuePoller);
   c.get(Services.SqlPoller);
   c.get(Services.HousekeepingQueue);
@@ -53,7 +67,34 @@ export function registerServices(c: Container): Container {
   const config = () => c.get(Adapters.Config);
   const repositories = () => c.get(Adapters.Repositories);
 
-  registerSearchServices(registerStudioServices(registerBootstrap(c)))
+  registerTelemetryServices(
+    registerDiscoveryServices(
+      registerActivityServices(
+        registerClipServices(
+          registerChannelServices(
+            registerSearchServices(
+              registerCaptionServices(
+                registerNotificationServices(
+                  registerStudioServices(
+                    registerVideoAccessServices(
+                      registerScreeningServices(
+                        registerCommentServices(
+                          registerSseServices(
+                            registerLiveServices(registerWatchPartyServices(registerBootstrap(c)))
+                          )
+                        )
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+    .provide(ErrorCodeRegistry, () => errorCodeRegistry)
     .provide(Services.Logger, () =>
       createLogger({ format: 'json', service: 'vp-api', level: config().logLevel })
     )
@@ -63,8 +104,12 @@ export function registerServices(c: Container): Container {
       (c) =>
         new VideoService({
           videos: repositories().videos,
+          steps: repositories().steps,
           probeQueue: c.get(Adapters.ProbeQueue),
+          channels: repositories().channels,
+          chapters: repositories().videoChapters,
           cdn: config().cdn,
+          sprite: config().sprite,
           reactionCache: c.get(Adapters.ReactionCache),
           authorization: c.get(Adapters.Authorization),
           paginator: c.get(Services.Paginator),
@@ -91,16 +136,6 @@ export function registerServices(c: Container): Container {
         })
     )
     .provide(
-      Services.FeedService,
-      (c) =>
-        new FeedService({
-          videoService: c.get(Services.VideoService),
-          cache: c.get(Adapters.Cache),
-          singleflight: new Singleflight(),
-          ...config().httpCache.feed,
-        })
-    )
-    .provide(
       Services.CategoryService,
       (c) =>
         new CategoryService({
@@ -110,21 +145,14 @@ export function registerServices(c: Container): Container {
         })
     )
     .provide(
-      Services.ChannelService,
-      () =>
-        new ChannelService({
-          users: repositories().users,
-          channels: repositories().channels,
-          playlists: repositories().playlists,
-        })
-    )
-    .provide(
       Services.ReactionService,
       (c) =>
         new ReactionService({
           videoReactions: repositories().videoReactions,
           reactionCache: c.get(Adapters.ReactionCache),
           videos: repositories().videos,
+          restrictions: repositories().channelUserRestrictions,
+          now: () => Date.now(),
         })
     )
     .provide(
@@ -133,19 +161,12 @@ export function registerServices(c: Container): Container {
         new SubscriptionService({
           subscriptions: repositories().subscriptions,
           channels: repositories().channels,
-          subscriptionCache: c.get(Adapters.SubscriptionCache),
-          cdn: config().cdn,
-          paginator: c.get(Services.Paginator),
-        })
-    )
-    .provide(
-      Services.CommentService,
-      (c) =>
-        new CommentService({
-          comments: repositories().comments,
           videos: repositories().videos,
-          commentCache: c.get(Adapters.CommentCache),
-          singleflight: new Singleflight(),
+          subscriptionCache: c.get(Adapters.SubscriptionCache),
+          viewerProgress: c.get(Services.ViewerProgress),
+          home: c.get(Services.HomeService),
+          cdn: config().cdn,
+          sprite: config().sprite,
           paginator: c.get(Services.Paginator),
         })
     )
@@ -160,29 +181,24 @@ export function registerServices(c: Container): Container {
         })
     )
     .provide(
-      Services.WebVitalsService,
-      (c) =>
-        new WebVitalsService({
-          metrics: c.get(Adapters.Metrics),
-          maxRoutesPerApp: config().webVitals.maxRoutesPerApp,
-        })
-    )
-    .provide(
       Services.AnalyticsService,
       () =>
         new AnalyticsService({
           videos: repositories().videos,
           videoViews: repositories().videoViews,
+          subscriptions: repositories().subscriptions,
           now: Date.now,
         })
     )
     .provide(
       Services.PlaylistService,
-      () =>
+      (c) =>
         new PlaylistService({
           playlists: repositories().playlists,
           videos: repositories().videos,
+          viewerProgress: c.get(Services.ViewerProgress),
           cdn: config().cdn,
+          sprite: config().sprite,
         })
     )
     .provide(
@@ -190,13 +206,20 @@ export function registerServices(c: Container): Container {
       (c) =>
         new WatchHistoryService({
           history: repositories().watchHistory,
+          pause: c.get(Services.HistoryPause),
           videos: repositories().videos,
           playheads: c.get(Adapters.PlayheadCache),
+          home: c.get(Services.HomeService),
           paginator: c.get(Services.Paginator),
           cdn: config().cdn,
+          sprite: config().sprite,
           flushIntervalMs: config().caches.playheads.flushIntervalMs,
           now: Date.now,
         })
+    )
+    .provide(
+      Services.PreferencesService,
+      () => new PreferencesService({ preferences: repositories().userPreferences })
     )
     .provide(Services.QueueService, (c) => new QueueService({ queues: c.get(Adapters.Queues) }))
     .provide(Services.QueueBoard, (c) =>
@@ -215,29 +238,6 @@ export function registerServices(c: Container): Container {
           queues: c.get(Adapters.Queues),
           paginator: c.get(Services.Paginator),
         })
-    )
-    .provide(
-      Services.SseService,
-      () =>
-        new SseService({
-          videos: repositories().videos,
-          renditions: repositories().renditions,
-          events: repositories().events,
-          cdn: config().cdn,
-        })
-    )
-    .provide(
-      Services.SseHub,
-      (c) =>
-        new SseHub({
-          cache: c.get(Adapters.Cache),
-          metrics: c.get(Adapters.Metrics),
-          maxConnectionsPerUser: config().sse.maxPerUser,
-          maxPodConnections: config().sse.maxPerPod,
-          heartbeatMs: config().sse.heartbeatMs,
-          idleTimeoutMs: config().sse.idleTimeoutMs,
-        }),
-      { start: (hub) => hub.init(), dispose: (hub) => hub.close() }
     )
     .provide(
       Services.Readiness,
@@ -288,6 +288,7 @@ export function registerServices(c: Container): Container {
           port: config().http.metricsPort,
           host: '0.0.0.0',
           registry: c.get(Adapters.Metrics).registry,
+          routes: METRICS_ROUTES,
         }),
       { start: (server) => server.listen(), dispose: (server) => server.close() }
     );

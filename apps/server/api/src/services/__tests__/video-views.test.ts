@@ -1,13 +1,27 @@
-import type { RenditionRecord, VideoRecord } from '@vp/core/repositories';
-import { asCdnBase } from '@vp/env-schema';
+import { expectOk } from '@kit/testing/result';
 import {
+  InMemoryChannelAuditRepository,
+  InMemoryChannelHandleHistoryRepository,
+  InMemoryChannelRepository,
+  InMemoryVideoRepository,
+} from '@vp/adapters/in-memory';
+import type { RenditionRecord, VideoRecord } from '@vp/core/repositories';
+import {
+  loadChannelsOf,
   playbackUrl,
   toCreatorVideoView,
+  toVideoCardView,
   toVideoDetailView,
   toVideoSummaryView,
 } from '../video-views';
+import { TEST_CDN as CDN, TEST_SPRITE as SPRITE } from './service-deps';
 
-const CDN = asCdnBase('http://localhost:9000/public');
+const CHANNEL = {
+  id: '00000000-0000-7000-8000-0000000000e3',
+  handle: 'creator',
+  displayName: 'The Creator',
+  avatarUrl: null,
+};
 const VIDEO_ID = '00000000-0000-7000-8000-0000000000e1';
 const CREATED_AT = new Date('2026-01-02T03:04:05.000Z');
 
@@ -67,31 +81,37 @@ describe('apps/server/api/services: video views', () => {
       },
       { name: 'nothing before the pipeline made a poster', keys: {}, expected: undefined },
     ])('is $name', ({ keys, expected }) => {
-      expect(toVideoSummaryView(video(keys), CDN).thumbnailUrl).toBe(expected);
+      expect(toVideoCardView(video(keys), CDN, SPRITE).thumbnailUrl).toBe(expected);
     });
   });
 
   describe('toCreatorVideoView', () => {
-    it('adds the comment counter and the tags to the summary', () => {
+    it('adds the comment counter, the tags and the comments switch to the summary', () => {
       const subject = video({ commentsCount: 4, tags: ['lofi'], customThumbnailKey: 'c.png' });
 
-      expect(toCreatorVideoView(subject, CDN)).toEqual({
-        ...toVideoSummaryView(subject, CDN),
+      expect(toCreatorVideoView(subject, CDN, SPRITE, CHANNEL)).toEqual({
+        ...toVideoSummaryView(subject, CDN, SPRITE, CHANNEL),
         commentsCount: 4,
         tags: ['lofi'],
+        commentsEnabled: true,
       });
     });
 
-    it('reads absent counters and tags as their column defaults', () => {
-      expect(toCreatorVideoView(video(), CDN)).toMatchObject({ commentsCount: 0, tags: [] });
+    it('reads absent counters, tags and the comments switch as their column defaults', () => {
+      expect(toCreatorVideoView(video(), CDN, SPRITE, CHANNEL)).toMatchObject({
+        commentsCount: 0,
+        tags: [],
+        commentsEnabled: true,
+      });
     });
   });
 
-  describe('toVideoSummaryView', () => {
+  describe('toVideoCardView', () => {
     it('projects counters, ISO timestamps and asset URLs', () => {
-      const view = toVideoSummaryView(
+      const view = toVideoCardView(
         video({ posterKey: 'posters/a.jpg', viewsCount: 12, likesCount: 3 }),
-        CDN
+        CDN,
+        SPRITE
       );
 
       expect(view).toMatchObject({
@@ -106,6 +126,33 @@ describe('apps/server/api/services: video views', () => {
         createdAt: CREATED_AT.toISOString(),
       });
     });
+
+    it.each([
+      {
+        name: 'the sheet and its geometry once the thumbnail stage ran',
+        keys: { spriteKey: 'sprites/a.jpg' },
+        expected: { url: `${CDN}/sprites/a.jpg`, ...SPRITE },
+      },
+      { name: 'nothing before it', keys: {}, expected: undefined },
+    ])('hands the card $name', ({ keys, expected }) => {
+      expect(toVideoCardView(video(keys), CDN, SPRITE).sprite).toEqual(expected);
+    });
+  });
+
+  describe('loadChannelsOf', () => {
+    it('reads the card of each channel, null for an id with no channel', async () => {
+      const channels = new InMemoryChannelRepository(
+        new InMemoryVideoRepository(),
+        new InMemoryChannelHandleHistoryRepository(),
+        new InMemoryChannelAuditRepository()
+      );
+      const owner = '00000000-0000-7000-8000-0000000000e2';
+      expectOk(await channels.create({ ...CHANNEL, userId: owner }));
+
+      const channelOf = expectOk(await loadChannelsOf(channels, [CHANNEL.id, VIDEO_ID]));
+
+      expect([channelOf(CHANNEL.id), channelOf(VIDEO_ID)]).toEqual([CHANNEL, null]);
+    });
   });
 
   describe('toVideoDetailView', () => {
@@ -113,7 +160,8 @@ describe('apps/server/api/services: video views', () => {
       const view = toVideoDetailView(
         video({ categoryId: 'category-1', tags: ['jazz'], customThumbnailKey: 'c.png' }),
         [],
-        CDN
+        CDN,
+        SPRITE
       );
 
       expect(view).toMatchObject({
@@ -126,8 +174,8 @@ describe('apps/server/api/services: video views', () => {
     it('agrees with the summary view on the playback URL', () => {
       const subject = video();
 
-      expect(toVideoDetailView(subject, [], CDN).playbackUrl).toBe(
-        toVideoSummaryView(subject, CDN).playbackUrl
+      expect(toVideoDetailView(subject, [], CDN, SPRITE).playbackUrl).toBe(
+        toVideoCardView(subject, CDN, SPRITE).playbackUrl
       );
     });
 
@@ -135,29 +183,35 @@ describe('apps/server/api/services: video views', () => {
       const view = toVideoDetailView(
         video({ status: 'PROCESSING' }),
         [rendition(), rendition({ name: '480p', status: 'RUNNING' })],
-        CDN
+        CDN,
+        SPRITE
       );
 
       expect(view.progress).toEqual({ overall: 50, byRendition: { '720p': 100, '480p': 0 } });
     });
 
-    it('lifts a rendition to its reported percent from progress events', () => {
+    it('lifts a rendition to its reported percent from progress events, the thumbnail beside it', () => {
       const view = toVideoDetailView(
         video({ status: 'PROCESSING' }),
         [rendition({ status: 'RUNNING' })],
         CDN,
-        [{ type: 'progress', payload: { rendition: '720p', percent: 60 } }]
+        SPRITE,
+        [
+          { type: 'progress', payload: { rendition: '720p', percent: 60 } },
+          { type: 'progress', payload: { rendition: 'thumbnail', percent: 100 } },
+        ]
       );
 
-      expect(view.progress).toEqual({ overall: 60, byRendition: { '720p': 60 } });
+      expect(view.progress).toEqual({ overall: 60, byRendition: { '720p': 60, thumbnail: 100 } });
     });
 
     it('derives the sprite VTT alongside the sprite sheet', () => {
-      const view = toVideoDetailView(video({ spriteKey: 'sprites/a.jpg' }), [], CDN);
+      const view = toVideoDetailView(video({ spriteKey: 'sprites/a.jpg' }), [], CDN, SPRITE);
 
       expect(view).toMatchObject({
         spriteUrl: `${CDN}/sprites/a.jpg`,
         spriteVttUrl: `${CDN}/sprites/a.vtt`,
+        sprite: { url: `${CDN}/sprites/a.jpg`, ...SPRITE },
       });
     });
 
@@ -165,7 +219,8 @@ describe('apps/server/api/services: video views', () => {
       const view = toVideoDetailView(
         video({ status: 'FAILED', errorCode: 'PROBE_FAILED', errorMessage: 'no stream' }),
         [],
-        CDN
+        CDN,
+        SPRITE
       );
 
       expect(view.error).toEqual({ code: 'PROBE_FAILED', message: 'no stream' });

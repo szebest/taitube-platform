@@ -1,8 +1,12 @@
+import { expectErr, expectOk } from '@kit/testing/result';
 import { InMemoryRepositories } from '@vp/adapters/in-memory';
-import { ErrorCodes, databaseUnavailable } from '@vp/errors';
-import { err } from '@vp/result';
-import { expectErr, expectOk } from '@vp/testing/result';
-import { ChannelService } from '../channel-service';
+import { ErrorCodes } from '@vp/errors';
+import type { UserContext } from '@vp/permissions';
+import { seedPrimaryChannel } from '../../__tests__/test-app';
+import { ChannelService, type UpdateChannelCommand } from '../channel-service';
+import { channelServiceDeps, ownerActing } from './service-deps';
+
+const LOCALES = ['en'];
 
 describe('ChannelService', () => {
   let repositories: InMemoryRepositories;
@@ -10,7 +14,11 @@ describe('ChannelService', () => {
 
   const USER_ID = '018f0000-0000-7000-8000-000000000001';
   const CHANNEL_ID = '018f0000-0000-7000-8000-000000000002';
+  const ABSENT_CHANNEL_ID = '018f0000-0000-7000-8000-0000000000ff';
   const CHANNELLESS_USER_ID = '018f0000-0000-7000-8000-000000000003';
+  const USER: UserContext = { id: USER_ID, role: 'CREATOR' };
+  const ACTING = ownerActing(USER_ID, CHANNEL_ID);
+  const update = (input: UpdateChannelCommand) => channelService.updateChannel(USER, ACTING, input);
 
   async function seedChannellessUser(): Promise<void> {
     expectOk(
@@ -25,11 +33,7 @@ describe('ChannelService', () => {
   beforeEach(async () => {
     repositories = new InMemoryRepositories();
     repositories.clear();
-    channelService = new ChannelService({
-      users: repositories.users,
-      channels: repositories.channels,
-      playlists: repositories.playlists,
-    });
+    channelService = new ChannelService(channelServiceDeps(repositories));
 
     expectOk(
       await repositories.users.upsert({
@@ -55,9 +59,10 @@ describe('ChannelService', () => {
 
   describe('getAccount', () => {
     it('returns user account and associated channel details', async () => {
-      const account = expectOk(await channelService.getAccount(USER_ID));
+      const account = expectOk(await channelService.getAccount({ id: USER_ID, role: 'CREATOR' }));
 
       expect(account.id).toBe(USER_ID);
+      expect(account.role).toBe('CREATOR');
       expect(account.email).toBe('creator@example.com');
       expect(account.tier).toBe('pro');
       expect(account.channel.handle).toBe('creator');
@@ -65,9 +70,24 @@ describe('ChannelService', () => {
       expect(account.channel.subscriberCount).toBe(42);
     });
 
+    it('carries the captions default of the channel to its owner', async () => {
+      expect(
+        expectOk(await channelService.getAccount({ id: USER_ID, role: 'CREATOR' })).channel
+      ).toMatchObject({ autoCaptionsDefault: false });
+
+      expectOk(await repositories.captions.setChannelDefault(CHANNEL_ID, true));
+
+      expect(
+        expectOk(await channelService.getAccount({ id: USER_ID, role: 'CREATOR' })).channel
+      ).toMatchObject({ autoCaptionsDefault: true });
+    });
+
     it('reports UNAUTHORIZED if the user does not exist', async () => {
       const failure = expectErr(
-        await channelService.getAccount('00000000-0000-7000-8000-000000000999')
+        await channelService.getAccount({
+          id: '00000000-0000-7000-8000-000000000999',
+          role: 'USER',
+        })
       );
 
       expect(failure.code).toBe(ErrorCodes.UNAUTHORIZED);
@@ -76,16 +96,42 @@ describe('ChannelService', () => {
     it('reports CHANNEL_NOT_FOUND if the user has no channel', async () => {
       await seedChannellessUser();
 
-      const failure = expectErr(await channelService.getAccount(CHANNELLESS_USER_ID));
+      const failure = expectErr(
+        await channelService.getAccount({ id: CHANNELLESS_USER_ID, role: 'USER' })
+      );
 
       expect(failure.code).toBe(ErrorCodes.CHANNEL_NOT_FOUND);
     });
   });
 
   describe('updateChannel', () => {
+    it.each([
+      {
+        name: 'an external picture address',
+        change: { avatarUrl: 'https://img.example.com/a.png' },
+      },
+      {
+        name: 'an external banner address',
+        change: { bannerUrl: 'https://img.example.com/b.png' },
+      },
+    ])('stores $name as sent', async ({ change }) => {
+      const updated = expectOk(await update(change));
+
+      expect(updated).toMatchObject(change);
+    });
+
+    it('clears the banner when its address is null and leaves the picture alone', async () => {
+      expectOk(await update({ avatarUrl: 'https://img.example.com/a.png' }));
+
+      const updated = expectOk(await update({ bannerUrl: null }));
+
+      expect(updated.bannerUrl).toBeNull();
+      expect(updated.avatarUrl).toBe('https://img.example.com/a.png');
+    });
+
     it('updates channel metadata successfully', async () => {
       const updated = expectOk(
-        await channelService.updateChannel(USER_ID, {
+        await update({
           displayName: 'Updated Name',
           handle: 'new_handle',
           bio: 'Updated bio',
@@ -101,16 +147,77 @@ describe('ChannelService', () => {
       { name: 'a malformed handle', handle: 'ab', code: ErrorCodes.INVALID_HANDLE_FORMAT },
       { name: 'a reserved handle', handle: 'admin', code: ErrorCodes.HANDLE_ALREADY_TAKEN },
     ])('rejects $name with $code', async ({ handle, code }) => {
-      const failure = expectErr(await channelService.updateChannel(USER_ID, { handle }));
+      const failure = expectErr(await update({ handle }));
 
       expect(failure.code).toBe(code);
+    });
+
+    it('stores trimmed links in the order given, and an empty list clears them', async () => {
+      const stored = expectOk(
+        await update({
+          links: [
+            { label: ' Shop ', url: 'https://shop.example.com' },
+            { label: 'Blog', url: 'https://blog.example.com' },
+          ],
+        })
+      );
+      const cleared = expectOk(await update({ links: [] }));
+
+      expect(stored.links).toEqual([
+        { label: 'Shop', url: 'https://shop.example.com', platform: 'website' },
+        { label: 'Blog', url: 'https://blog.example.com', platform: 'website' },
+      ]);
+      expect(cleared.links).toEqual([]);
+    });
+
+    it.each([
+      {
+        name: 'a ninth link',
+        links: Array.from({ length: 9 }, (_, i) => ({ label: `L${i}`, url: `https://e.com/${i}` })),
+      },
+      { name: 'a non-https link', links: [{ label: 'Site', url: 'http://example.com' }] },
+    ])('refuses $name and leaves the stored links alone', async ({ links }) => {
+      expectOk(
+        await update({
+          links: [{ label: 'Kept', url: 'https://kept.example.com' }],
+        })
+      );
+
+      const failure = expectErr(await update({ links }));
+
+      expect(failure).toMatchObject({ code: ErrorCodes.VALIDATION_FAILED, field: 'links' });
+      expect(expectOk(await repositories.channels.findById(CHANNEL_ID))?.links).toEqual([
+        { label: 'Kept', url: 'https://kept.example.com' },
+      ]);
+    });
+
+    it('stores a brand colour lower-cased and clears it with null', async () => {
+      const stored = expectOk(await update({ brandColor: '#FFFF00' }));
+      const cleared = expectOk(await update({ brandColor: null }));
+
+      expect([stored.brandColor, cleared.brandColor]).toEqual(['#ffff00', null]);
+    });
+
+    it('refuses a malformed brand colour and leaves the stored one alone', async () => {
+      expectOk(await update({ brandColor: '#3366cc' }));
+
+      const failure = expectErr(await update({ brandColor: 'blue' }));
+
+      expect(failure).toMatchObject({ code: ErrorCodes.VALIDATION_FAILED, field: 'brandColor' });
+      expect(expectOk(await repositories.channels.findById(CHANNEL_ID))?.brandColor).toBe(
+        '#3366cc'
+      );
     });
 
     it('reports CHANNEL_NOT_FOUND when the user has no channel', async () => {
       await seedChannellessUser();
 
       const failure = expectErr(
-        await channelService.updateChannel(CHANNELLESS_USER_ID, { displayName: 'Ghost' })
+        await channelService.updateChannel(
+          { id: CHANNELLESS_USER_ID, role: 'USER' },
+          ownerActing(CHANNELLESS_USER_ID, ABSENT_CHANNEL_ID),
+          { displayName: 'Ghost' }
+        )
       );
 
       expect(failure.code).toBe(ErrorCodes.CHANNEL_NOT_FOUND);
@@ -122,115 +229,50 @@ describe('ChannelService', () => {
       { name: 'handle', idOrHandle: '@creator' },
       { name: 'UUID', idOrHandle: CHANNEL_ID },
     ])('finds a public channel by $name', async ({ idOrHandle }) => {
-      const channel = expectOk(await channelService.getPublicChannel(idOrHandle));
+      const channel = expectOk(await channelService.getPublicChannel(idOrHandle, LOCALES));
 
       expect(channel.id).toBe(CHANNEL_ID);
       expect(channel.handle).toBe('creator');
     });
 
+    it('carries the links and the stats of its public videos', async () => {
+      expectOk(
+        await repositories.channels.update(CHANNEL_ID, {
+          links: [{ label: 'Shop', url: 'https://shop.example.com' }],
+        })
+      );
+      await repositories.videos.create({
+        id: '018f0000-0000-7000-8000-0000000000b1',
+        ownerId: USER_ID,
+        channelId: await seedPrimaryChannel(repositories, USER_ID),
+        sourceKey: 'raw/b1/source.mp4',
+        visibility: 'public',
+        status: 'READY',
+        viewsCount: 12,
+      });
+      await repositories.videos.create({
+        id: '018f0000-0000-7000-8000-0000000000b2',
+        ownerId: USER_ID,
+        channelId: await seedPrimaryChannel(repositories, USER_ID),
+        sourceKey: 'raw/b2/source.mp4',
+        visibility: 'private',
+        status: 'READY',
+        viewsCount: 90,
+      });
+
+      const channel = expectOk(await channelService.getPublicChannel('@creator', LOCALES));
+
+      expect(channel).toMatchObject({
+        links: [{ label: 'Shop', url: 'https://shop.example.com', platform: 'website' }],
+        videoCount: 1,
+        totalViews: 12,
+      });
+    });
+
     it('reports CHANNEL_NOT_FOUND for a non-existent channel', async () => {
-      const failure = expectErr(await channelService.getPublicChannel('nonexistent'));
+      const failure = expectErr(await channelService.getPublicChannel('nonexistent', LOCALES));
 
       expect(failure.code).toBe(ErrorCodes.CHANNEL_NOT_FOUND);
-    });
-  });
-
-  describe('ensureProvisioned', () => {
-    const NEW_USER_ID = '018f0000-0000-7000-8000-0000000000aa';
-
-    it('creates the user and channel a first authenticated request implies', async () => {
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID, 'ada@example.com'));
-
-      expect(expectOk(await repositories.users.findById(NEW_USER_ID))).toMatchObject({
-        email: 'ada@example.com',
-        tier: 'free',
-      });
-      expect(expectOk(await repositories.channels.findByUserId(NEW_USER_ID))).toMatchObject({
-        handle: 'ada',
-        displayName: 'ada',
-      });
-    });
-
-    it('gives a new identity its private Watch Later, once however often it signs in', async () => {
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID, 'ada@example.com'));
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID, 'ada@example.com'));
-
-      const owned = expectOk(
-        await repositories.playlists.listOwned({ id: NEW_USER_ID, role: 'USER' }, null)
-      );
-      expect(owned).toMatchObject([
-        { title: 'Watch Later', visibility: 'private', isSystem: true },
-      ]);
-    });
-
-    it('creates no channel until Watch Later exists, so the next sign-in retries both', async () => {
-      const provision = vi
-        .spyOn(repositories.playlists, 'provisionWatchLater')
-        .mockResolvedValueOnce(err(databaseUnavailable('provisionWatchLater')));
-
-      const first = await channelService.ensureProvisioned(NEW_USER_ID, 'ada@example.com');
-
-      expect(expectErr(first).code).toBe(ErrorCodes.DATABASE_UNAVAILABLE);
-      expect(expectOk(await repositories.channels.findByUserId(NEW_USER_ID))).toBeNull();
-
-      provision.mockRestore();
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID, 'ada@example.com'));
-      expect(expectOk(await repositories.channels.findByUserId(NEW_USER_ID))).not.toBeNull();
-      expect(
-        expectOk(await repositories.playlists.listOwned({ id: NEW_USER_ID, role: 'USER' }, null))
-      ).toHaveLength(1);
-    });
-
-    it('synthesises an email when the identity carries none', async () => {
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID));
-
-      expect(expectOk(await repositories.users.findById(NEW_USER_ID))).toMatchObject({
-        email: `${NEW_USER_ID}@taitube.local`,
-      });
-      expect(expectOk(await repositories.channels.findByUserId(NEW_USER_ID))).toMatchObject({
-        displayName: 'User',
-      });
-    });
-
-    it('is a no-op for an identity that already has a channel', async () => {
-      expectOk(await channelService.ensureProvisioned(USER_ID, 'creator@example.com'));
-
-      expect(expectOk(await repositories.channels.findByUserId(USER_ID))).toMatchObject({
-        id: CHANNEL_ID,
-        handle: 'creator',
-      });
-    });
-
-    it('steps past a handle another channel already holds', async () => {
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID, 'creator@example.com'));
-
-      const channel = expectOk(await repositories.channels.findByUserId(NEW_USER_ID));
-
-      expect(channel?.handle).not.toBe('creator');
-      expect(channel?.handle).toMatch(/^creator_/);
-    });
-
-    it('never claims a reserved handle', async () => {
-      expectOk(await channelService.ensureProvisioned(NEW_USER_ID, 'admin@example.com'));
-
-      expect(expectOk(await repositories.channels.findByUserId(NEW_USER_ID))).toMatchObject({
-        handle: 'u_admin',
-      });
-    });
-
-    it('surfaces a dead store rather than leaving the caller without a channel', async () => {
-      const broken = new ChannelService({
-        users: repositories.users,
-        playlists: repositories.playlists,
-        channels: Object.assign(Object.create(repositories.channels), {
-          findByUserId: async () => err(databaseUnavailable('findByUserId')),
-        }),
-      });
-
-      const provisioned = await broken.ensureProvisioned(NEW_USER_ID, 'ada@example.com');
-
-      expect(expectErr(provisioned).code).toBe(ErrorCodes.DATABASE_UNAVAILABLE);
-      expect(expectOk(await repositories.channels.findByUserId(NEW_USER_ID))).toBeNull();
     });
   });
 });

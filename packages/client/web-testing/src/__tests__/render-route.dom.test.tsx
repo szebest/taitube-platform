@@ -12,7 +12,6 @@ import { createApiClient } from '@vp/api-client';
 import { getFeed, getVideo } from '@vp/api-contracts';
 import { ErrorCodes } from '@vp/errors';
 import { HttpResponse } from 'msw/http';
-
 import { VIDEO_ID, videoSummary } from '../fixtures';
 import { createEndpointMocks, problemReply } from '../mock-endpoint';
 import { renderRoute } from '../render-route';
@@ -40,7 +39,8 @@ const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(feedQuery),
+  loader: ({ context: { queryClient } }) =>
+    queryClient.query({ ...feedQuery, staleTime: 'static' }),
   component: function Home() {
     const { data } = useSuspenseQuery(feedQuery);
     return data.items.map((item) => <p key={item.id}>{item.title}</p>);
@@ -51,7 +51,7 @@ const videoRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/videos/$videoId',
   loader: ({ context: { queryClient }, params }) =>
-    queryClient.ensureQueryData(videoQuery(params.videoId)),
+    queryClient.query({ ...videoQuery(params.videoId), staleTime: 'static' }),
   component: () => <p>video</p>,
 });
 
@@ -79,6 +79,7 @@ describe('@vp/web-testing: renderRoute', () => {
     const { router } = await renderRoute(getRouter, '/no-such-page');
 
     expect(router.state.location.pathname).toBe('/no-such-page');
+    expect(router.state.isLoading).toBe(false);
     expect(screen.getByRole('alert')).toHaveTextContent('This page does not exist.');
   });
 

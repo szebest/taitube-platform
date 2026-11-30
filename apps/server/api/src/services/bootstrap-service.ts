@@ -1,5 +1,5 @@
+import { isErr, map, ok } from '@kit/result';
 import type { UserContext } from '@vp/permissions';
-import { isErr, map, ok } from '@vp/result';
 import type { CategoryService } from './category-service';
 import type { ChannelService } from './channel-service';
 
@@ -35,6 +35,6 @@ export class BootstrapService {
   private async channelOf(caller: UserContext | null) {
     if (!caller) return ok(null);
 
-    return map(await this.deps.channelService.getAccount(caller.id), (account) => account.channel);
+    return map(await this.deps.channelService.getAccount(caller), (account) => account.channel);
   }
 }
