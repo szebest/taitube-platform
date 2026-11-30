@@ -3,6 +3,7 @@ import {
   getAccount,
   getChannel,
   getChannelFeatured,
+  getChannelPage,
   getChannelSpotlight,
   getCreatorStats,
   getCurrentPick,
@@ -39,6 +40,7 @@ import {
   videoSummary,
 } from '@vp/web-testing';
 import { type HttpHandler, HttpResponse } from 'msw/http';
+import { channelPageView } from './channel-page-fixtures';
 import { preferencesView } from './preferences-fixtures';
 import { SHORTS } from './short-fixtures';
 
@@ -141,8 +143,12 @@ export function loaderApi(answered: string[] = []): HttpHandler[] {
     recorded(listCaptions, () => HttpResponse.json({ tracks: [] })),
     recorded(listMySubscriptions, () => HttpResponse.json({ items: [], nextCursor: null })),
     recorded(listChannelVideos, () => HttpResponse.json(FEED)),
-    recorded(getChannel, ({ params }) =>
-      HttpResponse.json(channel({ id: String(params.idOrHandle) }))
+    recorded(getChannel, ({ params }) => {
+      const idOrHandle = String(params.idOrHandle);
+      return HttpResponse.json(channel(idOrHandle === channel().handle ? {} : { id: idOrHandle }));
+    }),
+    recorded(getChannelPage, ({ params }) =>
+      HttpResponse.json(channelPageView({}, { channelId: String(params.idOrHandle) }))
     ),
     recorded(getChannelFeatured, () =>
       HttpResponse.json({ source: 'popular' as const, items: FEED.items })

@@ -3747,6 +3747,9 @@ importers:
       '@vp/errors':
         specifier: workspace:*
         version: link:../errors
+      mdast-util-from-markdown:
+        specifier: ^2.1.0
+        version: 2.1.0(supports-color@10.2.2)
     devDependencies:
       '@kit/testing':
         specifier: workspace:*

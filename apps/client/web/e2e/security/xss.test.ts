@@ -50,7 +50,7 @@ test.describe('hostile titles and descriptions render as text', () => {
       HOSTILE_CHANNEL_NAMES.viewer
     );
     await expect(
-      page.locator('[data-slot="watch-layout"] a[href^="/channel/"]').first()
+      page.locator('[data-slot="watch-layout"] a[href^="/channels/"]').first()
     ).toContainText(HOSTILE_CHANNEL_NAMES.creator);
     await expectNothingRan(page);
   });

@@ -1,11 +1,15 @@
 import { Button, ResponsiveModal } from '@kit/ui';
 import { useT } from '#app/lib/messages';
 
+type ConflictSubject = 'video' | 'page';
+
 export interface VersionConflictDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onReload: () => void;
   onOverwrite: () => void;
+  /** What was edited; a video unless it says otherwise. */
+  subject?: ConflictSubject;
 }
 
 /** Shown when the API refuses an edit made against a stale version: the creator picks, nothing fails silently. */
@@ -14,6 +18,7 @@ export function VersionConflictDialog({
   onOpenChange,
   onReload,
   onOverwrite,
+  subject = 'video',
 }: VersionConflictDialogProps) {
   const { tOr } = useT();
 
@@ -21,9 +26,19 @@ export function VersionConflictDialog({
     <ResponsiveModal.Root open={open} onOpenChange={onOpenChange}>
       <ResponsiveModal.Content size="sm">
         <ResponsiveModal.Header>
-          <ResponsiveModal.Title>{tOr('studio.editConflictTitle', {}, '')}</ResponsiveModal.Title>
+          <ResponsiveModal.Title>
+            {tOr(
+              subject === 'page' ? 'studio.pageConflictTitle' : 'studio.editConflictTitle',
+              {},
+              ''
+            )}
+          </ResponsiveModal.Title>
           <ResponsiveModal.Description>
-            {tOr('studio.editConflictBody', {}, '')}
+            {tOr(
+              subject === 'page' ? 'studio.pageConflictBody' : 'studio.editConflictBody',
+              {},
+              ''
+            )}
           </ResponsiveModal.Description>
         </ResponsiveModal.Header>
         <ResponsiveModal.Footer>

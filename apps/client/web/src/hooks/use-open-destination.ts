@@ -19,7 +19,7 @@ export function useOpenDestination(): (target: ShellTarget) => void {
         return;
       case 'channel':
         ignoreRejection(
-          navigate({ to: '/channel/$channelId', params: { channelId: target.channelId } }),
+          navigate({ to: '/channels/$handle', params: { handle: target.channelId } }),
           'a refused navigation leaves the viewer where they are'
         );
         return;

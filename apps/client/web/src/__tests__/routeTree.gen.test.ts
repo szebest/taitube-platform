@@ -18,6 +18,8 @@ describe('apps/client/web: generated route tree', () => {
       '/_authed/subscriptions/',
       '/_authed/subscriptions/videos',
       '/channel/$channelId',
+      '/channels/$handle/',
+      '/channels/$handle/$slug',
       '/clip/$clipId',
       '/embed/$videoId',
       '/feed/trending',

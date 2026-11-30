@@ -60,7 +60,8 @@ test.describe('start here', () => {
 
     await page.goto(`/channel/${(account as { channel: { id: string } }).channel.id}`);
 
-    await expect(page.getByRole('region', { name: 'Most watched' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Start here' })).toHaveCount(0);
+    const shelf = page.getByRole('region', { name: 'Start here' });
+    await expect(shelf).toBeVisible();
+    await expect(shelf.getByRole('listitem').first()).toBeVisible();
   });
 });

@@ -17,9 +17,7 @@ export function ShellDestinationLink({ destination, ...props }: ShellDestination
     case 'page':
       return <Link to={destination.to} {...props} />;
     case 'channel':
-      return (
-        <Link to="/channel/$channelId" params={{ channelId: destination.channelId }} {...props} />
-      );
+      return <Link to="/channels/$handle" params={{ handle: destination.channelId }} {...props} />;
     case 'studio':
       return <a href={appLink(STUDIO_URL)} {...props} />;
     default:

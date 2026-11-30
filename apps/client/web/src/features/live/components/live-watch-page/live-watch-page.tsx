@@ -124,8 +124,8 @@ function LiveWatch({ liveStreamId }: { liveStreamId: string }) {
         </h1>
         <div className="flex flex-wrap items-center gap-stack text-body-sm text-fg-muted">
           <Link
-            to="/channel/$channelId"
-            params={{ channelId: stream.channel.id }}
+            to="/channels/$handle"
+            params={{ handle: stream.channel.id }}
             className="text-label text-fg"
           >
             {stream.channel.displayName}

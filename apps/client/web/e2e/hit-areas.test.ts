@@ -57,7 +57,9 @@ test.describe('a result row, a card and a header are one link over their whole b
     await signIn('viewer');
     await page.goto(`/channel/${channel.id}`, { waitUntil: 'networkidle' });
 
-    const cards = page.getByRole('region', { name: 'Start here' }).getByRole('listitem');
+    const cards = page
+      .getByRole('region', { name: 'Start here' })
+      .locator('[data-slot="video-card"]');
     await expect(cards.first()).toBeVisible();
     for (const card of await cards.all()) {
       expect(await deadPoints(card)).toEqual([]);

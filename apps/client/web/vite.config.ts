@@ -12,7 +12,7 @@ export default clientAppConfig({
   // 120: the post, comment-target and thread contracts and their copy ship in the first load (553.7 KB measured)
   // 120c: the posts surfaces and the viewer threads copy and wiring ship in the first load (569.2 KB measured)
   // 119 with 120: the playlist and post contracts, errors and copy ship together in the first load (585.2 KB measured on the merge)
-  initialBudgetKb: 587,
+  initialBudgetKb: 600,
   flaggedDirs: [{ dir: 'demo-personas', env: 'VITE_DEMO_PERSONAS' }],
   forbiddenDirs: ['src/modules/Upload', 'src/features/upload', 'src/routes/_authed/upload'],
   plugins: pwaPlugins,

@@ -13,7 +13,7 @@ describe('apps/client/web: channel row', () => {
 
     expect(markup).toContain('>The Creator</h2>');
     expect(markup).toContain('4.2K subscribers');
-    expect(markup).toContain(`href="/channel/${CHANNEL_ID}"`);
+    expect(markup).toContain(`href="/channels/${CHANNEL_ID}"`);
     expect(markup).toContain('View channel');
   });
 

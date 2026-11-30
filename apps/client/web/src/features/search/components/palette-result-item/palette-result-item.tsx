@@ -58,7 +58,7 @@ export function PaletteResultItem({ result, terms }: PaletteResultItemProps) {
         result.subscriberCount === undefined
           ? tOr('channels.handle', { handle: result.handle }, '')
           : tOr('channels.subscribers', { count: result.subscriberCount }, ''),
-        () => navigate({ to: '/channel/$channelId', params: { channelId: result.id } })
+        () => navigate({ to: '/channels/$handle', params: { handle: result.id } })
       );
     case 'playlist': {
       const { playlist } = result;
