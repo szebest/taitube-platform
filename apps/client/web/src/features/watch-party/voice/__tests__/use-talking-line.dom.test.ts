@@ -9,13 +9,19 @@ describe('apps/client/web: the talking line', () => {
     const { result, rerender } = renderHook(({ names }) => useTalkingLine(names), {
       initialProps: { names: ['Ana'] },
     });
-    act(() => vi.advanceTimersByTime(0));
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
 
     rerender({ names: ['Ana', 'Tom'] });
-    act(() => vi.advanceTimersByTime(900));
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
     expect(result.current).toEqual(['Ana']);
 
-    act(() => vi.advanceTimersByTime(100));
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
     expect(result.current).toEqual(['Ana', 'Tom']);
   });
 });
