@@ -7,6 +7,7 @@ export const PUBLISH_SCHEDULE_STATUSES = [
   'pending',
   'publishing',
   'published',
+  'skipped',
   'failed',
   'cancelled',
 ] as const;
@@ -51,16 +52,24 @@ export function isMoreVisible(target: VideoVisibility, current: VideoVisibility)
   return VISIBILITY_RANK[target] > VISIBILITY_RANK[current];
 }
 
-/** The studio sees a pending or failed schedule; a published or cancelled one is history. */
+/** The studio sees a schedule that is waiting or failed; one that published, was skipped or cancelled is history. */
 export function toPublishScheduleView(
   schedule: VideoPublishSchedule | null | undefined
 ): VideoPublishScheduleView | null {
-  if (!schedule || schedule.status === 'published' || schedule.status === 'cancelled') return null;
-  const failed = schedule.status === 'failed';
-  return {
+  if (!schedule) return null;
+  const view = {
     publishAt: schedule.publishAt.toISOString(),
     visibility: schedule.targetVisibility,
-    status: failed ? 'failed' : 'pending',
-    reason: failed ? schedule.failureReason : null,
   };
+  switch (schedule.status) {
+    case 'pending':
+    case 'publishing':
+      return { ...view, status: 'pending', reason: null };
+    case 'failed':
+      return { ...view, status: 'failed', reason: schedule.failureReason };
+    case 'published':
+    case 'skipped':
+    case 'cancelled':
+      return null;
+  }
 }

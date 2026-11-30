@@ -56,6 +56,7 @@ import type { VideoCorrectionRepository } from './video-correction-repository';
 import type { VideoExperimentRepository } from './video-experiment-repository';
 import type { VideoGenerationRepository } from './video-generation-repository';
 import type { VideoPasswordRepository } from './video-password-repository';
+import type { VideoPublishScheduleRepository } from './video-publish-schedule-repository';
 import type { VideoReactionRepositoryPort } from './video-reaction-repository';
 import type { VideoRepository } from './video-repository';
 import type { VideoStudioRepository } from './video-studio-repository';
@@ -123,6 +124,7 @@ export interface Repositories {
   videoCorrections: VideoCorrectionRepository;
   shareLinks: ShareLinkRepository;
   videoPasswords: VideoPasswordRepository;
+  videoPublishSchedules: VideoPublishScheduleRepository;
   videoExperiments: VideoExperimentRepository;
   videoGenerations: VideoGenerationRepository;
   channelFeatured: ChannelFeaturedRepositoryPort;

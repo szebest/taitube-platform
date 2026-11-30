@@ -358,6 +358,13 @@
       "when": 1795825338901,
       "tag": "0055_drop_live_streams_current_viewers",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796024972158,
+      "tag": "0056_video_publish_schedules",
+      "breakpoints": true
     }
   ]
 }

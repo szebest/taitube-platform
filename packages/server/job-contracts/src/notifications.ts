@@ -45,8 +45,19 @@ export const NotifyCommentJob = z.object({
 });
 export type NotifyCommentJob = z.infer<typeof NotifyCommentJob>;
 
-/** `held`, `approved` and `rejected` tell the owner how upload screening went; the others how processing ended. */
-const PROCESSING_OUTCOMES = ['ready', 'failed', 'held', 'approved', 'rejected'] as const;
+/**
+ * `held`, `approved` and `rejected` tell the owner how upload screening went, `scheduled` and
+ * `schedule_failed` how a scheduled visibility change went; the others how processing ended.
+ */
+const PROCESSING_OUTCOMES = [
+  'ready',
+  'failed',
+  'held',
+  'approved',
+  'rejected',
+  'scheduled',
+  'schedule_failed',
+] as const;
 
 export const NotifyProcessingJob = z.object({
   videoId: z.uuid(),
@@ -285,4 +296,19 @@ export function visibilityNotificationJobs(
   return status === 'READY' && before !== 'public' && after === 'public'
     ? [subscribersOutbox({ kind: 'upload', videoId })]
     : [];
+}
+
+/** A schedule that published or failed tells the owner; one skipped changed nothing worth hearing. */
+export function scheduleNotificationJobs(
+  videoId: string,
+  status: 'published' | 'skipped' | 'failed'
+) {
+  switch (status) {
+    case 'published':
+      return [processingOutbox({ videoId, outcome: 'scheduled' })];
+    case 'failed':
+      return [processingOutbox({ videoId, outcome: 'schedule_failed' })];
+    case 'skipped':
+      return [];
+  }
 }

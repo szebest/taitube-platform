@@ -8,9 +8,10 @@ import { InMemoryVideoCorrectionRepository } from './in-memory-video-correction-
 import { InMemoryVideoExperimentRepository } from './in-memory-video-experiment-repository';
 import { InMemoryVideoGenerationRepository } from './in-memory-video-generation-repository';
 import { InMemoryVideoPasswordRepository } from './in-memory-video-password-repository';
+import { InMemoryVideoPublishScheduleRepository } from './in-memory-video-publish-schedule-repository';
 import { InMemoryVideoStudioRepository } from './in-memory-video-studio-repository';
 
-/** The studio repository with the revision, chapter and correction stores its edits write to, and the share link, password and experiment stores beside them. */
+/** The studio repository with the revision, chapter and correction stores its edits write to, and the share link, password, publish schedule and experiment stores beside them. */
 export function provideVideoTools(container: Container, now: Clock = realClock): Container {
   return container
     .provide(Repo.entityRevisions, () => new InMemoryEntityRevisionRepository(now))
@@ -18,6 +19,10 @@ export function provideVideoTools(container: Container, now: Clock = realClock):
     .provide(Repo.videoCorrections, () => new InMemoryVideoCorrectionRepository())
     .provide(Repo.shareLinks, () => new InMemoryShareLinkRepository())
     .provide(Repo.videoPasswords, (c) => new InMemoryVideoPasswordRepository(c.get(Repo.videos)))
+    .provide(
+      Repo.videoPublishSchedules,
+      (c) => new InMemoryVideoPublishScheduleRepository(c.get(Repo.outbox), now)
+    )
     .provide(
       Repo.videoExperiments,
       (c) => new InMemoryVideoExperimentRepository(c.get(Repo.videos))
