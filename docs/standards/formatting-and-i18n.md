@@ -6,8 +6,8 @@ Enforcement: [ARCHITECTURE.md Invariant 10](../../ARCHITECTURE.md).
 
 | Package | Tier, layer | Holds |
 |---|---|---|
-| `@kit/intl` | platform, universal | formatters, the value union, option allowlists, `IntlCache`, `localeChain`, `defineLocales`; no locale list |
-| `@kit/i18n` | platform, universal | the message engine: `defineEngine`, `defineKind`, `definePresets`, `defineParams`, `createI18n`; no string, no locale data |
+| `@kit/intl` | platform, universal | formatters, the value union, option allowlists, `IntlCache`, `localeChain`, `defineLocales`, `definePresets`; no locale list |
+| `@kit/i18n` | platform, universal | the message engine: `defineEngine`, `defineKind`, `defineParams`, `createI18n`; no string, no locale data |
 | `@kit/intl-react` | platform, client | `IntlProvider`, `useFormat`, `<Format>`, `createReactI18n` (a typed `TranslatorProvider` and `useT` per catalogue), `createLocaleStore()` |
 | `@vp/intl-formats` | app, universal | the product's tagged values: `views`, `videoDuration`, `publishedAt`, `fileSize` and the rest |
 | `@vp/shared-messages` | app, universal | the app's engine (`dt`, `defineCatalogue`, `createI18n`, the param vocabulary), the words both apps render (`auth`, `browse`, `videos`, `errors`, `errorPage`, `ui`) in `en/` and `pl/`, `ERROR_COPY`, `LOCALES`; a server may read it |

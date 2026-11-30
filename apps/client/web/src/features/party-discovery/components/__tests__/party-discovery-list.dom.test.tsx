@@ -34,7 +34,9 @@ describe('apps/client/web: the discovery list', () => {
     await screen.findByRole('link', { name: 'Friday film' });
 
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    act(() => window.dispatchEvent(new Event('offline')));
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
 
     expect(await screen.findByText('You are offline. Showing the last list.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Friday film' })).toBeInTheDocument();

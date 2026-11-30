@@ -15,7 +15,9 @@ describe('apps/client/web: useNow', () => {
     const { result, unmount } = renderHook(() => useNow(1000));
     expect(result.current).toBe(1_000);
 
-    act(() => vi.advanceTimersByTime(3_000));
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
     expect(result.current).toBe(4_000);
 
     unmount();

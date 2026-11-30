@@ -41,3 +41,32 @@ pnpm --filter @kit/machine typecheck
 pnpm --filter @kit/machine test
 bun test packages/platform/universal/machine
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/machine
+```
+
+Tokens: none. Registries: none; the app owns every machine it defines.
+
+```ts
+import { defineMachine, toMermaid } from '@kit/machine';
+
+const door = defineMachine({
+  name: 'door',
+  states: ['open', 'closed'],
+  initial: ['closed'],
+  final: [],
+  events: {
+    open: { from: ['closed'], to: 'open' },
+    close: { from: ['open'], to: 'closed' },
+  },
+});
+
+door.next('closed', 'open'); // 'open'
+door.next('open', 'open'); // undefined
+toMermaid(door);
+```

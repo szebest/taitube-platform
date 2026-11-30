@@ -32,3 +32,22 @@ layer T2 (it depends on `@kit/result`).
 pnpm --filter @kit/security-headers typecheck
 pnpm --filter @kit/security-headers test
 ```
+
+## Install and use
+
+Install:
+
+```sh
+pnpm add @kit/security-headers @tanstack/react-start srvx
+```
+
+Tokens: none. Registries: none. The app hands it the options of `createSecurityHeadersMiddleware`, and the build directory and hashed path prefix of `withStaticAssets`.
+
+```ts
+import { clientAppRequestMiddleware } from '@kit/security-headers';
+import { withStaticAssets } from '@kit/security-headers/static-assets';
+
+createStart(() => ({ requestMiddleware: clientAppRequestMiddleware }));
+
+export const fetch = withStaticAssets({ dir: buildDir, hashedPrefix: '/assets/' }, handler);
+```

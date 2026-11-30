@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { type Result, ok, unwrapOr } from '@kit/result';
 import type {
   DiscoverableRoom,
@@ -17,7 +18,6 @@ import {
   isPublicFeedEligible,
   memberKeyOf,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 import type { InMemoryWatchPartyStore } from './in-memory-watch-party-store';
 import { lexicalScore, wordSimilarity } from './search-text';
 

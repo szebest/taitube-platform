@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
+import type { CacheUnavailable, DatabaseUnavailable } from '@kit/errors';
 import type { InvalidCursor, Paginator } from '@kit/pagination';
+import type { CacheClient } from '@kit/ports';
 import {
   andThen,
   andThenAsync,
@@ -17,14 +19,12 @@ import {
   type WatchPartyCardView,
   listWatchParties,
 } from '@vp/api-contracts';
-import type { CacheClient } from '@vp/core/ports';
 import type { DiscoverableRoom } from '@vp/core/repositories';
 import {
   type SearchMode,
   type WatchPartyDiscoveryFilters,
   watchPartyDiscoveryPosition,
 } from '@vp/domain';
-import type { CacheUnavailable, DatabaseUnavailable } from '@vp/errors';
 import { CacheKeys } from '@vp/events';
 import type { UserContext } from '@vp/permissions';
 import { type InvalidField, searchQueryWithoutTerms, validateSearchQuery } from '@vp/validation';

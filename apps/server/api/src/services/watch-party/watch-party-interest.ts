@@ -1,8 +1,9 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { err, isErr, ok, type Result } from '@kit/result';
 import type { WatchPartyView } from '@vp/api-contracts';
 import { memberKeyOf, type WatchPartyRoom } from '@vp/domain';
 import { type AuthorizationFailure, authorize } from '@vp/domain-rules';
-import { type DatabaseUnavailable, watchPartyClosed, type WatchPartyClosed } from '@vp/errors';
+import { watchPartyClosed, type WatchPartyClosed } from '@vp/errors';
 import { type InvalidField, invalidField } from '@vp/validation';
 import type { PartyCaller } from './party-caller';
 import type { WatchPartyDeps } from './watch-party-deps';

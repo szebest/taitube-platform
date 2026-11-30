@@ -1,6 +1,6 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { ok, type Result } from '@kit/result';
 import type { WatchPartyInterestRepositoryPort } from '@vp/core/repositories';
-import type { DatabaseUnavailable } from '@vp/errors';
 import type { InMemoryWatchPartyStore } from './in-memory-watch-party-store';
 
 export class InMemoryWatchPartyInterestRepository implements WatchPartyInterestRepositoryPort {

@@ -1,8 +1,8 @@
+import type { CacheUnavailable, DatabaseUnavailable } from '@kit/errors';
 import { all, isErr, map, type Result } from '@kit/result';
 import type { WatchPartyCardView } from '@vp/api-contracts';
 import type { DiscoverableRoom } from '@vp/core/repositories';
 import { type ChannelCard, effectiveCapacity, type RosterPreview, toChannelCard } from '@vp/domain';
-import type { CacheUnavailable, DatabaseUnavailable } from '@vp/errors';
 import type { WatchPartyDeps } from './watch-party-deps';
 import { type PersonOf, resolvePeople } from './watch-party-names';
 import { rosterPreviewOf } from './watch-party-preview';

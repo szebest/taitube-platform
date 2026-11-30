@@ -1,6 +1,6 @@
 {
   "name": "@kit/ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -11,6 +11,12 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./contract": {
+      "types": "./dist/contract/index.d.ts",
+      "source": "./src/contract/index.ts",
+      "import": "./dist/contract/index.js",
+      "default": "./dist/contract/index.js"
     },
     "./appearance/preference": {
       "types": "./dist/appearance/preference.d.ts",
@@ -93,7 +99,7 @@
     "typescript": "^6.0.3",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -113,7 +119,8 @@
     "react-dom": "^19.3.0",
     "tailwind-variants": "^3.3.1",
     "tailwindcss": "^4.3.3",
-    "zod": "^4.6.5"
+    "vitest": "catalog:",
+    "zod": "^4.6.7"
   },
   "vp": {
     "layer": 6

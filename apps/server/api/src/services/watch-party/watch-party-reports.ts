@@ -1,9 +1,9 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { err, isErr, ok, type Result } from '@kit/result';
 import type { ReportWatchPartyBody } from '@vp/api-contracts';
 import { memberKeyOf, REPORTS_TO_HIDE_ROOM } from '@vp/domain';
 import { type AuthorizationFailure, authorize } from '@vp/domain-rules';
 import {
-  type DatabaseUnavailable,
   type WatchPartyAlreadyReported,
   type WatchPartyNotFound,
   watchPartyAlreadyReported,

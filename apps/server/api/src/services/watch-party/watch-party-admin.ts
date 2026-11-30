@@ -1,9 +1,9 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { assertNever, err, isErr, map, type Result } from '@kit/result';
 import type { WatchPartyView } from '@vp/api-contracts';
 import { memberKeyOf } from '@vp/domain';
 import { type AuthorizationFailure, authorize } from '@vp/domain-rules';
 import {
-  type DatabaseUnavailable,
   type WatchPartyClosed,
   type WatchPartyNotFound,
   watchPartyClosed,

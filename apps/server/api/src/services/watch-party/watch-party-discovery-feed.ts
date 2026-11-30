@@ -1,10 +1,10 @@
+import type { CacheUnavailable, DatabaseUnavailable } from '@kit/errors';
 import type { Logger } from '@kit/logger';
+import type { CacheClient } from '@kit/ports';
 import { all, isErr, map, ok, type Result } from '@kit/result';
 import { type WatchPartyDiscoveryEvent } from '@vp/api-contracts';
-import type { CacheClient } from '@vp/core/ports';
 import type { DiscoverableRoom } from '@vp/core/repositories';
 import { isOpenWatchParty, isPublicFeedEligible, type WatchPartyRoom } from '@vp/domain';
-import type { CacheUnavailable, DatabaseUnavailable } from '@vp/errors';
 import { partiesChannel } from '@vp/events';
 import type { RoomBatcher } from './room-batcher';
 import { type CardDeps, presentCards } from './watch-party-card-views';

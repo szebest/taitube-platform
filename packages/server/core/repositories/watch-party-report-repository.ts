@@ -1,6 +1,6 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import type { Result } from '@kit/result';
 import type { WatchPartyReport } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 
 export type ReportFiling =
   /** `hidden` is true when this report was the one that took the room out of discovery. */

@@ -1,8 +1,8 @@
+import { type DatabaseUnavailable, databaseUnavailable } from '@kit/errors';
 import { fromPromise, type Result } from '@kit/result';
 import type { NewOutboxInput, NewSystemLine, RoomWrite } from '@vp/core/repositories';
 import * as schema from '@vp/db';
 import type { WatchPartyRoom } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { PostgresDatabase } from './types';
 

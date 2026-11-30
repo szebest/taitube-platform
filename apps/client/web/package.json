@@ -25,6 +25,7 @@
     "@kit/appearance": "workspace:*",
     "@kit/components": "workspace:*",
     "@kit/design-tokens": "workspace:*",
+    "@kit/di": "workspace:*",
     "@kit/forms": "workspace:*",
     "@kit/i18n": "workspace:*",
     "@kit/intl": "workspace:*",
@@ -65,7 +66,7 @@
     "workbox-routing": "7.4.1",
     "workbox-strategies": "7.4.1",
     "workbox-window": "7.4.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@kit/tsconfig": "workspace:*",

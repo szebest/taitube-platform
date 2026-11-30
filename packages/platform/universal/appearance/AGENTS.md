@@ -19,3 +19,22 @@ name, which section a setting sits in) is the app's, not this package's.
 pnpm --filter @kit/appearance typecheck
 pnpm --filter @kit/appearance test
 ```
+
+## 3. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/appearance
+```
+
+Tokens: none.
+
+Registries: none.
+
+```ts
+import { ACCENT_PATTERN, MODE_OPTIONS } from '@kit/appearance';
+
+const modes = MODE_OPTIONS.filter((mode) => mode !== 'system');
+const valid = ACCENT_PATTERN.test('#3366ff');
+```

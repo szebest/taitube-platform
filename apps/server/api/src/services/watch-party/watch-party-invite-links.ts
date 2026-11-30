@@ -1,6 +1,7 @@
 import { andThenAsync, err, map, ok, type Result } from '@kit/result';
 import {
   INVITE_LINK_TTL_MS,
+  isOpenWatchParty,
   type WatchPartyInviteLink,
   type WatchPartyInviteLinkTtl,
 } from '@vp/domain';
@@ -35,7 +36,7 @@ function toInviteLinkView(link: WatchPartyInviteLink) {
 }
 
 function openRoom({ room }: RoomContext): Result<void, WatchPartyClosed> {
-  return room.status === 'closed' ? err(watchPartyClosed(room.id)) : ok(undefined);
+  return isOpenWatchParty(room) ? ok(undefined) : err(watchPartyClosed(room.id));
 }
 
 /** A link's token leaves here once, in this answer; only its hash is stored. */

@@ -41,7 +41,9 @@ describe('apps/client/web: the discovery states', () => {
       text: 'You are offline. Showing the last list.',
       trigger: () => {
         vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-        act(() => window.dispatchEvent(new Event('offline')));
+        act(() => {
+          window.dispatchEvent(new Event('offline'));
+        });
       },
     },
     {

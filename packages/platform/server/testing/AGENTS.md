@@ -37,3 +37,21 @@ the app's fixtures package.
 pnpm --filter @kit/testing typecheck
 pnpm --filter @kit/testing test
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add -D @kit/testing vite-plus tsx
+```
+
+Tokens and registries: none. Entry points: `definePackageTestConfig` and `withEnv` (`.`), `expectOk` and
+`expectErr` (`./result`), `signingKey` and `signJwt` (`./jwt`), `captureLog` (`./log-capture`) and
+`runEntrypoint` (`./run-entrypoint`).
+
+```ts
+import { definePackageTestConfig } from '@kit/testing';
+
+export default definePackageTestConfig({ test: { testTimeout: 60_000 } });
+```

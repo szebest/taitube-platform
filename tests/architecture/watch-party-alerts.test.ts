@@ -42,8 +42,8 @@ function quantile(q: number, buckets: readonly (readonly [le: number, count: num
   const total = buckets.at(-1)?.[1] ?? 0;
   const rank = q * total;
   const index = buckets.findIndex(([, count]) => count >= rank);
-  const [le = 0, count = 0] = buckets[index] ?? [];
-  const [lower = 0, below = 0] = index > 0 ? (buckets[index - 1] ?? []) : [];
+  const [le, count] = buckets[index] ?? [0, 0];
+  const [lower, below] = (index > 0 ? buckets[index - 1] : undefined) ?? [0, 0];
   return lower + ((le - lower) * (rank - below)) / (count - below);
 }
 

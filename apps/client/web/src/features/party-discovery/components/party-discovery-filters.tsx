@@ -44,7 +44,7 @@ export function PartyDiscoveryFilters({ filters }: PartyDiscoveryFiltersProps) {
 
   const search = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    change({ q: text.trim() || undefined });
+    void change({ q: text.trim() || undefined });
   };
 
   return (
@@ -66,7 +66,7 @@ export function PartyDiscoveryFilters({ filters }: PartyDiscoveryFiltersProps) {
           value={filters.status}
           onValueChange={(next) => {
             const status = pick(WATCH_PARTY_DISCOVERY_STATUSES, String(next));
-            if (status) change({ status: status === 'all' ? undefined : status });
+            if (status) void change({ status: status === 'all' ? undefined : status });
           }}
         >
           {WATCH_PARTY_DISCOVERY_STATUSES.map((status) => (

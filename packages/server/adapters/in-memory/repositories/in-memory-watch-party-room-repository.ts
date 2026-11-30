@@ -1,3 +1,4 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { isErr, map, ok, type Result } from '@kit/result';
 import type {
   DiscoverableRoom,
@@ -18,7 +19,6 @@ import {
   type WatchPartyDiscoveryQuery,
   type WatchPartyRoom,
 } from '@vp/domain';
-import type { DatabaseUnavailable } from '@vp/errors';
 import { type DiscoveryLookups, discoverableRooms } from './in-memory-watch-party-discovery';
 import {
   assignmentKey,

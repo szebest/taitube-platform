@@ -24,6 +24,7 @@
   "dependencies": {
     "@kit/components": "workspace:*",
     "@kit/design-tokens": "workspace:*",
+    "@kit/di": "workspace:*",
     "@kit/forms": "workspace:*",
     "@kit/i18n": "workspace:*",
     "@kit/intl": "workspace:*",
@@ -57,7 +58,7 @@
     "react-markdown": "^10.1.0",
     "recharts": "^3.10.1",
     "srvx": "^1.0.5",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@kit/primitives": "workspace:*",

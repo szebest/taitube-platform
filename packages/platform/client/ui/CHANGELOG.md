@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.5.0
+## 0.6.0
 
 - `DialogContent`, `DrawerContent` and `ResponsiveModal.Content` take `container`, the element their portal mounts in, so a modal opened inside a fullscreen element shows.
+
+## 0.5.0
+
+- `./contract` exports `describeAppearanceRegistryContract`, `AppearanceRegistrySubject` and `MakeAppearanceRegistry`; vitest is a peer.
 
 ## 0.4.0
 

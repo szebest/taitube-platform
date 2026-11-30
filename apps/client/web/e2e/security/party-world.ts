@@ -69,7 +69,7 @@ export async function seedParty(clients: PartyClients, stack: Stack): Promise<Pa
   const { creator, seats } = clients;
   const room = await json(
     await creator.post('/v1/watch-parties', {
-      data: { visibility: 'unlisted', preset: 'friends', hostAs: 'user', allowGuests: true },
+      data: { visibility: 'unlisted', preset: 'public', hostAs: 'user', allowGuests: true },
     })
   );
   const roomId: string = room.id;

@@ -1,3 +1,4 @@
+import { type DatabaseUnavailable, databaseUnavailable } from '@kit/errors';
 import { andThen, err, fromPromise, map, ok, type Result } from '@kit/result';
 import type {
   DiscoverableRoom,
@@ -17,7 +18,6 @@ import {
   type WatchPartyDiscoveryQuery,
   type WatchPartyRoom,
 } from '@vp/domain';
-import { type DatabaseUnavailable, databaseUnavailable } from '@vp/errors';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { PostgresDatabase } from './types';
 import { listDiscoverableRooms, writeSearchText } from './watch-party-discovery-query';
