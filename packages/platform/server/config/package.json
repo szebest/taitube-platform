@@ -25,7 +25,7 @@
     "@kit/result": "workspace:*"
   },
   "peerDependencies": {
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@kit/testing": "workspace:*",
@@ -35,7 +35,7 @@
     "typescript": "^6.0.3",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "vp": {
     "layer": 4
