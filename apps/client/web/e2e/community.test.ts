@@ -31,7 +31,7 @@ test.describe('community', () => {
     await viewer.put(`/v1/channels/${account.channel.id}/subscription`);
 
     await signIn('viewer');
-    await page.goto(`/channel/${account.channel.id}?tab=posts`);
+    await page.goto(`/channels/${account.channel.id}/posts`);
     await expect(page.getByText(question)).toBeVisible();
     await page.getByRole('button', { name: first }).click();
 
