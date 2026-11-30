@@ -1,3 +1,4 @@
+import type { HealthCheckable } from '@kit/ports';
 import { isOk, type Result } from '@kit/result';
 
 type DependencyCheck = 'ok' | 'failed';

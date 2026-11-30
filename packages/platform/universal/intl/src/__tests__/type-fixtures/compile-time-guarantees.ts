@@ -1,5 +1,5 @@
 import type { FormatKind, KindsMatchUnion, TaggedValue } from '../../format-value';
-import { defineLocales } from '../../locales';
+import { type LocaleDetails, type Locales, defineLocales } from '../../locales';
 import type { OptionKeys } from '../../with-options';
 
 const _complete: KindsMatchUnion<FormatKind, TaggedValue['type']> = true;
@@ -28,3 +28,13 @@ defineLocales({ source: 'de', details: { en: { name: 'English', direction: 'ltr'
 
 // @ts-expect-error a direction is ltr or rtl
 defineLocales({ source: 'en', details: { en: { name: 'English', direction: 'up' } } });
+
+expectTypeOf(locales).toExtend<Locales<'en' | 'he', LocaleDetails>>();
+expectTypeOf(locales.source).toEqualTypeOf<'en' | 'he'>();
+expectTypeOf(locales.isSupported).toEqualTypeOf<(tag: string) => tag is 'en' | 'he'>();
+
+// @ts-expect-error locale details are an object with a name and a direction
+expectTypeOf<Locales<'en', string>>().toBeObject();
+
+// @ts-expect-error a tag is a string
+expectTypeOf<Locales<1, { name: string; direction: 'ltr' }>>().toBeObject();

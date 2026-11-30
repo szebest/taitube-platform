@@ -1,9 +1,10 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import type { Logger } from '@kit/logger';
 import { isErr, ok, type Result } from '@kit/result';
 import type { VoiceGatewayPort, VoiceParticipant } from '@vp/core/ports';
 import { effectivePermissions, parseMemberKey } from '@vp/domain';
 import type { VoiceConfig } from '@vp/env-schema';
-import type { DatabaseUnavailable, VoiceUnavailable } from '@vp/errors';
+import type { VoiceUnavailable } from '@vp/errors';
 import type { PatternHub } from '../../pattern-hub';
 import type { RoomEnvelope } from '../watch-party-broadcaster';
 import type { WatchPartyDeps } from '../watch-party-deps';

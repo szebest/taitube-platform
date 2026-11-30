@@ -17,3 +17,21 @@ server apps and packages: import the unit from here.
 pnpm --filter @kit/primitives typecheck
 pnpm --filter @kit/primitives test
 ```
+
+## 3. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/primitives
+```
+
+Tokens: none.
+
+Registries: none.
+
+```ts
+import { MS_PER_DAY } from '@kit/primitives';
+
+const retentionMs = 30 * MS_PER_DAY;
+```

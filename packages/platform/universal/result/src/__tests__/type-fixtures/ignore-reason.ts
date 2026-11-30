@@ -1,4 +1,4 @@
-import { ignore } from '../../combinators';
+import { type IgnoreReason, ignore } from '../../index';
 import { err } from '../../result';
 
 const failed = err({ code: 'GONE' as const });
@@ -21,3 +21,7 @@ function _notAResult(): void {
   // @ts-expect-error only a Result, settled or pending, is dropped through ignore
   ignore(42, 'a number is not a result');
 }
+
+expectTypeOf<IgnoreReason<'progress is advisory'>>().toEqualTypeOf<'progress is advisory'>();
+expectTypeOf<IgnoreReason<string>>().toBeNever();
+expectTypeOf<IgnoreReason<''>>().toBeNever();

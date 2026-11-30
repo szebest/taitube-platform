@@ -1,8 +1,8 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { andThenAsync, err, isErr, ok, type Result } from '@kit/result';
 import type { createWatchPartyVoiceToken } from '@vp/api-contracts';
 import { requireRoomPermission } from '@vp/domain-rules';
 import {
-  type DatabaseUnavailable,
   type VoiceSpeakersFull,
   type VoiceUnavailable,
   type WatchPartyClosed,

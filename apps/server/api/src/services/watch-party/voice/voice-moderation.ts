@@ -1,7 +1,7 @@
+import type { DatabaseUnavailable } from '@kit/errors';
 import { andThenAsync, type Result } from '@kit/result';
 import { decideMemberAction } from '@vp/domain-rules';
 import type {
-  DatabaseUnavailable,
   VoiceUnavailable,
   WatchPartyNotFound,
   WatchPartyPermissionMissing,

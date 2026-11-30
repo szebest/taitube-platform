@@ -34,3 +34,32 @@ pnpm --filter @kit/permissions typecheck
 pnpm --filter @kit/permissions test
 bun test packages/platform/universal/permissions
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/permissions @casl/ability
+```
+
+Tokens: none. Registries: none. The app passes its rule sets to `createAbilityFactory`.
+
+```ts
+import type { ForcedSubject } from '@casl/ability';
+import { type RuleSet, assertCan, createAbilityFactory } from '@kit/permissions';
+
+type Action = 'read' | 'write';
+type Subjects = 'Note' | ({ authorId: string } & ForcedSubject<'Note'>);
+type Caller = { id: string; role: string } | null;
+
+const readNotes: RuleSet<Action, Subjects, Caller> = (_caller, { can }) => can('read', 'Note');
+const writeOwnNotes: RuleSet<Action, Subjects, Caller> = (caller, { can }) => {
+  if (caller) can('write', 'Note', { authorId: caller.id });
+};
+
+const abilityFor = createAbilityFactory([readNotes, writeOwnNotes]);
+
+const caller = { id: 'u-1', role: 'member' };
+assertCan(abilityFor(caller).can('write', 'Note'), { action: 'write', subject: 'Note', user: caller });
+```

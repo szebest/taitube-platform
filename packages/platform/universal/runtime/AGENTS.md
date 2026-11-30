@@ -33,3 +33,22 @@ pnpm --filter @kit/runtime typecheck
 pnpm --filter @kit/runtime test
 bun test packages/platform/universal/runtime
 ```
+
+## 4. Install and use
+
+Install:
+
+```sh
+pnpm add @kit/runtime
+```
+
+Tokens: declares `Clock`, `Random`, `EnvSource`, `Fetch` and `CookieJar` and consumes none. Registries: none; the entries return providers for the app's `@kit/di` registry.
+
+```ts
+import { createRegistry } from '@kit/di';
+import { Clock } from '@kit/runtime';
+import { nodeRuntime } from '@kit/runtime/node';
+
+const registry = createRegistry().provide(...nodeRuntime({ env: process.env }));
+const clock = registry.get(Clock);
+```
