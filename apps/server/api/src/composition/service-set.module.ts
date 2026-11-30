@@ -1,4 +1,5 @@
 import type { Container } from '@kit/composition';
+import { Adapters } from '@vp/adapters/composition';
 import { registerFailureWords } from './failure-words.module';
 import { Services } from './service-tokens';
 
@@ -102,5 +103,8 @@ export function registerServiceSet(c: Container): Container {
     watchPartyInviteService: c.get(Services.WatchPartyInviteService),
     watchPartyControlsService: c.get(Services.WatchPartyControlsService),
     watchPartySocketService: c.get(Services.WatchPartySocketService),
+    watchPartyVoiceService: c.get(Adapters.Config).voice.enabled
+      ? c.get(Services.WatchPartyVoiceService)
+      : null,
   }));
 }

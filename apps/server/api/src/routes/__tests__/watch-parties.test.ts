@@ -114,7 +114,7 @@ describe('watch party routes', () => {
       expect(res.statusCode).toBe(200);
       expect(res.json()).toMatchObject({
         id,
-        features: { voice: false },
+        features: { voice: true },
         viewer: { memberKey: null, canJoin: 'yes', actions: ['guest', 'sign_in'] },
       });
     });

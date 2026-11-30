@@ -29,6 +29,7 @@ import {
   WEB_VITALS,
   WORKER_HEARTBEAT_INTERVAL_MS,
 } from './tuning';
+import { type VoiceConfig, voiceConfig } from './voice-config';
 import { type WatchPartyConfig, watchPartyConfig } from './watch-party-config';
 
 export type WorkerStageName = AppEnv['WORKER_STAGE'];
@@ -40,9 +41,9 @@ export interface AppConfig {
   kind: AppEnv['ADAPTER_FAMILY'];
   logLevel: string;
   cdn: CdnBase;
-  /** The web app's origin: what oEmbed and webhook payloads link to. */
+  /** The web app's origin: what oEmbed and webhooks link to. */
   webUrl: string;
-  /** The sprite geometry: the thumbnail stage and the card read it. */
+  /** The sprite geometry the stage and the card read. */
   sprite: { intervalSec: number; columns: number; tileWidth: number; tileHeight: number };
   buckets: { raw: string; public: string };
   limits: {
@@ -136,6 +137,7 @@ export interface AppConfig {
   screening: ScreeningConfig;
   live: LiveConfig;
   watchParties: WatchPartyConfig;
+  voice: VoiceConfig;
   worker: {
     stage: WorkerStageName;
     concurrency: number | undefined;
@@ -285,6 +287,7 @@ export function toAppConfig(env: AppEnv): AppConfig {
       maxOpenPerUser: env.WATCH_PARTY_MAX_OPEN_PER_USER,
       guestSalt: env.WATCH_PARTY_GUEST_SALT,
     }),
+    voice: voiceConfig(env),
     worker: {
       stage: env.WORKER_STAGE,
       concurrency: env.WORKER_CONCURRENCY,

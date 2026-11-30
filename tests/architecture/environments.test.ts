@@ -217,7 +217,9 @@ describe('architecture: every cluster environment renders what its file says', (
       }))
   )('lists in $name the exact keys its ExternalSecret materialises', ({ name, env }) => {
     const external = (rendered.get(name) ?? []).find((m) => m.kind === 'ExternalSecret');
-    const keys = (external?.spec?.data ?? []).map((entry) => entry.secretKey).sort();
+    const keys = (external?.spec?.data ?? [])
+      .map((entry) => entry.secretKey)
+      .sort((a, b) => a.localeCompare(b));
 
     expect(
       keys,

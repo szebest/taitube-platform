@@ -129,6 +129,7 @@ describe('apps/server/api/composition: services module', () => {
       'watchPartyRoleService',
       'watchPartyService',
       'watchPartySocketService',
+      'watchPartyVoiceService',
       'webVitalsService',
       'webhookService',
     ]);

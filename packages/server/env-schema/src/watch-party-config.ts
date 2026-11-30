@@ -44,9 +44,9 @@ export interface WatchPartyConfig extends WatchPartyTuning {
   guestSalt: string | undefined;
 }
 
-/** The watch party keys as `toAppConfig` read them, given the tuning. */
+/** The watch party keys as `toAppConfig` reads them, given the tuning. */
 export function watchPartyConfig(
-  keys: Pick<WatchPartyConfig, 'maxMembers' | 'maxOpenPerUser' | 'guestSalt'>
+  env: Pick<WatchPartyConfig, 'maxMembers' | 'maxOpenPerUser' | 'guestSalt'>
 ): WatchPartyConfig {
-  return { ...keys, ...WATCH_PARTY };
+  return { ...env, ...WATCH_PARTY };
 }

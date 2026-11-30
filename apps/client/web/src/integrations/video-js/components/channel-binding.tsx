@@ -5,13 +5,16 @@ import { usePlayerState } from '../hooks/use-player-state';
 
 export function ChannelBinding({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   const channel = useOfferedPlayerChannel();
-  const { seek, requestPictureInPicture, exitPictureInPicture } = usePlayerCommands();
+  const { seek, requestPictureInPicture, exitPictureInPicture, setVolume } = usePlayerCommands();
   const fullscreen = usePlayerState((state) => state.fullscreen);
   const captionTrackId = usePlayerState((state) => state.activeCaptionTrack?.id ?? null);
   const canPictureInPicture = usePlayerState((state) => state.canPictureInPicture);
   const pictureInPicture = usePlayerState((state) => state.pictureInPicture);
+  const volume = usePlayerState((state) => state.volume);
 
   useEffect(() => channel?.attach(seek), [channel, seek]);
+  useEffect(() => channel?.attachVolume(setVolume), [channel, setVolume]);
+  useEffect(() => channel?.publishVolume(volume), [channel, volume]);
 
   useEffect(() => {
     const video = videoRef.current;
