@@ -16,7 +16,9 @@ const { dt, createI18n } = defineEngine({
   params: defineParams(['count'] as const),
 });
 
-const source = { videos: { title: dt('Videos') } } as const;
+const source = {
+  videos: { title: dt('Videos'), views: dt('{count:number}') },
+} as const;
 const otherSource = { comments: { title: dt('Comments') } } as const;
 
 const videos = createReactI18n(createI18n<typeof source>());
@@ -52,3 +54,12 @@ expectTypeOf<TranslatorProviderProps<typeof source>['children']>().toEqualTypeOf
 
 // @ts-expect-error the catalogue shape is required
 expectTypeOf<TranslatorProviderProps>().toBeObject();
+
+const { Message } = videos;
+
+void Message({ id: 'videos.title', args: {} });
+void Message({ id: 'videos.views', args: { count: 2 } });
+// @ts-expect-error the placeholder's argument is missing
+void Message({ id: 'videos.views', args: {} });
+// @ts-expect-error a key of another app's catalogue
+void Message({ id: 'comments.title', args: {} });

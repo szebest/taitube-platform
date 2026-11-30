@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- `MoreDisclosure`: inline text that opens a popover on click, tap, keyboard focus and a resting mouse (`pointerType`
+  mouse only, after `openDelay`), and closes on Escape, an outside press, blur and the mouse leaving. It prints no
+  words: its trigger text and content come from the caller.
+
 ## 0.5.0
 
 - `./contract` exports `describeAppearanceRegistryContract`, `AppearanceRegistrySubject` and `MakeAppearanceRegistry`; vitest is a peer.

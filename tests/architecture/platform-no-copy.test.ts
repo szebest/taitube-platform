@@ -32,6 +32,29 @@ const isSentence = (text: string): boolean =>
   !isClassList(text) &&
   (/\p{L}{2,}\s+\p{L}+/u.test(text) || /\p{L}[.!?\u2026]$/u.test(text.trim()));
 
+const isBranchCopy = (node: ts.Node): boolean =>
+  ts.isStringLiteralLike(node) && node.text.includes('{?}') && /\p{L}/u.test(node.text);
+
+const DISCRIMINANT_PROPERTIES: ReadonlySet<string> = new Set(['type', 'kind', 'name', 'more']);
+
+function isUsedAsText(node: ts.Node): boolean {
+  const { parent } = node;
+  if (ts.isReturnStatement(parent)) return true;
+  if (ts.isCallExpression(parent)) {
+    return (
+      ts.isPropertyAccessExpression(parent.expression) && parent.expression.name.text === 'join'
+    );
+  }
+  if (ts.isVariableDeclaration(parent)) return parent.initializer === node;
+  if (ts.isBinaryExpression(parent)) return parent.operatorToken.kind === ts.SyntaxKind.PlusToken;
+  if (!ts.isPropertyAssignment(parent)) return false;
+  const name = propertyName(parent.name);
+  return name !== undefined && !DISCRIMINANT_PROPERTIES.has(name);
+}
+
+const isConnectorWord = (node: ts.Node): boolean =>
+  ts.isStringLiteralLike(node) && /^\s*(?:more|and)\s*$/i.test(node.text) && isUsedAsText(node);
+
 function textOf(node: ts.Node): string | undefined {
   if (ts.isStringLiteralLike(node)) return node.text;
   if (ts.isTemplateExpression(node)) {
@@ -81,6 +104,8 @@ function copyIn(file: string, source: string): string[] {
       found.push(`${file}: JSX text ${node.text.trim()}`);
     }
     if (value !== undefined && isSentence(value)) found.push(`${file}: copy ${value}`);
+    if (isBranchCopy(node)) found.push(`${file}: plural branch ${node.getText()}`);
+    if (isConnectorWord(node)) found.push(`${file}: connector word ${node.getText()}`);
     ts.forEachChild(node, visit);
   };
   visit(parseSource(file, source));
@@ -127,6 +152,9 @@ describe('architecture: platform packages ship no copy', () => {
       source: "export const a = { label: 're-upload the file' };",
     },
     { shape: 'a label property', source: "export const a = { label: 'Sign in to continue' };" },
+    { shape: 'a lone more literal', source: "export const a = { suffix: 'more' };" },
+    { shape: 'a lone and literal', source: "export const a = names.join(' and ');" },
+    { shape: 'a plural branch', source: "export const more = { other: 'and {?} more' };" },
     { shape: 'a title property', source: "export const a = { title: 'Something went wrong.' };" },
     {
       shape: 'a message template',
@@ -143,6 +171,9 @@ describe('architecture: platform packages ship no copy', () => {
     },
     { shape: 'a token', source: "export const a = { label: 'player.close', title: 'close' };" },
     { shape: 'a constant', source: "export const a = { message: 'MISSING_PROVIDER' };" },
+    { shape: 'a more discriminant', source: "export const a = { type: 'more' };" },
+    { shape: 'a word that only contains more', source: "export const a = { key: 'moreItems' };" },
+    { shape: 'the count token', source: "const COUNT = '{?}';" },
     {
       shape: 'a sentence under another property',
       source: "export const a = { note: 'Not shown to users' };",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Breaking: `AccountMenu.Trigger`, `ActingAs.Avatar` and `IdentityRow.Avatar` take `initials` instead of `name`: the caller renders the `initials` kind of `@kit/intl`, so the monogram follows the viewer's language and whole graphemes.
+
 ## 0.4.0
 
 - `TimelineRangeEditor`, `TimelineControl`, `RangeControl`, `PositionControl`, `TimelineMarker` and `TimelineRange`: a range or a position over a video's frames, moved from the studio's kit since web draws it too.

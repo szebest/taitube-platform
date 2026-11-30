@@ -92,7 +92,7 @@ function duplicatedModules(chunks: readonly BundledChunk[]): string[] {
   }
   return [...owners]
     .filter(([, files]) => files.length > 1)
-    .map(([id, files]) => `${id} is bundled into ${files.join(' and ')}`);
+    .map(([id, files]) => `${id} is bundled into ${files.join(', ')}`);
 }
 
 const LAZY_VENDOR_CHUNKS = ['vendor-player', 'vendor-charts'];

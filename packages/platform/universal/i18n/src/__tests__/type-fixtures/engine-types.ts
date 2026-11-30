@@ -13,9 +13,9 @@ import type {
   Fails,
   I18n,
   IsCamelCase,
-  Kind,
   Message,
   MessageFailure,
+  MessageKind,
   MessageKey,
   NeedsConfig,
   ParseTemplate,
@@ -125,13 +125,16 @@ expectTypeOf(engine.defineCatalogue<Source>()).toEqualTypeOf<
 >();
 
 expectTypeOf<EntryOf<'number'>>().not.toEqualTypeOf<EntryOf<'plural'>>();
-expectTypeOf<Kind<'money', 'optional', number, { currency: string }>['types']>().toEqualTypeOf<
-  { readonly arg: number; readonly options: { currency: string } } | undefined
->();
-expectTypeOf<(typeof builtInKinds)[number]>().toExtend<Kind>();
+expectTypeOf<
+  MessageKind<'money', 'optional', number, { currency: string }>['config']
+>().toEqualTypeOf<'optional'>();
+expectTypeOf<
+  MessageKind<'money', 'optional', number, { currency: string }>['name']
+>().toEqualTypeOf<'money'>();
+expectTypeOf<(typeof builtInKinds)[number]>().toExtend<MessageKind>();
 
 expectTypeOf<MessageKey<Source>>().toEqualTypeOf<
-  'videos.views' | 'videos.categories' | 'videos.state' | 'errors.forbidden'
+  'videos.views' | 'videos.categories' | 'videos.genres' | 'videos.state' | 'errors.forbidden'
 >();
 expectTypeOf<ArgsOf<Source, 'videos.views'>>().toEqualTypeOf<{ readonly count: number }>();
 expectTypeOf<ArgsOf<Source, 'errors.forbidden'>>().toEqualTypeOf<Record<never, never>>();

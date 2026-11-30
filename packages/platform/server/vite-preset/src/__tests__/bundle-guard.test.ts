@@ -180,7 +180,7 @@ describe('@kit/vite-preset: bundle budget and vendor chunks', () => {
     const b = chunk('assets/b.js', [react, '/repo/packages/platform/client/ui/src/button.tsx']);
 
     expect(bundleViolations([entry, watch, a, b], {})).toEqual([
-      `${react} is bundled into assets/a.js and assets/b.js`,
+      `${react} is bundled into assets/a.js, assets/b.js`,
     ]);
   });
 
