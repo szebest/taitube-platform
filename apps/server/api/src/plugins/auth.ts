@@ -125,6 +125,15 @@ async function identify(
   return ok({ id: sub, role: parseRole(role ?? 'user'), ...(email ? { email } : {}) });
 }
 
+function internalRoutes(): ReadonlySet<string> {
+  return new Set(
+    Object.values(contracts)
+      .flatMap((group) => Object.values(group).filter(isEndpoint))
+      .filter((endpoint) => endpoint.internal === true)
+      .map((endpoint) => endpointKey(endpoint.method, endpoint.path))
+  );
+}
+
 /** The routes whose contract accepts a party credential; on any other it is never read. */
 function partyGuestRoutes(): ReadonlySet<string> {
   return new Set(
@@ -168,6 +177,7 @@ async function authPlugin(app: FastifyInstance, options: AuthPluginOptions): Pro
   app.decorateRequest('party', null);
   app.decorateRequest('actingChannel', null);
   const partyRoutes = partyGuestRoutes();
+  const internal = internalRoutes();
   const scopes = routeScopes();
 
   /**
@@ -194,6 +204,8 @@ async function authPlugin(app: FastifyInstance, options: AuthPluginOptions): Pro
   }
 
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
+    if (internal.has(endpointKey(request.method, request.routeOptions.url ?? ''))) return;
+
     const identified = await identify(request, options);
     if (isErr(identified)) return refuse(reply, request, identified);
 
