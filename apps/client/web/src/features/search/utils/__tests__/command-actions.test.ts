@@ -5,7 +5,10 @@ describe('apps/client/web: command actions', () => {
     expect(APPEARANCE_MODES).toEqual(['system', 'dark', 'light', 'oled']);
   });
 
-  it('plans the history page by its path', () => {
-    expect(PLANNED_PAGES).toEqual([{ id: 'history', path: '/feed/history' }]);
+  it('plans the history and parties pages by their paths', () => {
+    expect(PLANNED_PAGES).toEqual([
+      { id: 'history', path: '/feed/history' },
+      { id: 'parties', path: '/parties' },
+    ]);
   });
 });

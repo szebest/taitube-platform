@@ -59,6 +59,7 @@ export const search = {
     },
   }),
   openHistory: dt('Otwórz historię'),
+  browseParties: dt('Przeglądaj wspólne seanse'),
   uploadVideo: dt('Prześlij film'),
   startParty: dt('Zacznij wspólne oglądanie'),
   joinParty: dt('Dołącz do seansu z linku'),

@@ -11,10 +11,9 @@ import { STUDIO_URL } from '#app/lib/config';
 import { useT } from '#app/lib/messages';
 import { urlModals } from '#app/lib/url-modal/registry';
 
-const ICONS: Record<CommandAction['kind'], IconId> = {
+const ICONS: Record<Exclude<CommandAction['kind'], 'page'>, IconId> = {
   theme: 'moon',
   mode: 'sun',
-  page: 'history',
   studio: 'upload',
   'party-start': 'party',
   'party-join': 'party',
@@ -27,6 +26,11 @@ const KIND_WORD = {
   'party-start': 'party',
   'party-join': 'party',
 } as const satisfies Partial<Record<CommandAction['kind'], string>>;
+
+const PAGE_ICONS: Record<Extract<CommandAction, { kind: 'page' }>['id'], IconId> = {
+  history: 'history',
+  parties: 'party',
+};
 
 export interface PaletteActionItemProps {
   action: CommandAction;
@@ -90,7 +94,7 @@ export function PaletteActionItem({ action }: PaletteActionItemProps) {
     <CommandPalette.Item
       value={`action:${action.kind}:${action.label}`}
       onSelect={run}
-      leading={<Icon name={ICONS[action.kind]} />}
+      leading={<Icon name={action.kind === 'page' ? PAGE_ICONS[action.id] : ICONS[action.kind]} />}
       meta={
         action.kind === 'studio'
           ? undefined

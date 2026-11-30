@@ -46,6 +46,7 @@ export const search = {
     },
   }),
   openHistory: dt('Open History'),
+  browseParties: dt('Browse watch parties'),
   uploadVideo: dt('Upload a video'),
   startParty: dt('Start a watch party'),
   joinParty: dt('Join a party from a link'),

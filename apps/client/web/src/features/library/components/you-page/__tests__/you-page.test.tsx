@@ -27,6 +27,15 @@ describe('apps/client/web: YouPage', () => {
     expect(order).not.toContain(-1);
   });
 
+  it('offers the watch parties row, which the compact tab bar has no room for', async () => {
+    const markup = await renderPage(<YouPage clips={null} />, signedInWithToasts(account()), {
+      queryClient: youCache({ channelId: account().channel.id }),
+    });
+
+    expect(markup).toContain('href="/parties"');
+    expect(markup).toContain('Watch parties');
+  });
+
   it('holds the place of the shelves while they load', async () => {
     const markup = await renderPage(<YouPageSkeleton />, signedInWithToasts());
 

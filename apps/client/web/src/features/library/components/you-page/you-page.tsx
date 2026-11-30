@@ -1,4 +1,6 @@
 import { PageHeader, ShelfSkeleton } from '@kit/components';
+import { Button, Icon } from '@kit/ui';
+import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useT } from '#app/lib/messages';
 import { FollowingShelf } from '../following-shelf/following-shelf';
@@ -27,6 +29,12 @@ export function YouPage({ clips }: YouPageProps) {
           <h1>{tOr('library.youTitle', {}, '')}</h1>
         </PageHeader.Title>
       </PageHeader.Root>
+      <Button asChild variant="soft" tone="neutral" className="self-start medium:hidden">
+        <Link to="/parties">
+          <Icon name="party" />
+          {tOr('shell.parties', {}, '')}
+        </Link>
+      </Button>
       <HistoryShelf />
       <WatchLaterShelf />
       <PinnedShelves />
