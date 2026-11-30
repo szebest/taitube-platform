@@ -3,7 +3,7 @@ import type { ChannelPageDraftView } from '@vp/api-contracts';
 import type { ChannelLayout } from '@vp/domain';
 import { ErrorCodes } from '@vp/errors';
 import { failureCode, useApi } from '@vp/queries';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { type LayoutProblem, layoutProblem } from '../utils/layout-problem';
 import { useSaveDraft } from './use-page-mutations';
 
@@ -37,18 +37,30 @@ export function useDraftEditor(initial: ChannelPageDraftView): DraftEditor {
   const dirty = document !== saved;
   const blocked = conflict || problem !== null || save.isError;
 
-  const saveAt = (at: number, next?: (version: number) => void) =>
-    save.mutate(
-      { document, version: at },
-      {
-        onSuccess: (draft) => {
-          setVersion(draft.version);
-          setSaved(document);
-          next?.(draft.version);
-        },
-        onError: (error) => setConflict(failureCode(error) === ErrorCodes.VERSION_CONFLICT),
+  const inflight = useRef<{ saved: Promise<number | null>; document: ChannelLayout } | null>(null);
+
+  const saveAt = (at: number) => {
+    const edited = document;
+    const request = save.mutateAsync({ document: edited, version: at }).then(
+      (draft) => {
+        setVersion(draft.version);
+        setSaved(edited);
+        return draft.version;
+      },
+      (error) => {
+        setConflict(failureCode(error) === ErrorCodes.VERSION_CONFLICT);
+        return null;
       }
     );
+    const attempt = { saved: request, document: edited };
+    inflight.current = attempt;
+    void request.then(() => {
+      if (inflight.current === attempt) {
+        inflight.current = null;
+      }
+    });
+    return request;
+  };
 
   const autosave = useEffectEvent((edited: ChannelLayout) => {
     if (edited === document) {
@@ -71,12 +83,17 @@ export function useDraftEditor(initial: ChannelPageDraftView): DraftEditor {
     setDocument(next);
   };
 
-  const saveThen = (next?: (version: number) => void) => {
-    if (dirty) {
-      saveAt(version, next);
+  const saveThen = async (next?: (version: number) => void) => {
+    const pending = inflight.current;
+    const at = pending ? await pending.saved : version;
+    if (at === null) {
       return;
     }
-    next?.(version);
+    const stale = pending ? pending.document !== document : dirty || version === 0;
+    const result = stale ? await saveAt(at) : at;
+    if (result !== null) {
+      next?.(result);
+    }
   };
 
   const reload = () =>

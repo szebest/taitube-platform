@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { standardChannelLayout } from '@vp/domain';
 import { stubRowGeometry } from '#app/__tests__/row-geometry';
 import { renderPageBuilder } from '#app/features/page-builder/__tests__/render-page-builder';
 
@@ -32,6 +33,34 @@ describe('apps/client/studio: page builder', () => {
     await waitFor(() =>
       expect(requests.saved.at(-1)?.document.tabs[0]).toMatchObject({
         sections: [{ id: 'latest' }, { id: 'start-here' }],
+      })
+    );
+  });
+
+  it('hides a section that is shown only until a date, instead of showing it again', async () => {
+    const document = standardChannelLayout();
+    const [home] = document.tabs;
+    if (home?.kind !== 'home') {
+      throw new Error('the standard layout starts with the home tab');
+    }
+    const sections = home.sections.map((section) =>
+      section.id === 'latest'
+        ? { ...section, visibility: { ...section.visibility, to: '2099-01-01T00:00:00.000Z' } }
+        : section
+    );
+    const { user, requests } = await renderPageBuilder({
+      document: { ...document, tabs: [{ ...home, sections }, ...document.tabs.slice(1)] },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Hide Latest uploads' }));
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    await waitFor(() =>
+      expect(requests.saved.at(-1)?.document.tabs[0]).toMatchObject({
+        sections: [
+          { id: 'start-here' },
+          { id: 'latest', visibility: { to: '1970-01-01T00:00:00.000Z' } },
+        ],
       })
     );
   });

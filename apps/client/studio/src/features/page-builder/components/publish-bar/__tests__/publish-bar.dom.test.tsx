@@ -33,6 +33,26 @@ describe('apps/client/studio: publish bar', () => {
     expect(await screen.findByText('Page published')).toBeInTheDocument();
   });
 
+  it('publishes under the version of the autosave still in flight, not the one it read', async () => {
+    const { user, requests } = await renderPageBuilder({ version: 4, slowSave: true });
+
+    await renameVideosTab(user, 'Clips');
+    await screen.findByText('Saving...', undefined, { timeout: 5000 });
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(requests.published).toEqual([{ version: 5 }]));
+    expect(requests.saved).toHaveLength(1);
+  });
+
+  it('saves a draft that was never saved before it publishes, under the version that save returned', async () => {
+    const { user, requests } = await renderPageBuilder();
+
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(requests.published).toEqual([{ version: 1 }]));
+    expect(requests.saved.map(({ version }) => version)).toEqual([0]);
+  });
+
   it('offers to reload or overwrite after a conflict, and overwriting saves on the newest version', async () => {
     const { user, requests } = await renderPageBuilder({ version: 1, conflict: true });
 

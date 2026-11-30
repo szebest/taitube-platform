@@ -15,6 +15,7 @@ import {
 import { type ChannelLayout, standardChannelLayout } from '@vp/domain';
 import { ErrorCodes } from '@vp/errors';
 import { channel, mockEndpoint, problemReply } from '@vp/web-testing';
+import { delay } from 'msw';
 import { HttpResponse } from 'msw/http';
 
 export const REVISION_IDS = [
@@ -28,6 +29,7 @@ export interface PageState {
   document: ChannelLayout;
   version: number;
   conflict: boolean;
+  slowSave: boolean;
   revisions: ChannelPageRevisionPageView['items'];
   scheduled: { id: string; publishAt: string }[];
 }
@@ -52,6 +54,7 @@ export function servePage(initial: Partial<PageState> = {}) {
     document: standardChannelLayout(),
     version: 0,
     conflict: false,
+    slowSave: false,
     revisions: [revision(0, 2), revision(1, 1)],
     scheduled: [],
     ...initial,
@@ -77,6 +80,9 @@ export function servePage(initial: Partial<PageState> = {}) {
     mockEndpoint(saveChannelPageDraft, async ({ request }) => {
       const body = await request.json();
       requests.saved.push(body);
+      if (state.slowSave) {
+        await delay(300);
+      }
       if (state.conflict) {
         state.conflict = false;
         state.version += 1;

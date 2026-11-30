@@ -10,7 +10,6 @@ export const SOURCE_CHOICES = [
   'playlists',
   'start_here',
 ] as const;
-type SourceChoice = (typeof SOURCE_CHOICES)[number];
 
 export const LAYOUT_CHOICES = ['shelf', 'grid', 'list', 'hero', 'masonry'] as const;
 export type LayoutChoice = (typeof LAYOUT_CHOICES)[number];

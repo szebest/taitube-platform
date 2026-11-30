@@ -11,6 +11,7 @@ import {
   duplicateSection,
   duplicateTab,
   isPinnedTab,
+  isSectionHidden,
   removeSection,
   removeTab,
   reorderSections,
@@ -133,7 +134,7 @@ export function PageBuilder({ draft }: PageBuilderProps) {
             onReorder={(order) => edit(reorderSections(layout, tab.id, order))}
             onOpen={setSectionId}
             onToggleHidden={(section) =>
-              edit(setSectionHidden(layout, section.id, section.visibility.to === null))
+              edit(setSectionHidden(layout, section.id, !isSectionHidden(section)))
             }
             onDuplicate={(id) => edit(duplicateSection(layout, id))}
             onDelete={(id) => edit(removeSection(layout, id))}
