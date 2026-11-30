@@ -4,6 +4,7 @@ export const videoToolErrors = {
   revisionNotFound: dt('Ta wersja filmu nie istnieje.'),
   correctionNotFound: dt('Ta korekta nie istnieje.'),
   correctionLimit: dt('Ten film ma już maksymalną liczbę korekt.'),
+  videoScheduleInvalid: dt('Wybierz przyszły termin i widoczność wyższą niż obecna.'),
   shareLinkNotFound: dt('Ten link udostępniania nie istnieje.'),
   shareLinkExpired: dt(
     'Ten link udostępniania wygasł lub został unieważniony. Poproś twórcę o nowy.'

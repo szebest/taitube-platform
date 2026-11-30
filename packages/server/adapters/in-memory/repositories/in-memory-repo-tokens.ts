@@ -55,6 +55,7 @@ import type { InMemoryVideoCorrectionRepository } from './in-memory-video-correc
 import type { InMemoryVideoExperimentRepository } from './in-memory-video-experiment-repository';
 import type { InMemoryVideoGenerationRepository } from './in-memory-video-generation-repository';
 import type { InMemoryVideoPasswordRepository } from './in-memory-video-password-repository';
+import type { InMemoryVideoPublishScheduleRepository } from './in-memory-video-publish-schedule-repository';
 import type { InMemoryVideoReactionRepository } from './in-memory-video-reaction-repository';
 import type { InMemoryVideoRepository } from './in-memory-video-repository';
 import type { InMemoryVideoStudioRepository } from './in-memory-video-studio-repository';
@@ -114,6 +115,7 @@ export const Repo = {
   videoCorrections: token<InMemoryVideoCorrectionRepository>('videoCorrections'),
   shareLinks: token<InMemoryShareLinkRepository>('shareLinks'),
   videoPasswords: token<InMemoryVideoPasswordRepository>('videoPasswords'),
+  videoPublishSchedules: token<InMemoryVideoPublishScheduleRepository>('videoPublishSchedules'),
   videoExperiments: token<InMemoryVideoExperimentRepository>('videoExperiments'),
   videoGenerations: token<InMemoryVideoGenerationRepository>('videoGenerations'),
   channelFeatured: token<InMemoryChannelFeaturedRepository>('channelFeatured'),

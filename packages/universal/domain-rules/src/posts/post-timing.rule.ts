@@ -1,5 +1,6 @@
-import { type Result, err, ok } from '@kit/result';
+import { type Result, err, isOk, ok } from '@kit/result';
 import { type PostStatus, isPostPublished } from '@vp/domain';
+import { decideScheduleTime } from '../schedules/schedule-time.rule';
 import { type PostScheduleInvalid, postScheduleInvalid } from './failures';
 
 export type PostTiming =
@@ -40,7 +41,7 @@ export function decidePostTiming(
     case 'draft':
       return ok({ status: 'draft', publishAt: null });
     case 'schedule':
-      return timing.publishAt > now
+      return isOk(decideScheduleTime({ publishAt: timing.publishAt, now }))
         ? ok({ status: 'scheduled', publishAt: timing.publishAt })
         : err(postScheduleInvalid('in_past'));
   }

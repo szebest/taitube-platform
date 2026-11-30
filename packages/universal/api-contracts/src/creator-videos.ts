@@ -7,6 +7,7 @@ import { CursorSchema, PageLimitSchema } from './pagination';
 import {
   TitleFilterSchema,
   VideoIdParamSchema,
+  VideoPublishScheduleSchema,
   VideoSchema,
   VideoStatusSchema,
   VideoSummarySchema,
@@ -62,6 +63,9 @@ const CreatorVideoSchema = VideoSummarySchema.extend({
   commentsCount: z.number().int().nonnegative().describe('Comments on the video'),
   tags: z.array(z.string()).describe('Tags the creator set'),
   commentsEnabled: z.boolean().describe('false when comments are turned off for this video'),
+  publishSchedule: VideoPublishScheduleSchema.nullable().describe(
+    'The pending or failed schedule of the video, null when it has none'
+  ),
 });
 
 const CreatorLibraryResponseSchema = z.object({

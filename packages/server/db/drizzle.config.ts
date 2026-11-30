@@ -34,6 +34,7 @@ export default defineConfig({
     './src/account-audit-schema.ts',
     './src/video-access-schema.ts',
     './src/video-pipeline-schema.ts',
+    './src/video-schedule-schema.ts',
   ],
   out: './drizzle',
   dialect: 'postgresql',

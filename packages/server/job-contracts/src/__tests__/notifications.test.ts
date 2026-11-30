@@ -27,6 +27,7 @@ import {
   postSubscribersOutbox,
   subscribersOutbox,
   transitionNotificationJobs,
+  scheduleNotificationJobs,
   visibilityNotificationJobs,
 } from '../notifications';
 import { NOTIFY_PLAYLIST_INVITE, NOTIFY_PLAYLIST_UPDATE } from '../playlist-notifications';
@@ -218,4 +219,14 @@ describe('job-contracts: notification jobs', () => {
       );
     }
   );
+
+  it.each([
+    { status: 'published', jobIds: [`${VIDEO_ID}--${NOTIFY_PROCESSING}--scheduled`] },
+    { status: 'failed', jobIds: [`${VIDEO_ID}--${NOTIFY_PROCESSING}--schedule_failed`] },
+    { status: 'skipped', jobIds: [] },
+  ] as const)('a $status schedule tells the owner $jobIds', ({ status, jobIds }) => {
+    const enqueued = scheduleNotificationJobs(VIDEO_ID, status);
+
+    expect(enqueued.map((job) => job.payload.job.opts.jobId)).toEqual(jobIds);
+  });
 });

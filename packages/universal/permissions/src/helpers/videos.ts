@@ -42,6 +42,18 @@ export function canUpdateVideo({
   return ability.can('update', videoSubject);
 }
 
+export function canScheduleVideo({
+  user,
+  video,
+}: {
+  user: UserContext | null;
+  video?: VideoResource;
+}): boolean {
+  if (!user) return false;
+  const videoSubject = toVideoSubject(video);
+  return getUserPermissions(user).can('schedule', videoSubject ?? 'Video');
+}
+
 export function canDeleteVideo({
   user,
   video,

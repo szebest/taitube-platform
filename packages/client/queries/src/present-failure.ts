@@ -134,6 +134,7 @@ function kindOf(code: ErrorCode): ErrorStateKind {
     case ErrorCodes.NO_AUDIO_STREAM:
     case ErrorCodes.CAPTION_TRACK_LIMIT:
     case ErrorCodes.CORRECTION_LIMIT:
+    case ErrorCodes.VIDEO_SCHEDULE_INVALID:
     case ErrorCodes.SHARE_LINK_EXPIRED:
     case ErrorCodes.SHARE_LINK_LIMIT:
     case ErrorCodes.VIDEO_PASSWORDS_OFF:

@@ -31,6 +31,7 @@ export type AppAction =
   | 'update'
   | 'delete'
   | 'publish'
+  | 'schedule'
   | 'moderate'
   | 'appeal'
   | 'react'

@@ -31,6 +31,8 @@ export function defineVideoRules(
 
     can('update', 'Video', { ownerId: user.id });
     cannot('update', 'Video', 'visibility', { ownerId: user.id, status: 'REJECTED' });
+    can('schedule', 'Video', { ownerId: user.id });
+    cannot('schedule', 'Video', { ownerId: user.id, status: 'REJECTED' });
     can('delete', 'Video', { ownerId: user.id });
 
     can('appeal', 'Video', { ownerId: user.id, status: 'HELD' });
@@ -52,6 +54,8 @@ export function defineVideoRules(
   if (editable) {
     can('update', 'Video', { channelId: editable });
     cannot('update', 'Video', 'visibility', { channelId: editable, status: 'REJECTED' });
+    can('schedule', 'Video', { channelId: editable });
+    cannot('schedule', 'Video', { channelId: editable, status: 'REJECTED' });
   }
 
   const deletable = channelsWith(user, 'video.delete');

@@ -1,5 +1,7 @@
 import {
   EXPERIMENT_VARIANT_IDS,
+  PUBLISH_SCHEDULE_FAILURES,
+  PUBLISH_SCHEDULE_TARGETS,
   VIDEO_FORMATS,
   VIDEO_STATUSES,
   VIDEO_VISIBILITIES,
@@ -18,6 +20,27 @@ export const VideoFormatSchema = z
   .describe('standard, or short for a portrait video of at most three minutes');
 
 export const VideoVisibilitySchema = z.enum(VIDEO_VISIBILITIES).describe('Access visibility level');
+
+export const PublishScheduleTargetSchema = z
+  .enum(PUBLISH_SCHEDULE_TARGETS)
+  .describe('The visibility the video takes when its schedule comes due');
+
+export const VideoPublishScheduleSchema = z
+  .object({
+    publishAt: z.string().describe('ISO 8601 time the video is due to change visibility'),
+    visibility: PublishScheduleTargetSchema,
+    status: z
+      .enum(['pending', 'failed'])
+      .describe('pending while it waits, failed when the video could not go out at its time'),
+    reason: z
+      .enum(PUBLISH_SCHEDULE_FAILURES)
+      .nullable()
+      .describe('Why a failed schedule did not publish; null while pending'),
+  })
+  .meta({
+    id: 'VideoPublishSchedule',
+    description: 'A scheduled visibility change of a video, shown to those who may edit it',
+  });
 
 export const TitleFilterSchema = z
   .string()
@@ -134,6 +157,9 @@ export const VideoSchema = z.object({
     .optional()
     .describe('The share link this read was let through by; the player beacon carries it'),
   experiment: ExperimentTagSchema.optional(),
+  publishSchedule: VideoPublishScheduleSchema.nullable()
+    .optional()
+    .describe('The pending or failed schedule; set only when the caller may edit the video'),
   channel: ChannelCardSchema.nullable()
     .optional()
     .describe('The owner channel; set when one video is read, absent on the studio writes'),

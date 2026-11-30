@@ -57,6 +57,7 @@ export * from './video-chapter-repository';
 export * from './video-correction-repository';
 export * from './share-link-repository';
 export * from './video-password-repository';
+export * from './video-publish-schedule-repository';
 export * from './video-experiment-repository';
 export * from './video-generation-repository';
 export * from './pick-repository';

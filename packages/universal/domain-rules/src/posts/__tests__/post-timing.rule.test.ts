@@ -1,5 +1,6 @@
 import { isErr, isOk } from '@kit/result';
 import { ErrorCodes } from '@vp/errors';
+import { SCHEDULE_CLOCK_SKEW_MS } from '../../schedules/schedule-time.rule';
 import { type PostTiming, decidePostTiming } from '../post-timing.rule';
 import { NOW } from './poll-fixtures';
 
@@ -23,6 +24,12 @@ describe('@vp/domain-rules: decidePostTiming', () => {
       current: null,
       timing: { mode: 'draft' },
       expected: { status: 'draft', publishAt: null },
+    },
+    {
+      name: 'a schedule of exactly now, inside the clock skew',
+      current: 'draft',
+      timing: { mode: 'schedule', publishAt: NOW },
+      expected: { status: 'scheduled', publishAt: NOW },
     },
     {
       name: 'a new schedule',
@@ -61,15 +68,9 @@ describe('@vp/domain-rules: decidePostTiming', () => {
     reason: string;
   }>([
     {
-      name: 'a schedule in the past',
+      name: 'a schedule past the clock skew',
       current: null,
-      timing: { mode: 'schedule', publishAt: new Date(NOW.getTime() - 1) },
-      reason: 'in_past',
-    },
-    {
-      name: 'a schedule of exactly now',
-      current: 'draft',
-      timing: { mode: 'schedule', publishAt: NOW },
+      timing: { mode: 'schedule', publishAt: new Date(NOW.getTime() - SCHEDULE_CLOCK_SKEW_MS - 1) },
       reason: 'in_past',
     },
     {

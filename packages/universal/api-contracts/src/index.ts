@@ -66,6 +66,7 @@ import * as uploads from './uploads';
 import * as videoAccess from './video-access';
 import * as videoExperiments from './video-experiments';
 import * as videoPipeline from './video-pipeline';
+import * as videoPublishSchedule from './video-publish-schedule';
 import * as videoTools from './video-tools';
 import * as videos from './videos';
 import * as viewerActivity from './viewer-activity';
@@ -157,6 +158,7 @@ export * from './video-resource';
 export * from './video-access';
 export * from './video-experiments';
 export * from './video-pipeline';
+export * from './video-publish-schedule';
 export * from './video-tools';
 export * from './videos';
 export * from './viewer-activity';
@@ -240,6 +242,7 @@ export const contracts = {
   videoAccess,
   videoExperiments,
   videoPipeline,
+  videoPublishSchedule,
   videoTools,
   videos,
   viewerActivity,

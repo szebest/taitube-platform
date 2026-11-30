@@ -7,6 +7,7 @@ import type { InMemoryVideoCorrectionRepository } from './in-memory-video-correc
 import type { InMemoryVideoExperimentRepository } from './in-memory-video-experiment-repository';
 import type { InMemoryVideoGenerationRepository } from './in-memory-video-generation-repository';
 import type { InMemoryVideoPasswordRepository } from './in-memory-video-password-repository';
+import type { InMemoryVideoPublishScheduleRepository } from './in-memory-video-publish-schedule-repository';
 import type { InMemoryVideoThreadRepository } from './in-memory-video-thread-repository';
 import { InMemoryWatchPartyRepositories } from './in-memory-watch-party-repositories';
 
@@ -16,6 +17,7 @@ export class InMemoryVideoToolsRepositories extends InMemoryWatchPartyRepositori
   readonly videoCorrections: InMemoryVideoCorrectionRepository;
   readonly shareLinks: InMemoryShareLinkRepository;
   readonly videoPasswords: InMemoryVideoPasswordRepository;
+  readonly videoPublishSchedules: InMemoryVideoPublishScheduleRepository;
   readonly videoExperiments: InMemoryVideoExperimentRepository;
   readonly videoGenerations: InMemoryVideoGenerationRepository;
   readonly videoThreads: InMemoryVideoThreadRepository;
@@ -27,6 +29,7 @@ export class InMemoryVideoToolsRepositories extends InMemoryWatchPartyRepositori
     this.videoCorrections = c.get(Repo.videoCorrections);
     this.shareLinks = c.get(Repo.shareLinks);
     this.videoPasswords = c.get(Repo.videoPasswords);
+    this.videoPublishSchedules = c.get(Repo.videoPublishSchedules);
     this.videoExperiments = c.get(Repo.videoExperiments);
     this.videoGenerations = c.get(Repo.videoGenerations);
     this.videoThreads = c.get(Repo.videoThreads);
