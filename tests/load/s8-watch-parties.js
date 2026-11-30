@@ -16,7 +16,7 @@ import http from 'k6/http';
 import { Counter, Rate, Trend } from 'k6/metrics';
 import { WebSocket } from 'k6/websockets';
 
-const API_URLS = (__ENV.API_URLS || 'http://localhost:3000,http://localhost:3001').split(',');
+const API_URLS = (__ENV.API_URLS || 'http://localhost:3000,http://localhost:3002').split(',');
 const PROM = __ENV.PROM_URL || 'http://localhost:9090';
 const ROOMS = Number(__ENV.ROOMS || 200);
 const ROOM_SIZE = Number(__ENV.ROOM_SIZE || 25);
@@ -24,6 +24,7 @@ const CEILING = Number(__ENV.CEILING || 200);
 const DURATION_S = Number(__ENV.DURATION_S || 600);
 const TOKENS = JSON.parse(open(__ENV.TOKENS_FILE || './s8-tokens.json'));
 const MEMBERS = ROOMS * ROOM_SIZE + CEILING;
+const SETUP_BATCH = 20;
 
 const stateLatency = new Trend('s8_command_to_state_ms', true);
 const rolesLatency = new Trend('s8_role_change_to_roles_ms', true);
@@ -72,11 +73,11 @@ function forwardedFor(vu) {
 }
 
 export function setup() {
-  const rooms = [];
+  const requests = [];
   for (let room = 0; room <= ROOMS; room += 1) {
-    const owner = TOKENS[room * ROOM_SIZE];
-    const created = http.post(
-      `${API_URLS[0]}/v1/watch-parties`,
+    requests.push([
+      'POST',
+      `${API_URLS[room % API_URLS.length]}/v1/watch-parties`,
       JSON.stringify({
         visibility: 'unlisted',
         preset: 'friends',
@@ -84,10 +85,15 @@ export function setup() {
         allowGuests: true,
         name: room === ROOMS ? 's8 ceiling room' : `s8 room ${room}`,
       }),
-      { headers: bearer(owner) }
-    );
-    check(created, { 'room created': (r) => r.status === 201 });
-    rooms.push(created.json('id'));
+      { headers: bearer(TOKENS[room * ROOM_SIZE]) },
+    ]);
+  }
+  const rooms = [];
+  for (let first = 0; first < requests.length; first += SETUP_BATCH) {
+    for (const created of http.batch(requests.slice(first, first + SETUP_BATCH))) {
+      check(created, { 'room created': (r) => r.status === 201 });
+      rooms.push(created.json('id'));
+    }
   }
   return { rooms };
 }
@@ -129,7 +135,7 @@ export function member(data) {
 
   sleep(seat * 0.6);
   const headers = controller ? bearer(tokenOf(__VU)) : joinAs(base, roomId, __VU, guest);
-  const ticket = http.post(`${base}/v1/watch-parties/${roomId}/socket-ticket`, null, { headers });
+  const ticket = http.post(`${base}/v1/watch-parties/${roomId}/socket-ticket`, '{}', { headers });
   if (!check(ticket, { 'ticket issued': (r) => r.status === 201 })) {
     socketErrors.add(1);
     return;

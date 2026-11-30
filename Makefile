@@ -245,12 +245,12 @@ load-s8: ## Run S8 watch parties over 2 API replicas (make up api observability 
 	@mkdir -p tmp/s8-tokens
 	@for first in $$(seq 1 100 5200); do \
 		for n in $$(seq $$first $$((first + 99))); do \
-			( $(DEV_TOKEN) --ttl 4h --sub 00000000-0000-7000-8000-$$(printf '%012d' $$n); echo ) > tmp/s8-tokens/$$(printf '%05d' $$n) & \
+			( $(DEV_TOKEN) --ttl 4h --sub $$(printf '%08x-0000-7000-8000-%012d' $$n $$n); echo ) > tmp/s8-tokens/$$(printf '%05d' $$n) & \
 		done; wait; \
 	done
 	@cat tmp/s8-tokens/* | jq -Rsc 'split("\n") | map(select(length > 0))' > tmp/s8-tokens.json
-	docker compose -f $(COMPOSE_FILE) -f infra/compose/docker-compose.s8.yml --profile api up -d api-2
-	@API_URLS="http://localhost:3000,http://localhost:3001" PROM_URL="http://localhost:9090" TOKENS_FILE="$(CURDIR)/tmp/s8-tokens.json" k6 run tests/load/s8-watch-parties.js
+	docker compose -f $(COMPOSE_FILE) -f infra/compose/docker-compose.s8.yml --profile api --profile migrate up -d api-2
+	@API_URLS="http://localhost:3000,http://localhost:3002" PROM_URL="http://localhost:9090" TOKENS_FILE="$(CURDIR)/tmp/s8-tokens.json" k6 run tests/load/s8-watch-parties.js
 
 chaos-s7: ## Run S7 Soak test (4h duration, configurable with SOAK_DURATION)
 	@API="http://localhost:3000" TOKEN=$$($(DEV_TOKEN)) k6 run tests/load/s7-soak.js
