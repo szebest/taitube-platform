@@ -1,4 +1,4 @@
-import { fromPromise } from '@kit/result';
+import { fromPromise, ignoreRejection } from '@kit/result';
 import { useMutation } from '@tanstack/react-query';
 import type { ChannelPageDraftView } from '@vp/api-contracts';
 import type { ChannelLayout } from '@vp/domain';
@@ -66,7 +66,10 @@ export function useDraftEditor(initial: ChannelPageDraftView): DraftEditor {
 
   const autosave = useEffectEvent((edited: ChannelLayout) => {
     if (edited === document) {
-      saveAt(version);
+      ignoreRejection(
+        saveAt(version),
+        'a failed save settles to null and raises the conflict state'
+      );
     }
   });
 
@@ -112,7 +115,10 @@ export function useDraftEditor(initial: ChannelPageDraftView): DraftEditor {
     latest.mutate(undefined, {
       onSuccess: (draft) => {
         setConflict(false);
-        saveAt(draft.version);
+        ignoreRejection(
+          saveAt(draft.version),
+          'a failed save settles to null and raises the conflict state'
+        );
       },
     });
 

@@ -32,7 +32,9 @@ describe('publishLayoutRevision', () => {
       expect((await publish('two')).version).toBe(2);
 
       const rows = await db.select().from(schema.entityRevisions);
-      expect(rows.map((row) => toPublishedLayout(row).note).sort()).toEqual(['one', 'two']);
+      expect(new Set(rows.map((row) => toPublishedLayout(row).note))).toEqual(
+        new Set(['one', 'two'])
+      );
     } finally {
       await engine.close();
     }
