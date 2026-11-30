@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { createActingChannelStore, GUEST } from '@vp/queries';
 import { account, api, apiServer } from '@vp/web-testing';
-import { servePage } from '../../__tests__/page-api.fixture';
+import { servePage } from '#app/features/page-builder/__tests__/page-api.fixture';
 import { pageKeys } from '../page-queries';
 import { prefetchPageBuilder } from '../prefetch-page-builder';
 

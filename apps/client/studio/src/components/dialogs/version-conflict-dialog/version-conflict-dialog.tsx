@@ -1,13 +1,15 @@
 import { Button, ResponsiveModal } from '@kit/ui';
 import { useT } from '#app/lib/messages';
 
+type ConflictSubject = 'video' | 'page';
+
 export interface VersionConflictDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onReload: () => void;
   onOverwrite: () => void;
   /** What was edited; a video unless it says otherwise. */
-  subject?: 'video' | 'page';
+  subject?: ConflictSubject;
 }
 
 /** Shown when the API refuses an edit made against a stale version: the creator picks, nothing fails silently. */

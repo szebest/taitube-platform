@@ -1,3 +1,4 @@
+import { fromPromise } from '@kit/result';
 import { useMutation } from '@tanstack/react-query';
 import type { ChannelPageDraftView } from '@vp/api-contracts';
 import type { ChannelLayout } from '@vp/domain';
@@ -41,17 +42,18 @@ export function useDraftEditor(initial: ChannelPageDraftView): DraftEditor {
 
   const saveAt = (at: number) => {
     const edited = document;
-    const request = save.mutateAsync({ document: edited, version: at }).then(
-      (draft) => {
-        setVersion(draft.version);
+    const request = fromPromise(
+      save.mutateAsync({ document: edited, version: at }),
+      (cause) => cause
+    ).then((sent) => {
+      if (sent.ok) {
+        setVersion(sent.value.version);
         setSaved(edited);
-        return draft.version;
-      },
-      (error) => {
-        setConflict(failureCode(error) === ErrorCodes.VERSION_CONFLICT);
-        return null;
+        return sent.value.version;
       }
-    );
+      setConflict(failureCode(sent.error) === ErrorCodes.VERSION_CONFLICT);
+      return null;
+    });
     const attempt = { saved: request, document: edited };
     inflight.current = attempt;
     void request.then(() => {

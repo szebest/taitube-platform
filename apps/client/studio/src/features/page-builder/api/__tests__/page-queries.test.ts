@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { api, apiServer } from '@vp/web-testing';
-import { REVISION_IDS, servePage } from '../../__tests__/page-api.fixture';
+import { REVISION_IDS, servePage } from '#app/features/page-builder/__tests__/page-api.fixture';
 import {
   pageDraftQueryOptions,
   pageKeys,
